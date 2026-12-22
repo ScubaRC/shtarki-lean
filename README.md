@@ -50,7 +50,7 @@ Authored and directed by **Timothy E. Herbin** (Scuba Research Collective / `Scu
 | `ShtarkiCompletedGeometry.lean` | `4,810` | `04bca61c2345ef4b…` |
 | `ShtarkiChebyshevPrimeSieve.lean` | `753` | `1bbb44b1bc9342ce…` |
 | `ShtarkiAbcUpperWaistAndWitt.lean` | `4,174` | `37c68d0aef0321e3…` |
-| `ShtarkiMaster.lean` | `644` | `fd6af928dd0aa05d…` |
+| `ShtarkiMaster.lean` | `644` | `d7be0a3b0cb876f6…` |
 
 ---
 
@@ -101,7 +101,7 @@ Each entry below specifies the **exact compiled `Lean 4.34.1` declaration(s) and
 8. **Wall #8 — Conditional Steiner Lower-Bound Inequality** *(`ShtarkiCoreSpec.lean:501`)*
    - **Declaration:** `ShtarkiCore.steiner_cut_dominates_crofton_violates_add` (`ShtarkiCoreSpec.lean:507`, `#print axioms` `:597`)
    - **Exact Lean Signature:** `∀ {N : ℕ}, 2 ≤ N → ∀ {V_N : ℝ}, (1 - Real.sqrt 2 / 2) * ((N : ℝ) + 1) * Real.log 2 + Real.sqrt 2 * Real.log ((2 : ℝ) ^ N + 1) ≤ V_N → ((N : ℝ) + (1 + Real.sqrt 2 / 2)) * Real.log 2 < V_N`.
-   - **External / Prose Boundary:** Takes the Cauchy–Crofton lower bound `hdom` as an explicit hypothesis (note `2 ≤ N` is sharp: at `N = 2` the linear terms cancel and the entire margin is `√2 · log(5/4) ≈ 0.3156 > 0`, resting on `+ 1` inside `log(2^N + 1)`); geometric integration deriving `hdom` for planar Steiner networks is in `probes/lane2_planar_flow_probe.py`, not Lean.
+   - **External / Prose Boundary:** Takes the Cauchy–Crofton lower bound `hdom` as an explicit hypothesis (the scalar inequality itself holds strictly for `N ≥ 1` with equality at `N = 0` via margin `√2 · log((2^N + 1) / 2^((N + 2) / 2))`, so `2 ≤ N` is sufficient rather than minimal, while the `+ 1` inside `log(2^N + 1)` is load-bearing); geometric integration deriving `hdom` for planar Steiner networks is in `probes/lane2_planar_flow_probe.py`, not Lean.
 9. **Wall #9 — 1D Subspace Diagonal Slope-Slice Collapse** *(`ShtarkiCoreSpec.lean:562, 565`)*
    - **Declaration:** `ShtarkiCore.fiberwise_1d_slope_collapse` (`ShtarkiCoreSpec.lean:570`, `#print axioms` `:599`; with `def slopeSlice1D {K : Type*} [Field K] (U₁ U₂ : Submodule K K) (p : K) : Set K := {x : K | x ∈ U₁ ∧ -p * x ∈ U₂}` at `:562`)
    - **Exact Lean Signature:** `∀ {K : Type*} [Field K] (U₁ U₂ : Submodule K K) {p : K}, p ≠ 0 → slopeSlice1D U₁ U₂ p = (U₁ ⊓ U₂ : Set K)`.

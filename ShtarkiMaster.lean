@@ -639,6 +639,6 @@ run_cmd do
     throwError m!"AllModulesAxiomAudit FAILED: sorryAx detected in {sorryHits}"
   if !nonStdHits.isEmpty then
     throwError m!"AllModulesAxiomAudit FAILED: non-standard axioms detected in {nonStdHits}"
-  logInfo m!"AllModulesAxiomAudit PASSED: {totalOwned} owned kernel constants ({thmOwned} thmInfo; {totalOwned - masterLocal} in 18 imported Shtarki* modules + {masterLocal} in ShtarkiMaster) verified; 0 sorryAx, 0 non-standard axioms."
+  logInfo m!"AllModulesAxiomAudit PASSED: {totalOwned} owned kernel constants ({thmOwned} thmInfo; {totalOwned - masterLocal} in 18 imported Shtarki* modules + {masterLocal} in ShtarkiMaster) verified; SORRY_HITS=0, NONSTANDARD_AXIOM_HITS=0."
 
 end AllModulesAxiomAudit

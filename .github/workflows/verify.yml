@@ -10,11 +10,28 @@ jobs:
           auto-config: false
           use-mathlib-cache: true
           build: false
-      - name: Build all 19 modules & verify 0 sorryAx across all 378 #print axioms checks
+      - name: Build all 19 modules & enforce 100%-declaration collectAxioms + 378 #print axioms gates
+        shell: bash
         run: |
+          set -euo pipefail
           lake build ShtarkiMaster --no-ansi | tee build_axioms.log
-          ! grep -i "sorryAx" build_axioms.log
-          test "$(grep -c 'depends on axioms:' build_axioms.log)" -eq 378
+          if grep -qi "sorryAx" build_axioms.log; then
+            echo "FATAL: sorryAx detected in build_axioms.log"
+            exit 1
+          fi
+          AXIOM_COUNT="$(grep -c 'depends on axioms:' build_axioms.log || true)"
+          if [ "$AXIOM_COUNT" -ne 378 ]; then
+            echo "FATAL: expected 378 #print axioms lines, got $AXIOM_COUNT"
+            exit 1
+          fi
+          if ! grep -Fq "AllModulesAxiomAudit PASSED: 4141 owned kernel constants (2795 thmInfo; 4090 in 18 imported Shtarki* modules + 51 in ShtarkiMaster) verified; 0 sorryAx, 0 non-standard axioms." build_axioms.log; then
+            echo "FATAL: AllModulesAxiomAudit 4,141-constant gate missing or mismatched"
+            exit 1
+          fi
       - name: Run all 15 zero-dependency Python falsification probes
+        shell: bash
         run: |
-          for f in probes/*.py; do python3 "$f"; done
+          set -euo pipefail
+          for f in probes/*.py; do
+            python3 "$f" || exit 1
+          done

@@ -1,0 +1,50 @@
+Shtarki (ScubaRC/shtarki-lean)
+Copyright 2026 Timothy E. Herbin (Scuba Research Collective / ScubaRC)
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+================================================================================
+Third-Party & Upstream Apache-2.0 Attribution Notices (Section 4(b) & 4(d))
+================================================================================
+
+1. Clean-Room Lean Modules (`Shtarki*.lean`) and Python Probes (`probes/*.py`):
+   Authored from scratch by Timothy E. Herbin (ScubaRC) as a clean-room
+   human-readable reconstruction and extension of mathematical architectures
+   introduced in Levent Alpöge's December 2026 Lean release (and community
+   expository notes in Luke Sernau's `lsernau/abc-lean`), depending on
+   Mathlib4 (https://github.com/leanprover-community/mathlib4, Apache License 2.0).
+
+2. Unified Diff Patch `patches/mordell_q179.patch` (Apache License 2.0 §4(b)/(d)):
+   `patches/mordell_q179.patch` is a 534-line unified diff modifying 15 files of
+   `Arithmetic/project-11` (`P/M00823.lean`, `P/M04019.lean`, `P/M09518.lean`,
+   `P/M10611.lean`, `P/M12451.lean`, `P/M20073.lean`, `P/M24522.lean`,
+   `P/M26061.lean`, `P/M29632.lean`, `P/M35315.lean`, `P/M39455.lean`,
+   `P/M44105.lean`, `P/M58663.lean`, `P/M92723.lean`, and
+   `Statements/MordellPlaneCurvesProved.lean`; `P/M00823.lean` also replaces
+   `generalize` with `let` + `clear_value` to avoid unary `Nat.add` recursion on
+   the new `+ 1552523700` constant) to tighten the stock `Q^200` scale exponent
+   to `Q^179`. Because a unified diff carries 3-line context lines from the
+   original `Arithmetic/project-11` sources archived in
+   `https://github.com/AndrewVSutherland/alpoge-anon-claude` (`Apache-2.0`),
+   the pertinent upstream `NOTICE` text is reproduced verbatim below:
+
+   ----------------------------------------------------------------------------
+   Alpöge–Anonymous–Claude Lean proofs: readable edition
+
+   Original source (the archives in original/, the Lean code derived from them
+   in projects/, and the published statements in statements/):
+   Copyright 2026 Levent Alpöge
+
+   Readable edition (renaming, edits, directory layout, tools), the explorer
+   (explorer/), and the standalone statements and bridges in further/:
+   Copyright 2026 Andrew V. Sutherland
+
+   Licensed under the Apache License, Version 2.0 (see LICENSE). You may not
+   use these files except in compliance with the License. Unless required by
+   applicable law or agreed to in writing, software distributed under the
+   License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS
+   OF ANY KIND, either express or implied. See the License for the specific
+   language governing permissions and limitations under the License.
+
+   The projects depend on Mathlib (https://github.com/leanprover-community/mathlib4),
+   which is not included and is licensed separately under the Apache License 2.0.
+   ----------------------------------------------------------------------------

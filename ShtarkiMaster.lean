@@ -1,3 +1,4 @@
+import Lean
 import ShtarkiCoreSpec
 import ShtarkiCycle4Rigidity
 import ShtarkiLiouvilleZornFree
@@ -554,10 +555,10 @@ theorem shtarki_master_zorn_and_ultrafilter_eliminations :
     Unified certificate across our Impossibility Walls and concrete `B = 2` / `B = 16` Fano engines
     (`ShtarkiCoreSpec`, `ShtarkiTrackAlpha`, `ShtarkiMatroidCNOTWall`, `ShtarkiFanoBlockEngine`,
     `ShtarkiLimitAndSylvesterBridge`, `ShtarkiMultiCoinTowerVerdict`, `ShtarkiSylvesterFunctor`):
-    1. Classical Hilbert / valuated-matroid CNOT Gram determinant `= -1` no-go (`Wall #9`);
-    2. `Cl_{0,4}` rational rank-4 no-go (`Wall #11`) vs sharp `B = 16` (`M_8(ℤ)`) unimodular Fano 7-spread;
-    3. Mersenne-`31` Hadamard-`64` naive saturated reduction no-go (`Wall #12A`) vs Sylvester prime
-       decoupling (`Wall #12` escape). -/
+    1. Classical Hilbert / valuated-matroid CNOT Gram determinant `= -1` no-go (`Wall #10`);
+    2. `Cl_{0,4}` rational rank-4 no-go (`Wall #11A-3`) vs sharp `B = 16` (`M_8(ℤ)`) unimodular Fano 7-spread;
+    3. Mersenne-`31` Hadamard-`64` naive saturated reduction no-go (`Wall #12B-1`) vs Sylvester prime
+       decoupling (`Wall #12` comparison). -/
 theorem shtarki_master_rigidity_walls_and_fano_models :
     (ShtarkiMatroidCNOTWall.cnotGramMatrix.det = -1) ∧
     (¬ ∃ N : Fin 4 → Matrix (Fin 4) (Fin 4) ℚ,
@@ -585,3 +586,59 @@ end ShtarkiMaster
 #print axioms ShtarkiMaster.completed_castelnuovo_severi_rh_from_algClosure_geometry
 #print axioms ShtarkiMaster.shtarki_master_zorn_and_ultrafilter_eliminations
 #print axioms ShtarkiMaster.shtarki_master_rigidity_walls_and_fano_models
+
+
+/-! ## Section 5 (`MW7`): Compile-Time `100%`-Owned-Declaration Kernel `collectAxioms` Gate -/
+
+section AllModulesAxiomAudit
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut shtarkiModIdxs : Array ModuleIdx := #[]
+  for idx in [:env.header.moduleNames.size] do
+    let mname := env.header.moduleNames[idx]!
+    if mname.toString.startsWith "Shtarki" then
+      shtarkiModIdxs := shtarkiModIdxs.push idx
+  if shtarkiModIdxs.size != 18 then
+    throwError m!"AllModulesAxiomAudit FAILED: expected 18 imported Shtarki* sibling modules, found {shtarkiModIdxs.size}"
+  let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
+  let mut totalOwned : Nat := 0
+  let mut thmOwned : Nat := 0
+  let mut sorryHits : Array Name := #[]
+  let mut nonStdHits : Array (Name × List Name) := #[]
+  -- 1. Audit all constants defined in the 18 imported Shtarki* modules (stored in map₁)
+  for (cname, cinfo) in env.constants.map₁.toList do
+    if let some midx := env.getModuleIdxFor? cname then
+      if shtarkiModIdxs.contains midx then
+        totalOwned := totalOwned + 1
+        if let ConstantInfo.thmInfo _ := cinfo then
+          thmOwned := thmOwned + 1
+        let axs ← collectAxioms cname
+        for ax in axs do
+          if ax == `sorryAx then
+            sorryHits := sorryHits.push cname
+          if !allowed.contains ax then
+            nonStdHits := nonStdHits.push (cname, axs.toList)
+  -- 2. Audit all constants defined locally in ShtarkiMaster itself (stored in map₂)
+  let mut masterLocal : Nat := 0
+  for (cname, cinfo) in env.constants.map₂.toList do
+    masterLocal := masterLocal + 1
+    totalOwned := totalOwned + 1
+    if let ConstantInfo.thmInfo _ := cinfo then
+      thmOwned := thmOwned + 1
+    let axs ← collectAxioms cname
+    for ax in axs do
+      if ax == `sorryAx then
+        sorryHits := sorryHits.push cname
+      if !allowed.contains ax then
+        nonStdHits := nonStdHits.push (cname, axs.toList)
+  if masterLocal == 0 then
+    throwError "AllModulesAxiomAudit FAILED: 0 local declarations found in ShtarkiMaster (map₂)"
+  if !sorryHits.isEmpty then
+    throwError m!"AllModulesAxiomAudit FAILED: sorryAx detected in {sorryHits}"
+  if !nonStdHits.isEmpty then
+    throwError m!"AllModulesAxiomAudit FAILED: non-standard axioms detected in {nonStdHits}"
+  logInfo m!"AllModulesAxiomAudit PASSED: {totalOwned} owned kernel constants ({thmOwned} thmInfo; {totalOwned - masterLocal} in 18 imported Shtarki* modules + {masterLocal} in ShtarkiMaster) verified; 0 sorryAx, 0 non-standard axioms."
+
+end AllModulesAxiomAudit

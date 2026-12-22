@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use or reference Shtarki, please cite it using the metadata below."
 title: "Shtarki: Ultralimit-Free Arithmetic Gaussian Geometry, Twelve Formal Impossibility Walls, and a Kernel-Verified Q^179 Effective Mordell Tightening in Lean 4"
 type: software
-abstract: "Clean-room Lean 4.34.1 formalization (19 modules, 29,654 lines, 1,023 theorems and lemmas, 378 #print axioms audits, 0 sorry, 0 custom axioms) of ultralimit-free and Zorn-free planar {0,1} arithmetic Gaussian geometry (Shtarki), twelve formal rigidity and impossibility walls, concrete B=2 and B=16 GL_3(F_2) Fano matrix models, AlgebraicClosure-free Witt-coordinate Wronskian elimination over ZMod p, and an end-to-end 2,698-module kernel-verified Q^179 tightening of the effective Mordell height exponent (31.65% reduction under unchanged hypotheses, refuting an uncompiled Q^9 tolerance mirage)."
+abstract: "Clean-room Lean 4.34.1 formalization (19 modules, 29,711 lines, 4,141 owned kernel constants / 1,023 explicit theorems and lemmas, 100% collectAxioms-audited with 0 sorryAx and 0 custom axioms) of ultralimit-free planar {0,1} arithmetic Gaussian geometry (Shtarki), twelve source-indexed formal obstruction and boundary results, concrete B=2 and B=16 GL_3(F_2) Fano matrix models, AlgebraicClosure-free Witt-coordinate Wronskian elimination over ZMod p, and a Q^200 -> Q^179 effective Mordell scale-exponent tightening (11.80% superelliptic exponent cut plus 22.50% unrounded 10f+200 transfer = 31.65% combined reduction vs printed 4e16[K:Q] under unchanged hypotheses)."
 authors:
   - given-names: "Timothy E."
     family-names: "Herbin"
@@ -18,7 +18,7 @@ keywords:
   - "ultralimit-free"
   - "Witt vectors"
 repository-code: "https://github.com/ScubaRC/shtarki-lean"
-doi: "10.5281/zenodo.25541567"
+doi: "10.5281/zenodo.25541566"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25541566"
@@ -27,5 +27,5 @@ identifiers:
     value: "10.5281/zenodo.25541567"
     description: "Zenodo v1.0.0 Release DOI"
 license: Apache-2.0
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-22"

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use or reference Shtarki, please cite it using the metadata below."
+title: "Shtarki: Ultralimit-Free Arithmetic Gaussian Geometry, Twelve Formal Impossibility Walls, and a Kernel-Verified Q^179 Effective Mordell Tightening in Lean 4"
+type: software
+abstract: "Clean-room Lean 4.34.1 formalization (19 modules, 29,654 lines, 1,023 theorems and lemmas, 378 #print axioms audits, 0 sorry, 0 custom axioms) of ultralimit-free and Zorn-free planar {0,1} arithmetic Gaussian geometry (Shtarki), twelve formal rigidity and impossibility walls, concrete B=2 and B=16 GL_3(F_2) Fano matrix models, AlgebraicClosure-free Witt-coordinate Wronskian elimination over ZMod p, and an end-to-end 2,698-module kernel-verified Q^179 tightening of the effective Mordell height exponent (31.65% reduction under unchanged hypotheses, refuting an uncompiled Q^9 tolerance mirage)."
+authors:
+  - given-names: "Timothy E."
+    family-names: "Herbin"
+    email: "tim@scubaresearchcollective.com"
+    affiliation: "Scuba Research Collective (ScubaRC)"
+    orcid: "https://orcid.org/0009-0003-3707-1216"
+keywords:
+  - "Lean 4"
+  - "formal verification"
+  - "arithmetic geometry"
+  - "effective Mordell"
+  - "abc inequality"
+  - "ultralimit-free"
+  - "Witt vectors"
+repository-code: "https://github.com/ScubaRC/shtarki-lean"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-22"

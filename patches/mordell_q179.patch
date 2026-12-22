@@ -1,0 +1,534 @@
+--- a/src/P/M00823.lean
++++ b/src/P/M00823.lean
+@@ -47,12 +47,21 @@
+           Nat.mul_le_mul (Nat.mul_le_mul_right _ (by norm_num)) (Nat.le_self_pow (by norm_num) d)
+         _ = (15 * δ * d) ^ 10 := by ring
+     exact_mod_cast this
+-  have he : 10 * (16 * 10 ^ 7 * d) + 2 * 200 + 2 ≤ 2 * 10 ^ 9 * d := by omega
+-  have hf : 10 * (31 * 10 ^ 14 * d) + 200 ≤ 4 * 10 ^ 16 * d := by omega
+-  generalize 16 * 10 ^ 7 * d = e at hT he
+-  generalize 2 * 10 ^ 9 * d = e' at he ⊢
+-  generalize 31 * 10 ^ 14 * d = f at hT hf
+-  generalize 4 * 10 ^ 16 * d = f' at hf ⊢
++  let e : ℕ := 16 * 10 ^ 7 * d
++  let e' : ℕ := 2 * 10 ^ 9 * d
++  let f : ℕ := 2734192623052800 * d + 1552523700
++  let f' : ℕ := 27341926230528000 * d + 15525237200
++  have he : 10 * e + 2 * 200 + 2 ≤ e' := by dsimp [e, e']; omega
++  have hf : 10 * f + 200 ≤ f' := by dsimp [f, f']; omega
++  change ∀ (s t : K),
++    Polynomial.eval₂ (MvPolynomial.eval ![1, t]) s G' = 0 →
++      w351061.ht t ≤
++        (15 * ((28 * δ ^ 9 : ℕ) : ℝ) * N * d) ^ e *
++            (1 + D.v152075 G' + w351061.ht α + w351061.ht β + D.v088786 lam + Real.log |(discr K : ℝ)|) +
++          (15 * ((28 * δ ^ 9 : ℕ) : ℝ) * N * d) ^ f at hT
++  change w351061.ht (P j) ≤ (15 * δ * d : ℝ) ^ e' * (1 + H + Real.log |(discr K : ℝ)|) +
++    (15 * δ * d : ℝ) ^ f'
++  clear_value e e' f f'
+   have w896554 : (0 : ℝ) ≤ 15 * ((28 * δ ^ 9 : ℕ) : ℝ) * N * d := by positivity
+   have hY := (pow_le_pow_left₀ w896554 hsize e).trans_eq (pow_mul _ _ _).symm
+   have hB := (pow_le_pow_left₀ w896554 hsize f).trans_eq (pow_mul _ _ _).symm
+--- a/src/P/M04019.lean
++++ b/src/P/M04019.lean
+@@ -108,10 +108,10 @@
+ 
+ end w444176
+ 
+-namespace w062365
++namespace w062365_q179
+ variable {A : v746865} {d : v622112 A} {n : ℕ} {S : w361980 d n} {b C : ℕ} {J t : ℝ} {Q : ℕ}
+ 
+-theorem w824416 (h : w062365 S b C J t Q) :
++theorem w824416 (h : w062365_q179 S b C J t Q) :
+     (w942212 S b J t Q).w291762 := by
+   obtain ⟨-, -, w273730, w479898, w674138, -⟩ := w466854.w855664
+   obtain ⟨-, -, -, -, -, -, -, -, -, -, w546358, -, -, -, -, -, -, -, -, -, -, -, -, -, -, w946861,
+@@ -120,7 +120,7 @@
+   obtain ⟨w747676, w061305, -, htJ, w354342⟩ := h.w483221
+   set K := w942212 S b J t Q
+   have w146387 : (1 : ℝ) ≤ Q := by exact_mod_cast (le_trans (by norm_num) h.w118401 : 1 ≤ Q)
+-  have w717004 : ∀ i, i ≤ 200 → (Q : ℝ) ^ i ≤ t := fun i hi =>
++  have w717004 : ∀ i, i ≤ 179 → (Q : ℝ) ^ i ≤ t := fun i hi =>
+     (pow_le_pow_right₀ w146387 hi).trans h.w115822
+   have w038255 : (1 : ℝ) ≤ t := by linarith
+   have w942730 : (K.k : ℝ) = (Q : ℝ) ^ 122 := by simp [K, w942212]
+@@ -202,6 +202,6 @@
+       F.w634693, w439717]
+     linarith
+ 
+-end w062365
++end w062365_q179
+ 
+ end w403962.w816080
+--- a/src/P/M09518.lean
++++ b/src/P/M09518.lean
+@@ -9,7 +9,7 @@
+     (h : MvPolynomial.eval ![x, y] G = 0) :
+     max (ht x) (ht y) ≤ (15 * δ * finrank ℚ K : ℝ) ^ (2 * 10 ^ 9 * finrank ℚ K) *
+       (1 + η + Real.log |(discr K : ℝ)|) +
+-        (15 * δ * finrank ℚ K : ℝ) ^ (4 * 10 ^ 16 * finrank ℚ K) :=
++        (15 * δ * finrank ℚ K : ℝ) ^ (27341926230528000 * finrank ℚ K + 15525237200) :=
+   have both := w284285 _ δ K i G η rfl hδ hG hη ![x, y] h
+   max_le (both 0) (both 1)
+ 
+--- a/src/P/M10611.lean
++++ b/src/P/M10611.lean
+@@ -63,7 +63,7 @@
+     (hι : Fintype.card ι ≤ a)
+     (hκ : Fintype.card κ ≤ a) (hφ : Fintype.card φ ≤ a) (ha : 0 < a) (hak : a ≤ k) (hn : 0 < n)
+     (hnk : n ≤ k)
+-    (hs : s ≤ k) : E.w157367 ι κ φ n s k (max (w257939 n (w395421 a s n k))
++    (hs : s ≤ k) : E.w157367 ι κ φ n s k (max (w257939_q179 n (w395421 a s n k))
+         (w338964 a s n k))
+       (w338964 a s n k) :=
+   w895625.w749685 w846084.w550384 ι κ φ hι hκ hφ ha hak
+@@ -74,7 +74,7 @@
+       exact h
+ 
+ def w989985 (a N d : ℕ) : ℕ :=
+-  w873140.w257939 2 (w395421 (10 * d) 1 2
++  w873140.w257939_q179 2 (w395421 (10 * d) 1 2
+       (w089526.w871630 (w210927 a N d)))
+ def w560409 (a N d : ℕ) : ℕ := w338964 (10 * d) 1 2
+     (w089526.w871630 (w210927 a N d))
+@@ -143,7 +143,7 @@
+   exact w713276 (w573381 w161820 w779249)
+ 
+ theorem w137123 {X d k : ℕ} (hd : 1 ≤ d) (hX : 30 * d ≤ X) (hk : w098372 X 288 (2 * k + 2)) :
+-    w098372 X (3100000000000000 * d) (w873140.w257939 2 (w395421 (10 * d) 1 2 k)) ∧
++    w098372 X (2734192623052800 * d + 1552523700) (w873140.w257939_q179 2 (w395421 (10 * d) 1 2 k)) ∧
+       w098372 X (154000000 * d) (w338964 (10 * d) 1 2 k) := by
+   have w687945 : 30 ≤ X := by omega
+   have h2 : 2 ≤ X := by omega
+@@ -155,12 +155,12 @@
+   have ho : E.w969710.v533259 2 * 530 = 1198860 := by
+     unfold E.w969710.v533259 w847092
+     norm_num
+-  unfold w338964 w395421 w482136 w400066 w873140.w257939
++  unfold w338964 w395421 w482136 w400066 w873140.w257939_q179
+   rw [show (2 * 1 + 3) * (10 * d) = 50 * d by omega, ho]
+   generalize w564828.w783123 (10 * d) 1 2 k = R at hR ⊢
+   generalize w873140.w885786 (50 * d) 2 (w873140.w673512 1 k) = D at hD ⊢
+   have hm := (w098372.const (a := 100) w687945 2 (by norm_num)).mul (((hR.v639272 h2).mul (hD.pow 2)).pow 3)
+-  exact ⟨(((hm.pow 200).mul ((w098372.const (a := 3) w687945 1 (by norm_num)).pow _)).pow _).mono h2
++  exact ⟨(((hm.pow 179).mul ((w098372.const (a := 3) w687945 1 (by norm_num)).pow _)).pow _).mono h2
+       (by omega),
+     (((hm.pow 12).v639272 h2).mul hR).mono h2 (by omega)⟩
+ 
+@@ -220,11 +220,11 @@
+   have hc : ((m + 2 : ℕ) : ℝ) ≤ (15 * (m + 1) * d : ℝ) ^ 1 := by push_cast; nlinarith
+   have hX : (2 : ℝ) ≤ 15 * (m + 1) * d := by nlinarith
+   have he : 16 * 10 ^ 7 * d + 2 * 1 + 2 ≤ 2 * 10 ^ 8 * d := by omega
+-  have hf' : 31 * 10 ^ 14 * d + 1 ≤ 4 * 10 ^ 15 * d := by omega
++  have hf' : (2734192623052800 * d + 1552523700) + 1 ≤ 2734192623052800 * d + 1552523701 := by omega
+   generalize 16 * 10 ^ 7 * d = e at hT he
+   generalize 2 * 10 ^ 8 * d = e' at he ⊢
+-  generalize 31 * 10 ^ 14 * d = g at hT hf'
+-  generalize 4 * 10 ^ 15 * d = g' at hf' ⊢
++  generalize 2734192623052800 * d + 1552523700 = g at hT hf'
++  generalize 2734192623052800 * d + 1552523701 = g' at hf' ⊢
+   refine transfer hX hH (w564298 F) (by positivity)
+       (pow_le_pow_left₀ (by positivity) hbase e)
+     (pow_le_pow_left₀ (by positivity) hbase g) he hf'
+@@ -244,11 +244,11 @@
+   have w963372 : (15 : ℝ) * N ≤ 15 * N * d := le_mul_of_one_le_right (by positivity)
+       (by exact_mod_cast w110546)
+   have he : 16 * 10 ^ 7 * d + 2 * 6 + 2 ≤ 2 * 10 ^ 8 * d := by omega
+-  have hf' : 31 * 10 ^ 14 * d + 6 ≤ 4 * 10 ^ 15 * d := by omega
++  have hf' : (2734192623052800 * d + 1552523700) + 6 ≤ 2734192623052800 * d + 1552523706 := by omega
+   generalize 16 * 10 ^ 7 * d = e at hT he
+   generalize 2 * 10 ^ 8 * d = e' at he ⊢
+-  generalize 31 * 10 ^ 14 * d = g at hT hf'
+-  generalize 4 * 10 ^ 15 * d = g' at hf' ⊢
++  generalize 2734192623052800 * d + 1552523700 = g at hT hf'
++  generalize 2734192623052800 * d + 1552523706 = g' at hf' ⊢
+   generalize (15 : ℝ) * N * d = X at hT w963372 ⊢
+   have hX : (2 : ℝ) ≤ X := by linarith
+   have hc : ((100 * (N + 1) ^ 6 : ℕ) : ℝ) ≤ X ^ 6 := by
+--- a/src/P/M12451.lean
++++ b/src/P/M12451.lean
+@@ -4,6 +4,9 @@
+ 
+ namespace w439130.w873140
+ def w257939 (n m : ℕ) : ℕ := ((100 * m ^ 3) ^ 200 * 3 ^ (100 * n ^ 2)) ^ (E.w969710.v533259 n * 530)
++def w257939_q179 (n m : ℕ) : ℕ := ((100 * m ^ 3) ^ 179 * 3 ^ (100 * n ^ 2)) ^ (E.w969710.v533259 n * 530)
++theorem w257939_q179_le_w257939 (n m : ℕ) (hm : 0 < 100 * m ^ 3) : w257939_q179 n m ≤ w257939 n m :=
++  Nat.pow_le_pow_left (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hm (by norm_num))) _
+ end w439130.w873140
+ 
+ noncomputable section
+--- a/src/P/M20073.lean
++++ b/src/P/M20073.lean
+@@ -5,7 +5,17 @@
+ namespace w403962.w816080
+ open w357961 w357961.w075803 w903466
+ 
+-namespace w062365
++structure w062365_q179 {A : v746865} {d : v622112 A} {n : ℕ} (S : w361980 d n) (b C : ℕ) (J t : ℝ)
++    (Q : ℕ) : Prop where
++  num : w222001 S b J t
++  w641148 : w799988 n b C S.w888671 J t
++  w118401 : 100 ≤ Q
++  w054410 : 0 < n
++  w804391 : n ≤ Q
++  w115822 : (Q : ℝ) ^ 179 ≤ t
++  sizes : S.sizes = w799146 J t Q
++
++namespace w062365_q179
+ variable {A : v746865} {d : v622112 A} {n : ℕ} {S : w361980 d n} {b C : ℕ} {J t : ℝ} {Q : ℕ}
+ 
+ private theorem w029171 {J : ℝ} (w513829 : 0 ≤ J) (k : ℕ) :
+@@ -13,12 +23,12 @@
+   rw [← Real.rpow_mul_natCast w513829]
+   ring_nf
+ 
+-private theorem w758621 {q t : ℝ} {a : ℕ} (hq : 1 ≤ q) (ha : a ≤ 200)
+-    (ht : q ^ 200 ≤ t) : q ^ a ≤ t :=
++private theorem w758621 {q t : ℝ} {a : ℕ} (hq : 1 ≤ q) (ha : a ≤ 179)
++    (ht : q ^ 179 ≤ t) : q ^ a ≤ t :=
+   (pow_le_pow_right₀ hq ha).trans ht
+ 
+-private theorem w923248 {c q t : ℝ} {a : ℕ} (hc : c ≤ q) (hq : 1 ≤ q) (ha : a < 200)
+-    (ht : q ^ 200 ≤ t) : c * q ^ a ≤ t :=
++private theorem w923248 {c q t : ℝ} {a : ℕ} (hc : c ≤ q) (hq : 1 ≤ q) (ha : a < 179)
++    (ht : q ^ 179 ≤ t) : c * q ^ a ≤ t :=
+   calc c * q ^ a ≤ q * q ^ a := by gcongr
+     _ = q ^ (a + 1) := (pow_succ' q a).symm
+     _ ≤ t := w758621 hq (by         omega) ht
+@@ -37,14 +47,14 @@
+ 
+ private theorem w138563 {J : ℝ} (h : 20 ≤ J) : 2 < J ^ 2 := by nlinarith
+ 
+-theorem w483221 (h : w062365 S b C J t Q) :
++theorem w483221 (h : w062365_q179 S b C J t Q) :
+     4000 ≤ t ∧ t ^ 20 ≤ (S.lam : ℝ) ∧ (S.lam : ℝ) * t ^ 29 ≤ J ^ (1 / 10 : ℝ) ∧
+       t ^ (b + 30) ≤ J ^ (1 / 10 : ℝ) ∧ Real.exp (-t) ≤ J⁻¹ := by
+   have hQ : (100 : ℝ) ≤ Q := by exact_mod_cast h.w118401
+   have w574991 : (4000 : ℝ) ≤ t :=
+     calc (4000 : ℝ) ≤ 100 ^ 2 := by norm_num
+       _ ≤ (Q : ℝ) ^ 2 := by gcongr
+-      _ ≤ (Q : ℝ) ^ 200 := pow_le_pow_right₀ (by linarith) (by norm_num)
++      _ ≤ (Q : ℝ) ^ 179 := pow_le_pow_right₀ (by linarith) (by norm_num)
+       _ ≤ t := h.w115822
+   have w038255 : (1 : ℝ) ≤ t := by linarith
+   have hb : 20 ≤ b := h.w641148.w376248
+@@ -69,7 +79,7 @@
+   · rw [Real.exp_neg]
+     exact inv_anti₀ w513829 ((Real.exp_log w513829).symm.le.trans (Real.exp_le_exp.2 h.w641148.w115411))
+ 
+-theorem w322204 (h : w062365 S b C J t Q) : (w942212 S b J t Q).w919035 := by
++theorem w322204 (h : w062365_q179 S b C J t Q) : (w942212 S b J t Q).w919035 := by
+   obtain ⟨w574991, w605702, w825814, w503834, w354342⟩ := h.w483221
+   have w906024 : (20 : ℝ) ≤ J := h.w641148.w310904
+   have w632629 : 0 ≤ J := by linarith
+@@ -91,7 +101,7 @@
+   generalize J ^ (1 / 20 : ℝ) = w at hu w573381 hD hpi w607588 hw0 w907243 w503834 w825814
+   have hq : (100 : ℝ) ≤ Q := by exact_mod_cast h.w118401
+   have w094685 : (1 : ℝ) ≤ Q := by linarith
+-  have ht : (Q : ℝ) ^ 200 ≤ t := h.w115822
++  have ht : (Q : ℝ) ^ 179 ≤ t := h.w115822
+   have w038255 : 1 ≤ t := by linarith
+   have w846707 : 0 ≤ t := by linarith
+   have hb : 20 ≤ b := h.w641148.w376248
+@@ -306,6 +316,6 @@
+             gcongr; exact w191841.trans (hwk (by norm_num))
+         _ = (w ^ 20) ^ 2 := by ring
+ 
+-end w062365
++end w062365_q179
+ 
+ end w403962.w816080
+--- a/src/P/M24522.lean
++++ b/src/P/M24522.lean
+@@ -325,7 +325,7 @@
+   exact ht.trans (add_le_add le_rfl he)
+ 
+ theorem w062420 {A : v746865} {d : v622112 A} {S : w403962.w361980 d T.n} {b C Q : ℕ} {J t : ℝ}
+-    (pre : w403962.w816080.w062365 S b C J t (100 * m ^ 3)) (hH : w541061.v724991 T s m) (hl : ∀ r ∈ T.rules, 0 ≤ w441847 r.z ∧ w441847 r.z ≤ T.k)
++    (pre : w403962.w816080.w062365_q179 S b C J t (100 * m ^ 3)) (hH : w541061.v724991 T s m) (hl : ∀ r ∈ T.rules, 0 ≤ w441847 r.z ∧ w441847 r.z ≤ T.k)
+     (w632629 : 0 ≤ J) (tol : (100 * m ^ 3) ^ 12 ≤ Q) : w285098 T w441847 s m Q J :=
+   have ok := w048371 hH hl
+   w807575 hH hl w632629 (w363199 pre hH tol (fun x hx => (ok.1 x hx).1) ok.2.1)
+--- a/src/P/M26061.lean
++++ b/src/P/M26061.lean
+@@ -19,7 +19,7 @@
+ open w357961 w357961.w075803 E E.w969710
+ 
+ theorem w453945 (T : w673368) (w441847 : T.V → ℝ) (s : w560388.w816080) (m : ℕ) (J : ℝ) (hyp : w541061.v724991 T s m)
+-    (hl : ∀ r ∈ T.rules, 0 ≤ w441847 r.z ∧ w441847 r.z ≤ T.k) (w513829 : w257939 T.n m ≤ J) :
++    (hl : ∀ r ∈ T.rules, 0 ≤ w441847 r.z ∧ w441847 r.z ≤ T.k) (w513829 : w257939_q179 T.n m ≤ J) :
+     w285098 T w441847 s m (w400066 m) J :=
+   w292493 w724269 (w213048 @w323943) hyp hl w513829 le_rfl
+ end
+@@ -29,7 +29,7 @@
+ 
+ theorem w420403 (T : w673368) (w441847 : T.V → ℝ) (c E : ℕ) (wf : T.v855993) (hτ : ∀ l, T.τ l ≤ 1)
+     (hc : Fintype.card T.ι ≤ c) (hE : 4 ≤ E) (sp : w522312 T w441847 (1 / E)) :
+-    w123803 T w441847 (1 / E) (w257939 T.n (w482136 c T.n E T.k)) (w400066 (w482136 c T.n E T.k)) := by
++    w123803 T w441847 (1 / E) (w257939_q179 T.n (w482136 c T.n E T.k)) (w400066 (w482136 c T.n E T.k)) := by
+   intro J w513829 M hM w354958
+   obtain ⟨s, w975141, w108701, w114542, sF, w727006⟩ := w457980 T.dep T.n c E wf.ne wf.dep hc hE
+   have w421781 : 4 ≤ w885786 c T.n E := by
+--- a/src/P/M29632.lean
++++ b/src/P/M29632.lean
+@@ -36,10 +36,10 @@
+ 
+ end w444176
+ 
+-namespace w062365
++namespace w062365_q179
+ variable {A : v746865} {d : v622112 A} {n : ℕ} {S : w361980 d n} {b C : ℕ} {J t : ℝ} {Q : ℕ}
+ 
+-theorem w566949 (h : w062365 S b C J t Q) :
++theorem w566949 (h : w062365_q179 S b C J t Q) :
+     (w942212 S b J t Q).w059216 := by
+   intro σ _ _ Z z a hz hcard hsum
+   have hU := h.w322204
+@@ -54,7 +54,7 @@
+   have w471809 : ∀ (x : ℝ) {a i j : ℕ}, j = i + a →
+       (Q : ℝ) ^ a * (x / (Q : ℝ) ^ j) = x / (Q : ℝ) ^ i :=
+     fun x _ _ _ e => hU.w889977 x e
+-  have w717004 : ∀ i ≤ 200, (Q : ℝ) ^ i ≤ t := fun i hi => (hU.w360916 hi).trans h.w115822
++  have w717004 : ∀ i ≤ 179, (Q : ℝ) ^ i ≤ t := fun i hi => (hU.w360916 hi).trans h.w115822
+   have w038255 : 1 ≤ t := (w453503 0).trans (w717004 0 (by norm_num))
+   have w217079 : 0 < t := by linarith
+   have hJ1 : 1 ≤ J := hU.w388164
+@@ -111,21 +111,27 @@
+       _ = 4 / 5 * ((Q : ℝ) ^ 29 * X) := by ring
+       _ ≤ (Q : ℝ) ^ 29 * X := by nlinarith [w891960 29]
+   have w321220 : d.D y ≤ K.w557612 z a + X / (Q : ℝ) ^ 60 := by
+-    have w977415 : (Q : ℝ) ^ 100 ≤ √t := Real.le_sqrt_of_sq_le (by rw [← pow_mul]; exact h.w115822)
+-    have e1 : 3 / √t * K.w557612 z a ≤ 3 * (X / (Q : ℝ) ^ 71) := calc
+-      3 / √t * K.w557612 z a ≤ 3 / (Q : ℝ) ^ 100 * ((Q : ℝ) ^ 29 * X) :=
+-          mul_le_mul (div_le_div_of_nonneg_left (by norm_num) (w891960 100) w977415) w711106 hg0
++    have hQ100 : (100 : ℝ) ≤ (Q : ℝ) := by exact_mod_cast h.w118401
++    have w977415 : 10 * (Q : ℝ) ^ 89 ≤ √t := Real.le_sqrt_of_sq_le <| by
++      calc (10 * (Q : ℝ) ^ 89) ^ 2 = 100 * (Q : ℝ) ^ 178 := by ring
++        _ ≤ (Q : ℝ) * (Q : ℝ) ^ 178 := mul_le_mul_of_nonneg_right hQ100 (w891960 178).le
++        _ = (Q : ℝ) ^ 179 := (pow_succ' (Q : ℝ) 178).symm
++        _ ≤ t := h.w115822
++    have h10pos : (0 : ℝ) < 10 * (Q : ℝ) ^ 89 := mul_pos (by norm_num) (w891960 89)
++    have e1 : 3 / √t * K.w557612 z a ≤ 3 / 10 * (X / (Q : ℝ) ^ 60) := calc
++      3 / √t * K.w557612 z a ≤ 3 / (10 * (Q : ℝ) ^ 89) * ((Q : ℝ) ^ 29 * X) :=
++          mul_le_mul (div_le_div_of_nonneg_left (by norm_num) h10pos w977415) w711106 hg0
+             (by positivity)
+-      _ = 3 * ((Q : ℝ) ^ 29 * (X / (Q : ℝ) ^ 100)) := by ring
+-      _ = 3 * (X / (Q : ℝ) ^ 71) := by rw [w471809 X (by norm_num : 100 = 71 + 29)]
+-    have e2 : X / t ^ 13 ≤ X / (Q : ℝ) ^ 71 :=
+-      div_le_div_of_nonneg_left w966046 (w891960 71)
+-        ((w717004 71 (by norm_num)).trans (le_self_pow₀ w038255 (by norm_num)))
+-    have w694113 : 100 * (X / (Q : ℝ) ^ 71) ≤ X / (Q : ℝ) ^ 60 :=
++      _ = 3 / 10 * ((Q : ℝ) ^ 29 * (X / (Q : ℝ) ^ 89)) := by ring
++      _ = 3 / 10 * (X / (Q : ℝ) ^ 60) := by rw [w471809 X (by norm_num : 89 = 60 + 29)]
++    have e2 : X / t ^ 13 ≤ X / (Q : ℝ) ^ 61 :=
++      div_le_div_of_nonneg_left w966046 (w891960 61)
++        ((w717004 61 (by norm_num)).trans (le_self_pow₀ w038255 (by norm_num)))
++    have w694113 : 100 * (X / (Q : ℝ) ^ 61) ≤ X / (Q : ℝ) ^ 60 :=
+       w450332 w966046 (by norm_num)
+-    have w033666 : 0 ≤ X / (Q : ℝ) ^ 71 := div_nonneg w966046 (w891960 71).le
++    have w033666 : 0 ≤ X / (Q : ℝ) ^ 61 := div_nonneg w966046 (w891960 61).le
+     have hD' : d.D y ≤ (1 + 3 / √t) * K.w557612 z a + X / t ^ 13 := hD
+-    nlinarith
++    linarith
+   have hD1 : d.D y ≤ J ^ (5 / 4 : ℝ) := by
+     have w065034 : L ≤ J ^ (1 / 10 : ℝ) :=
+       (le_mul_of_one_le_right w262360 (one_le_pow₀ w038255)).trans hlt
+@@ -163,6 +169,6 @@
+     calc d.D y ≤ K.w557612 z a + X / (Q : ℝ) ^ 60 := w321220
+       _ = K.w557612 z a + L / (Q : ℝ) ^ 60 * L * J := by rw [hX]; ring
+ 
+-end w062365
++end w062365_q179
+ 
+ end w403962.w816080
+--- a/src/P/M35315.lean
++++ b/src/P/M35315.lean
+@@ -9,34 +9,36 @@
+ 
+ theorem w292493 (scale : w675897) (hL : w086438) {T : w673368} {w441847 : T.V → ℝ}
+     {s : w560388.w816080} {m Q₀ : ℕ} {J : ℝ} (hyp : w541061.v724991 T s m) (hl : ∀ r ∈ T.rules, 0 ≤ w441847 r.z ∧ w441847 r.z ≤ T.k)
+-    (w513829 : w257939 T.n m ≤ J) (w686030 : (100 * m ^ 3) ^ 12 ≤ Q₀) : w285098 T w441847 s m Q₀ J := by
++    (w513829 : w257939_q179 T.n m ≤ J) (w686030 : (100 * m ^ 3) ^ 12 ≤ Q₀) : w285098 T w441847 s m Q₀ J := by
+   obtain ⟨w097175⟩ := G.w148654
+   obtain ⟨A⟩ := w811547 w097175
+   obtain ⟨d⟩ := w378748 A
+   obtain ⟨-, n0, hQ, w824767⟩ := w403962.w816080.w787507 hyp
+-  have w778835 : 10 ^ 6 * (w403962.w847092 2000 T.n + 1) ^ 3 ≤ (100 * m ^ 3) ^ 200 := by
++  have w778835 : 10 ^ 6 * (w403962.w847092 2000 T.n + 1) ^ 3 ≤ (100 * m ^ 3) ^ 9 := by
+     generalize 100 * m ^ 3 = Q at hQ w824767
+     have h₁ : w403962.w847092 2000 T.n + 1 ≤ Q * Q := le_trans (by unfold w403962.w847092; omega) (Nat.mul_le_mul_right Q hQ)
+     calc 10 ^ 6 * (w403962.w847092 2000 T.n + 1) ^ 3 ≤ Q ^ 3 * (Q * Q) ^ 3 :=
+           Nat.mul_le_mul (le_trans (by norm_num) (Nat.pow_le_pow_left hQ 3)) (Nat.pow_le_pow_left h₁ 3)
+       _ = Q ^ 9 := by ring
+-      _ ≤ Q ^ 200 := Nat.pow_le_pow_right (by omega) (by norm_num)
+-  obtain ⟨t, w717004, hK, depth⟩ := scale T.n (((100 * m ^ 3 : ℕ) : ℝ) ^ 200) J n0
+-    (one_le_pow₀ (by exact_mod_cast le_trans (by norm_num) hQ)) (le_of_eq_of_le (by
+-      simp only [w257939, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat]) w513829)
++  have hQ1 : (1 : ℝ) ≤ ((100 * m ^ 3 : ℕ) : ℝ) := by exact_mod_cast le_trans (by norm_num) hQ
++  obtain ⟨t, w717004, hK, depth⟩ := scale T.n (((100 * m ^ 3 : ℕ) : ℝ) ^ 179) J n0
++    (one_le_pow₀ hQ1) (le_of_eq_of_le (by
++      simp only [w257939_q179, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat]) w513829)
++  have w717004_q9 : ((100 * m ^ 3 : ℕ) : ℝ) ^ 9 ≤ t :=
++    (pow_le_pow_right₀ hQ1 (by norm_num : 9 ≤ 179)).trans w717004
+   have hT : 10 ^ 6 * ((w403962.w847092 2000 T.n : ℝ) + 1) ^ 3 ≤ t := by
+-    refine le_trans ?_ w717004
++    refine le_trans ?_ w717004_q9
+     rw [← Nat.cast_pow (100 * m ^ 3)]
+     refine le_trans (le_of_eq ?_) (Nat.cast_le.2 w778835)
+     push_cast
+     norm_num
+-  obtain ⟨s₁, s₂⟩ := w403962.w816080.w595403 (w479996 hT hK (w859533 n0 hT hK depth)) hQ w824767 w717004
++  obtain ⟨s₁, s₂⟩ := w403962.w816080.w595403 (w479996 hT hK (w859533 n0 hT hK depth)) hQ w824767 w717004_q9
+   obtain ⟨S, num, w641148, sizes⟩ := hL d (w403962.w233010.w619976.w196616 d) T.n J t _ n0 hT hK depth s₁ s₂
+   exact w062420 ⟨num, w641148, hQ, n0, w824767, w717004, sizes⟩ hyp hl ((Nat.cast_nonneg _).trans w513829) w686030
+ 
+ theorem w177196 : w450963 := fun scale hL T _ _ m _ hyp hl w513829 =>
+   have hQ := (w403962.w816080.w787507 hyp).2.2.1
+-  w292493 scale @hL hyp hl w513829
++  w292493 scale @hL hyp hl ((Nat.cast_le.2 (w257939_q179_le_w257939 T.n m (by omega))).trans w513829)
+     (((Nat.pow_le_pow_right (by omega) (by norm_num)).trans (Nat.le_mul_of_pos_right _ (by positivity))).trans
+       (Nat.le_self_pow (by unfold v533259; omega) _))
+ 
+--- a/src/P/M39455.lean
++++ b/src/P/M39455.lean
+@@ -128,7 +128,7 @@
+         w919496.val ((x.map g).eval V.w130487) := hL x
+     rwa [hL', ← h2]
+ 
+-theorem w363199 {S : w403962.w361980 d T.n} {b C : ℕ} {J t : ℝ} (pre : w403962.w816080.w062365 S b C J t (100 * m ^ 3))
++theorem w363199 {S : w403962.w361980 d T.n} {b C : ℕ} {J t : ℝ} (pre : w403962.w816080.w062365_q179 S b C J t (100 * m ^ 3))
+     (hT : w541061.v724991 T s m) (tol : (100 * m ^ 3) ^ 12 ≤ Q') (hw : ∀ x ∈ 𝒲, x.v783589 (w541061.w588642.v364617 T m))
+     (hsum : (𝒲.map w756867).sum ≤ 35 * m ^ 3) : w991226 T s m Q' J 𝒲 :=
+   w753056 (w403962.w816080.w942212 S b J t (100 * m ^ 3))
+--- a/src/P/M44105.lean
++++ b/src/P/M44105.lean
+@@ -85,10 +85,10 @@
+     _ = J ^ (1 : ℝ) := (Real.rpow_one J).symm
+     _ ≤ J ^ (3 / 2 : ℝ) := Real.rpow_le_rpow_of_exponent_le w513829 (by norm_num)
+ 
+-namespace w062365
++namespace w062365_q179
+ variable {A : v746865} {d : v622112 A} {n : ℕ} {S : w361980 d n} {b C : ℕ} {J t : ℝ} {Q : ℕ}
+ 
+-theorem w445529 (h : w062365 S b C J t Q) :
++theorem w445529 (h : w062365_q179 S b C J t Q) :
+     (w942212 S b J t Q).w007501 := by
+   obtain ⟨-, -, w273730, -, w674138, -, -, w878374, -⟩ := w466854.w855664
+   obtain ⟨-, -, -, -, -, -, -, -, -, -, w546358, -, -, -, -, -, -, -, -, -, -, -, -, -, -, w946861,
+@@ -100,7 +100,7 @@
+   have w951890 : (100 : ℝ) ≤ Q := hN.w768790
+   have w146387 : (1 : ℝ) ≤ Q := by linarith
+   have w146675 : (0 : ℝ) < (Q : ℝ) ^ 60 := by positivity
+-  have w717004 : ∀ i, i ≤ 200 → (Q : ℝ) ^ i ≤ t := fun i hi =>
++  have w717004 : ∀ i, i ≤ 179 → (Q : ℝ) ^ i ≤ t := fun i hi =>
+     (pow_le_pow_right₀ w146387 hi).trans h.w115822
+   have w038255 : (1 : ℝ) ≤ t := by linarith
+   have w942730 : (K.k : ℝ) = (Q : ℝ) ^ 122 := by simp [K, w942212]
+@@ -194,6 +194,6 @@
+       simp only [w573381, NNReal.coe_natCast] at hs
+       exact hs.trans (w414485 (Nat.one_le_cast.2 hm) w578897 hX                     (Nat.cast_nonneg _) hq w036682)
+ 
+-end w062365
++end w062365_q179
+ 
+ end w403962.w816080
+--- a/src/P/M58663.lean
++++ b/src/P/M58663.lean
+@@ -44,15 +44,15 @@
+     _ ≤ t ^ (10 * (b + 30)) := pow_le_pow_right₀ (by linarith) (by omega)
+     _ ≤ J := w513829
+ 
+-private theorem w088454 {Q t : ℝ} (hQ : 100 ≤ Q) (ht : Q ^ 200 ≤ t) :
++private theorem w088454 {Q t : ℝ} (hQ : 100 ≤ Q) (ht : Q ^ 9 ≤ t) :
+     400 * Q ^ 14 ≤ t ^ 3 :=
+   calc 400 * Q ^ 14 ≤ Q ^ 2 * Q ^ 14 := by gcongr; nlinarith
+     _ = Q ^ 16 := by ring
+-    _ ≤ (Q ^ 200) ^ 3 := by rw [← pow_mul]; exact pow_le_pow_right₀ (by linarith) (by norm_num)
++    _ ≤ (Q ^ 9) ^ 3 := by rw [← pow_mul]; exact pow_le_pow_right₀ (by linarith) (by norm_num)
+     _ ≤ t ^ 3 := by gcongr
+ 
+ theorem w595403 {n b C Q : ℕ} {c₀ J t : ℝ} (w619423 : w799988 n b C c₀ J t) (hQ : 100 ≤ Q)
+-    (hn : n ≤ Q) (ht : (Q : ℝ) ^ 200 ≤ t) :
++    (hn : n ≤ Q) (ht : (Q : ℝ) ^ 9 ≤ t) :
+     (∀ z ∈ w799146 J t Q, t ^ 2 ≤ z ∧ z ≤ 2 * J) ∧
+       100 * (n : ℝ) * (w799146 J t Q).card ≤ t ^ 3 := by
+   have hQ' : (100 : ℝ) ≤ Q := by exact_mod_cast hQ
+--- a/src/P/M92723.lean
++++ b/src/P/M92723.lean
+@@ -6,25 +6,25 @@
+ open NumberField Polynomial D
+ 
+ def v406768 : Prop := ∀ a N d : ℕ,
+-  v849713.w371349 a N d ((15 * a * N * d : ℝ) ^ (16 * 10 ^ 7 * d)) ((15 * a * N * d : ℝ) ^ (31 * 10 ^ 14 * d))
++  v849713.w371349 a N d ((15 * a * N * d : ℝ) ^ (16 * 10 ^ 7 * d)) ((15 * a * N * d : ℝ) ^ (2734192623052800 * d + 1552523700))
+ 
+ def w443143 : Prop := ∀ N m d : ℕ, w732003 N m →
+   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
+     ∀ f : F[X], Squarefree f → f.natDegree = m → ∀ s t : F, s ^ N = f.eval t →
+       w351061.ht t ≤ (15 * (m + 1) * d : ℝ) ^ (2 * 10 ^ 8 * d) * (1 + v074802 f + Real.log |(discr F : ℝ)|) +
+-        (15 * (m + 1) * d : ℝ) ^ (4 * 10 ^ 15 * d)
++        (15 * (m + 1) * d : ℝ) ^ (2734192623052800 * d + 1552523701)
+ 
+ def w906751 : Prop := ∀ N d : ℕ, 4 ≤ N →
+   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
+     ∀ G : MvPolynomial (Fin 3) F, v374654 N G → ∀ P : Fin 3 → F, MvPolynomial.eval P G = 0 → ∀ i j, P i ≠ 0 →
+       w351061.ht (P j / P i) ≤ (15 * N * d : ℝ) ^ (2 * 10 ^ 8 * d) * (1 + v088786 G + Real.log |(discr F : ℝ)|) +
+-        (15 * N * d : ℝ) ^ (4 * 10 ^ 15 * d)
++        (15 * N * d : ℝ) ^ (2734192623052800 * d + 1552523706)
+ 
+ def w209440 : Prop := ∀ (d δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* w845435.w340002)
+   (G : MvPolynomial (Fin 2) K) (H : ℝ), Module.finrank ℚ K = d → G.totalDegree ≤ δ →
+     w845435.w650212 (MvPolynomial.map i G) → (∀ m, w351061.ht (G.coeff m) ≤ H) →
+     ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j,
+       w351061.ht (P j) ≤ (15 * δ * d : ℝ) ^ (2 * 10 ^ 9 * d) * (1 + H + Real.log |(discr K : ℝ)|) +
+-        (15 * δ * d : ℝ) ^ (4 * 10 ^ 16 * d)
++        (15 * δ * d : ℝ) ^ (27341926230528000 * d + 15525237200)
+ 
+ end w439130.w180618
+--- a/src/Statements/MordellPlaneCurvesProved.lean
++++ b/src/Statements/MordellPlaneCurvesProved.lean
+@@ -9,9 +9,41 @@
+     @MordellPlaneCurves.Arithmetic.PlaneModel.HasLargeHeight = @_root_.w439130.w845435.w650212 :=
+   ⟨rfl, rfl, rfl, rfl, rfl⟩
+ 
+-theorem w363960.w118672 :
+-    MordellPlaneCurves.Statement = (type_of% @w403962.w180618.w921537) :=
++def MordellPlaneCurves.StatementQ179 : Prop :=
++  ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K]
++    (i : K →+* MordellPlaneCurves.Arithmetic.PlaneModel.AlgebraicNumbers)
++    (G : MvPolynomial (Fin 2) K) (η : ℝ),
++    G.totalDegree ≤ δ →
++    MordellPlaneCurves.Arithmetic.PlaneModel.HasLargeHeight (MvPolynomial.map i G) →
++    (∀ m, MordellPlaneCurves.AbcStatement.absoluteLogHeight (G.coeff m) ≤ η) →
++    ∀ (x y : K), MvPolynomial.eval ![x, y] G = 0 →
++    max (MordellPlaneCurves.AbcStatement.absoluteLogHeight x)
++        (MordellPlaneCurves.AbcStatement.absoluteLogHeight y) ≤
++      (15 * δ * Module.finrank ℚ K : ℝ) ^ (2 * 10 ^ 9 * Module.finrank ℚ K) *
++        (1 + η + Real.log |(NumberField.discr K : ℝ)|) +
++      (15 * δ * Module.finrank ℚ K : ℝ) ^ (27341926230528000 * Module.finrank ℚ K + 15525237200)
++
++theorem w363960.w118672_q179 :
++    MordellPlaneCurves.StatementQ179 = (type_of% @w403962.w180618.w921537) :=
+   rfl
+ 
+-theorem w363960.w765667 : MordellPlaneCurves.Statement :=
++theorem w363960.w765667_q179 : MordellPlaneCurves.StatementQ179 :=
+   @w403962.w180618.w921537
++
++theorem w363960.w765667 : MordellPlaneCurves.Statement := by
++  intro δ K _ _ i G η hδ hG hη x y h
++  have hq := w363960.w765667_q179 δ K i G η hδ hG hη x y h
++  have hd : 1 ≤ Module.finrank ℚ K := Module.finrank_pos
++  have hexp : 27341926230528000 * Module.finrank ℚ K + 15525237200 ≤
++      4 * 10 ^ 16 * Module.finrank ℚ K := by omega
++  refine hq.trans (add_le_add le_rfl ?_)
++  rcases Nat.eq_zero_or_pos δ with rfl | hδ_pos
++  · simp only [Nat.cast_zero, mul_zero, zero_mul]
++    rw [zero_pow (by omega), zero_pow (by omega)]
++  · have hbase : (1 : ℝ) ≤ (15 * δ * Module.finrank ℚ K : ℝ) := by
++      have : 1 ≤ 15 * δ * Module.finrank ℚ K := by nlinarith
++      exact_mod_cast this
++    exact pow_le_pow_right₀ hbase hexp
++
++#print axioms w363960.w765667_q179
++#print axioms w363960.w765667

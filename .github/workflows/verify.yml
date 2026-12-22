@@ -1,0 +1,20 @@
+name: Lean 4.34.1 Kernel & Zero-Sorry Audit
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+      - name: Build all 19 modules & verify 0 sorryAx across all 378 #print axioms checks
+        run: |
+          lake build ShtarkiMaster --no-ansi | tee build_axioms.log
+          ! grep -i "sorryAx" build_axioms.log
+          test "$(grep -c 'depends on axioms:' build_axioms.log)" -eq 378
+      - name: Run all 15 zero-dependency Python falsification probes
+        run: |
+          for f in probes/*.py; do python3 "$f"; done

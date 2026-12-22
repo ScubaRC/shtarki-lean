@@ -1,0 +1,5 @@
+.lake/
+shtarki_build/
+*.olean
+build_axioms.log
+__pycache__/

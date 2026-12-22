@@ -1,7 +1,11 @@
 # Shtarki — Ultralimit-Free Arithmetic Gaussian Geometry, Twelve Formal Impossibility Walls, and a Kernel-Verified $Q^{179}$ Effective Mordell Tightening in Lean 4
 
+[![DOI](https://zenodo.org/badge/github/1507480662.svg)](https://doi.org/10.5281/zenodo.25541566)
+[![Lean 4.34.1 Kernel & Zero-Sorry Audit](https://github.com/ScubaRC/shtarki-lean/actions/workflows/verify.yml/badge.svg)](https://github.com/ScubaRC/shtarki-lean/actions/workflows/verify.yml)
+
 **Author:** Timothy E. Herbin ([ORCID `0009-0003-3707-1216`](https://orcid.org/0009-0003-3707-1216))  
 **Affiliation:** Scuba Research Collective (`ScubaRC`)  
+**DOI (`v1.0.0`):** [`10.5281/zenodo.25541567`](https://doi.org/10.5281/zenodo.25541567) (Concept DOI: [`10.5281/zenodo.25541566`](https://doi.org/10.5281/zenodo.25541566))  
 **Toolchain:** `Lean 4.34.1` (`Mathlib4` commit `d13f23b723b8a846827a245b89c10fc7d3f11612`)  
 **Verification Bar:** `19` clean-room `.lean` modules (`29,654` lines, `1,023` theorems & lemmas, `378` `#print axioms` audits, **`0` `sorry`**, **`0` custom axioms**, **`0` compiler warnings**) + `15` zero-dependency Python probes (`exit 0`) + full `2,698 / 2,698`-module native Linux kernel verification of the sharp $Q^{179}$ Effective Mordell tightening.
 

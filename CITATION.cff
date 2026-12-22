@@ -18,6 +18,14 @@ keywords:
   - "ultralimit-free"
   - "Witt vectors"
 repository-code: "https://github.com/ScubaRC/shtarki-lean"
+doi: "10.5281/zenodo.25541567"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25541566"
+    description: "Zenodo Concept DOI (resolves to latest version)"
+  - type: doi
+    value: "10.5281/zenodo.25541567"
+    description: "Zenodo v1.0.0 Release DOI"
 license: Apache-2.0
 version: "1.0.0"
 date-released: "2026-12-22"

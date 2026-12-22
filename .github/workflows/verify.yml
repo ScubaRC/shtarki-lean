@@ -10,15 +10,18 @@ jobs:
           auto-config: false
           use-mathlib-cache: true
           build: false
-      - name: Build all 19 Shtarki modules (Lean 4.34.1)
+      - name: "Build all 19 Shtarki modules (Lean 4.34.1)"
         shell: bash
         run: |
           set -euo pipefail
           lake build ShtarkiMaster --no-ansi | tee build_axioms.log
-      - name: Gate 1 - Zero sorryAx across full build log and axiom diagnostics
+      - name: "Gate 1 - Zero sorryAx across full build log and axiom diagnostics"
         shell: bash
         run: |
           set -euo pipefail
+          # NOTE: ShtarkiMaster AllModulesAxiomAudit logInfo uses SORRY_HITS=0 and must not
+          # contain the literal token 'sorryAx' on pass, because Gate 1 greps the full build log.
+          test -s build_axioms.log || { echo "FATAL: build_axioms.log missing or empty"; exit 1; }
           if grep 'depends on axioms:' build_axioms.log | grep -q 'sorryAx'; then
             echo "FATAL: sorryAx in #print axioms diagnostics"
             exit 1
@@ -27,25 +30,29 @@ jobs:
             echo "FATAL: sorryAx or sorry warning detected in build_axioms.log"
             exit 1
           fi
-      - name: Gate 2 - Verify 378 #print axioms audits
+      - name: "Gate 2 - Verify 378 #print axioms audits"
         shell: bash
         run: |
           set -euo pipefail
+          test -s build_axioms.log || { echo "FATAL: build_axioms.log missing or empty"; exit 1; }
           AXIOM_COUNT="$(grep -c 'depends on axioms:' build_axioms.log || true)"
           if [ "$AXIOM_COUNT" -ne 378 ]; then
             echo "FATAL: expected 378 #print axioms lines, got $AXIOM_COUNT"
             exit 1
           fi
-      - name: Gate 3 - Verify 4,141-constant AllModulesAxiomAudit kernel sweep
+      - name: "Gate 3 - Verify 4,141-constant AllModulesAxiomAudit kernel sweep"
         shell: bash
         run: |
           set -euo pipefail
+          # NOTE: Adding a 20th Shtarki* module or new declarations requires updating the
+          # hard-asserted owned-constant counts in AUDIT_OK_LINE below.
+          test -s build_axioms.log || { echo "FATAL: build_axioms.log missing or empty"; exit 1; }
           AUDIT_OK_LINE="AllModulesAxiomAudit PASSED: 4141 owned kernel constants (2795 thmInfo; 4090 in 18 imported Shtarki* modules + 51 in ShtarkiMaster) verified; SORRY_HITS=0, NONSTANDARD_AXIOM_HITS=0."
           if ! grep -Fq "$AUDIT_OK_LINE" build_axioms.log; then
             echo "FATAL: AllModulesAxiomAudit 4,141-constant gate missing or mismatched"
             exit 1
           fi
-      - name: Gate 4 - Run all 15 zero-dependency Python falsification probes
+      - name: "Gate 4 - Run all 15 zero-dependency Python falsification probes"
         shell: bash
         run: |
           set -euo pipefail

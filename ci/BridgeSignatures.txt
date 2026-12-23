@@ -1,0 +1,91 @@
+MarkXI.Witt.constant_exists {R : Type} [CommRing R] {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (hp : ∀ (x : R), ↑p ∣ x - x ^ p) (hq : ∀ (x : R), ↑q ∣ x - x ^ q) {a d : R} (hd : a ^ q + ↑q * d = a) :
+  ∃ c, Witt.Constant p q a c ∧ c 2 = d
+MarkXI.Witt.ghost_frobenius {R : Type} [CommRing R] {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (w : Witt.Square R) : Witt.lower p w ^ q + ↑q * Witt.offDiagonal p q w = Witt.upper p q w
+MarkXI.Witt.product_witness {R : Type} [CommRing R] {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] {a : R}
+  {c : Witt.Square R} (hc : Witt.Constant p q a c) (w : Witt.Square R) :
+  have z := Witt.timesConstant p q c w;
+  z 0 = a * w 0 ∧ Witt.side q z = a * Witt.side q w ∧ Witt.GhostProduct p q c w z
+ShtarkiTwoLegMaster.Bridge.frobenius_component {p q : ℕ} {a d : O} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  (hne : p ≠ q) {c : Witt.Square O} {z : Witt.Square Whole} {A B : Whole} (hc : Witt.Constant p q a c) (hd : c 2 = d)
+  (hm : Witt.GhostProduct p q (⇑MvPolynomial.C ∘ c) universalInput z) (hf : Witt.GhostFrob p q z A B) :
+  A = MvPolynomial.C a * Witt.lower p universalInput ∧ B = integral p q a d
+ShtarkiTwoLegMaster.Bridge.integral_ghost {p q : ℕ} {a d : O} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (hd : IsCarry q a d) :
+  have A := MvPolynomial.C a * Witt.lower p universalInput;
+  A ^ q + ↑q * integral p q a d = MvPolynomial.C a * Witt.upper p q universalInput ∧
+    ∀ (B : Whole), A ^ q + ↑q * B = MvPolynomial.C a * Witt.upper p q universalInput → B = integral p q a d
+ShtarkiTwoLegMaster.Bridge.specialize {q : ℕ} {t : ZMod q} (p : ℕ) (a d : O) (ht : t ^ 2 = -1) :
+  (MvPolynomial.rename Cross.slots) (reduceAt ht (integral p q a d)) = polynomial p q a d t
+ShtarkiTwoLegMaster.Bridge.build_readout {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] {a b d : O} (hne : p ≠ q)
+  (ha : Orientation.Generator p a) (hb : Orientation.Generator q b) (hd : IsCarry q a d) :
+  Readout p q a d (integral p q a d)
+ShtarkiTwoLegMaster.Bridge.from_product {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] {a b : O} (hne : p ≠ q)
+  (ha : Orientation.Generator p a) (hb : Orientation.Generator q b) {c : Witt.Square O} {z : Witt.Square Whole}
+  {A B : Whole} (hc : Witt.Constant p q a c) (hm : Witt.GhostProduct p q (⇑MvPolynomial.C ∘ c) universalInput z)
+  (hf : Witt.GhostFrob p q z A B) : Readout p q a (c 2) B
+MarkXI.Cross.coefficient_change {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) (q : ℕ) (f : Cross.Four R) :
+  (MvPolynomial.map φ) (Cross.E q f) = Cross.E q ((MvPolynomial.map φ) f)
+MarkXI.Cross.iterate_transport {R : Type} [CommRing R] (q n : ℕ) (f : Cross.Four R) :
+  (MvPolynomial.rename Cross.slots) ((Cross.E q)^[n] f) = (Cross.adjacent q)^[n] ((MvPolynomial.rename Cross.slots) f)
+MarkXI.Cross.restricted (q : ℕ) [Fact (Nat.Prime q)] (f : Cross.Four (ZMod q)) :
+  (Cross.E q)^[q] f = (MvPolynomial.pderiv 3) f
+ShtarkiTwoLegMaster.Bridge.from_derivation {p q : ℕ} [Fact (Nat.Prime q)] {a d : O} {P : Whole} (hP : Readout p q a d P)
+  (D : Derivation (ZMod q) (Cross.Four (ZMod q)) (Cross.Four (ZMod q)))
+  (h : ∀ (i : Fin 4), D (MvPolynomial.X i) = Cross.E q (MvPolynomial.X i)) (t : ZMod q) (ht : t ^ 2 = -1) :
+  (↑p)⁻¹ * (MvPolynomial.eval (unitInput q)) ((MvPolynomial.rename Cross.slots) ((⇑D)^[q] (reduceAt ht P))) = ev a t
+MarkXI.Bundle.ordered (p q : ℕ) [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] : Bundle.Pair p q
+ShtarkiTwoLegMaster.Bridge.weights {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (U : Bundle.Pair p q) :
+  U.left = leg p q ∧ U.right = leg q p
+ShtarkiTwoLegMaster.Bridge.measure {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] {a b g : O} {r : ℤ}
+  (h : Frame p q a b g r) (U : Bundle.Pair p q) : Measurement U a b g r
+MarkXI.Orientation.primary_iff (z : Orientation.G) : Orientation.IsPrimary z ↔ z.im % 2 = 0 ∧ (z.re + z.im) % 4 = 1
+MarkXI.Orientation.root_spec {q : ℕ} {b : Orientation.G} [Fact (Nat.Prime q)] (hb : Orientation.Generator q b) :
+  Orientation.root q b ^ 2 = -1 ∧
+    Orientation.value b (Orientation.root q b) = 0 ∧ Orientation.value b (-Orientation.root q b) ≠ 0
+MarkXI.Orientation.sign_separation {q p : ℕ} {a b : Orientation.G} [Fact (Nat.Prime q)] (ha : Orientation.Generator p a)
+  (hb : Orientation.Generator q b) (hχ : ↑p ^ ((q - 1) / 2) = -1) :
+  have t := Orientation.root q b;
+  have e := (q - 1) / 2;
+  Orientation.value a t ^ e = 1 ∧ Orientation.value a (-t) ^ e ≠ 1 ∨
+    Orientation.value a (-t) ^ e = 1 ∧ Orientation.value a t ^ e ≠ 1
+ShtarkiTwoLegMaster.Bridge.place_of_generator {q : ℕ} [Fact (Nat.Prime q)] {b : O} (hb : Orientation.Generator q b) :
+  Place q b (Orientation.root q b)
+ShtarkiTwoLegMaster.Bridge.carry_separates {q : ℕ} [Fact (Nat.Prime q)] {b g : O} (hb : Orientation.Generator q b)
+  (hd : ↑(normSq g) = 0) (hn : ¬↑q ∣ g) : ∃! t, Chosen q (ev g) t
+ShtarkiTwoLegMaster.Bridge.assemble {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] {a b d g : O} {P : Whole}
+  (hne : p ≠ q) (ha : Orientation.Generator p a) (hb : Orientation.Generator q b) (hP : Readout p q a d P)
+  (score : ZMod q → ZMod q) (hrep : ∀ (t : ZMod q), t ^ 2 = -1 → score t = ev g t) (hsel : ∃! t, Chosen q score t) :
+  ∃ c, (c = b ∨ c = mirror b) ∧ ∃ r, Wired p q a d c g r P score
+ShtarkiTwoLegMaster.Bridge.carry_bridge {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] {a b d g : O} {P : Whole}
+  (hne : p ≠ q) (ha : Orientation.Generator p a) (hb : Orientation.Generator q b) (hP : Readout p q a d P)
+  (hg : Represents q d g) (tie : ↑a.im = 0) (hd : ↑(normSq g) = 0) (hn : ¬↑q ∣ g) :
+  (∀ (t u : ZMod q), t ^ 2 = -1 → u ^ 2 = -1 → sourceScore p P t = sourceScore p P u) ∧
+    ∃ c, (c = b ∨ c = mirror b) ∧ ∃ r, Wired p q a d c g r P (carryScore P)
+ShtarkiTwoLegMaster.Bridge.quadratic_bridge {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] {a b d : O} {P : Whole}
+  (hne : p ≠ q) (ha : Orientation.Generator p a) (hb : Orientation.Generator q b) (hP : Readout p q a d P)
+  (hχ : ↑p ^ ((q - 1) / 2) = -1) :
+  ∃ c, (c = b ∨ c = mirror b) ∧ ∃ r, Wired p q a d c (a ^ ((q - 1) / 2) - 1) r P (characterScore p q P)
+ShtarkiTwoLegMaster.Bridge.identify {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] {a b c d g : O} {P : Whole}
+  {r r' : ℤ} {score : ZMod q → ZMod q} (h : Wired p q a d c g r' P score) (hc : c = b ∨ c = mirror b)
+  (halign : Aligned p q a b r) (hz : score (↑r - 1) = 0) : c = b ∧ Wired p q a d b g r P score
+ShtarkiTwoLegMaster.Bridge.CarryExample.split :
+  sourceScore 269 CarryExample.P 2 = 2 ∧
+    sourceScore 269 CarryExample.P 3 = 2 ∧
+      carryScore CarryExample.P 2 = 0 ∧
+        carryScore CarryExample.P 3 = 2 ∧
+          carryScore (integral 269 5 (mirror Carry269.a) (mirror Carry269.d)) 2 = 2 ∧
+            carryScore (integral 269 5 (mirror Carry269.a) (mirror Carry269.d)) 3 = 0
+ShtarkiTwoLegMaster.Bridge.CarryExample.wired :
+  Wired 269 5 Carry269.a Carry269.d Carry269.b Carry269.g Carry269.r CarryExample.P (carryScore CarryExample.P)
+ShtarkiTwoLegMaster.Bridge.CarryExample.measured_gap :
+  have U := Bundle.ordered 269 5;
+  ↑U.left = Real.log 5 / Real.log 269 ∧
+    ↑U.right = 1 ∧
+      gap 269 5 (testMap Carry269.a Carry269.b Carry269.g Carry269.r) U.left U.right = 0 ∧
+        gap 269 5 (testMap Carry269.a (mirror Carry269.b) Carry269.g Carry269.r) U.left U.right = Real.log 5 ∧
+          0 < Real.log 5
+ShtarkiTwoLegMaster.Bridge.QuadraticExample.wired :
+  Wired 5 13 Quadratic5.a Quadratic5.d Quadratic5.b (Quadratic5.a ^ 6 - 1) (-7)
+    (integral 5 13 Quadratic5.a Quadratic5.d) (characterScore 5 13 (integral 5 13 Quadratic5.a Quadratic5.d))

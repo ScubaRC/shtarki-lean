@@ -1,20 +1,51 @@
 name: Lean 4.34.1 Kernel & Zero-Sorry Audit
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      LEAN_NUM_THREADS: "2"
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify frozen v1.0.1 and reproduce the v2 geometry
+        run: bash scripts/check_mark_xi_base.sh
       - uses: leanprover/lean-action@v1
         with:
           auto-config: false
           use-mathlib-cache: true
           build: false
-      - name: "Build all 19 Shtarki modules (Lean 4.34.1)"
+      - name: "Build Modules 1–24, bridges and audit helpers (Lean 4.34.1)"
         shell: bash
         run: |
           set -euo pipefail
-          lake build ShtarkiMaster --no-ansi | tee build_axioms.log
+          lake build ShtarkiMaster --no-ansi --wfail 2>&1 | tee build_axioms.log
+      # Keep this output separate. A passing release report contains 'sorryAx=0'.
+      - name: "Mark XI - CheckRelease.lean transitive audit and wiring"
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/CheckRelease.log"
+          lake env lean -DwarningAsError=true CheckRelease.lean | tee "$report"
+          grep -Fxq 'sorryAx=0  Ultrafilter=0  AlgebraicClosure=0  zorn=0' "$report"
+          grep -Fq 'PASS: 687 roots, 27240 reachable declarations' "$report"
+          for endpoint in CarryExample QuadraticExample; do
+            grep -Fq "WIRING PASS ShtarkiTwoLegMaster.Bridge.$endpoint.wired reaches theorems" "$report"
+          done
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+      - name: "Mark XI - Check public proofs, all three examples and rank compatibility"
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true CheckCoverage.lean
+          lake env lean -DwarningAsError=true CheckRankCompatibility.lean
+          lake env lean -DwarningAsError=true CheckSlopeCompatibility.lean
+          lake env lean -DwarningAsError=true PrintBridgeSignatures.lean | diff -u ci/BridgeSignatures.txt -
+          lake env lean -DwarningAsError=true PrintRelease.lean | diff -u ci/ReleaseSignatures.txt -
       - name: "Gate 1 - Zero sorryAx across full build log and axiom diagnostics"
         shell: bash
         run: |
@@ -40,16 +71,16 @@ jobs:
             echo "FATAL: expected 378 #print axioms lines, got $AXIOM_COUNT"
             exit 1
           fi
-      - name: "Gate 3 - Verify 4,141-constant AllModulesAxiomAudit kernel sweep"
+      - name: "Gate 3 - Verify 4,149-constant AllModulesAxiomAudit kernel sweep"
         shell: bash
         run: |
           set -euo pipefail
-          # NOTE: Adding a 20th Shtarki* module or new declarations requires updating the
-          # hard-asserted owned-constant counts in AUDIT_OK_LINE below.
+          # The finite-rank patch adds eight constants to the original 19-module
+          # sweep. CheckRelease audits Modules 20–24 and their bridges separately.
           test -s build_axioms.log || { echo "FATAL: build_axioms.log missing or empty"; exit 1; }
-          AUDIT_OK_LINE="AllModulesAxiomAudit PASSED: 4141 owned kernel constants (2795 thmInfo; 4090 in 18 imported Shtarki* modules + 51 in ShtarkiMaster) verified; SORRY_HITS=0, NONSTANDARD_AXIOM_HITS=0."
+          AUDIT_OK_LINE="AllModulesAxiomAudit PASSED: 4149 owned kernel constants (2801 thmInfo; 4098 in 18 imported Shtarki* modules + 51 in ShtarkiMaster) verified; SORRY_HITS=0, NONSTANDARD_AXIOM_HITS=0."
           if ! grep -Fq "$AUDIT_OK_LINE" build_axioms.log; then
-            echo "FATAL: AllModulesAxiomAudit 4,141-constant gate missing or mismatched"
+            echo "FATAL: AllModulesAxiomAudit 4,149-constant gate missing or mismatched"
             exit 1
           fi
       - name: "Gate 4 - Run all 15 zero-dependency Python falsification probes"

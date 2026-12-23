@@ -1,0 +1,67 @@
+import ShtarkiTwoLegMaster
+
+#check ShtarkiBiPrimeBigWitt.commute
+#check ShtarkiBiPrimeBigWitt.fp_formula
+#check ShtarkiBiPrimeBigWitt.fq_formula
+#check ShtarkiBiPrimeBigWitt.ghost_spec
+#check ShtarkiBiPrimeBigWitt.bridge
+#check ShtarkiBiPrimeBigWitt.tensor_zero
+#check ShtarkiBiPrimeBigWitt.orthogonal
+#check ShtarkiBiPrimeBigWitt.jacobian
+#check ShtarkiBiPrimeBigWitt.jacobian_fibers
+#check ShtarkiBiPrimeBigWitt.wieferich_1093
+
+#check ShtarkiCrossLegWittWronskian.ghosts
+#check ShtarkiCrossLegWittWronskian.D_invariant
+#check ShtarkiCrossLegWittWronskian.D_power
+#check ShtarkiCrossLegWittWronskian.D_power_other
+#check ShtarkiCrossLegWittWronskian.blind_D
+#check ShtarkiCrossLegWittWronskian.blind_E
+#check ShtarkiCrossLegWittWronskian.blind_other
+#check ShtarkiCrossLegWittWronskian.cross_power
+#check ShtarkiCrossLegWittWronskian.cross_other
+#check ShtarkiCrossLegWittWronskian.lift_certificate
+
+#check ShtarkiTwoLegContinuousBundle.product_bound
+#check ShtarkiTwoLegContinuousBundle.half_drop_wall
+#check ShtarkiTwoLegContinuousBundle.slope_basis
+#check ShtarkiTwoLegContinuousBundle.slope_wall
+#check ShtarkiTwoLegContinuousBundle.integer_wall
+#check ShtarkiTwoLegContinuousBundle.irrational_ratio
+#check ShtarkiTwoLegContinuousBundle.cocycle
+#check ShtarkiTwoLegContinuousBundle.normalized
+#check ShtarkiTwoLegContinuousBundle.unique_normalized
+#check ShtarkiTwoLegContinuousBundle.descending_ranks
+#check ShtarkiTwoLegContinuousBundle.dyadic
+
+#check ShtarkiArtinReciprocityOrientation.primary_associate
+#check ShtarkiArtinReciprocityOrientation.primary_star
+#check ShtarkiArtinReciprocityOrientation.split_maps
+#check ShtarkiArtinReciprocityOrientation.wall14
+#check ShtarkiArtinReciprocityOrientation.norm_blind
+#check ShtarkiArtinReciprocityOrientation.frobenius_on_sqrt
+#check ShtarkiArtinReciprocityOrientation.mirror_swap
+#check ShtarkiArtinReciprocityOrientation.strict_swap
+#check ShtarkiArtinReciprocityOrientation.quadratic
+#check ShtarkiArtinReciprocityOrientation.consistent
+#check ShtarkiArtinReciprocityOrientation.unique_depth
+#check ShtarkiArtinReciprocityOrientation.depth_5_29
+#check ShtarkiArtinReciprocityOrientation.depth_return
+#check ShtarkiArtinReciprocityOrientation.success_formula
+#check ShtarkiArtinReciprocityOrientation.depth_model
+
+#check ShtarkiTwoLegMaster.Frame.exact_mirror_gap
+#check ShtarkiTwoLegMaster.Bridge.ring_realization
+#check ShtarkiTwoLegMaster.Bridge.source_actual
+#check ShtarkiTwoLegMaster.Bridge.build_readout
+#check ShtarkiTwoLegMaster.Bridge.measure
+#check ShtarkiTwoLegMaster.Bridge.power_bridge
+#check ShtarkiTwoLegMaster.Bridge.depth_bridge
+#check ShtarkiTwoLegMaster.Bridge.carry_bridge
+#check ShtarkiTwoLegMaster.Bridge.quadratic_bridge
+#check ShtarkiTwoLegMaster.Bridge.CarryExample.split
+#check ShtarkiTwoLegMaster.Bridge.CarryExample.wired
+#check ShtarkiTwoLegMaster.Bridge.CarryExample.measured_gap
+#check ShtarkiTwoLegMaster.Bridge.QuadraticExample.wired
+#check ShtarkiTwoLegMaster.Bridge.DepthExample.tied
+#check ShtarkiTwoLegMaster.Bridge.DepthExample.wired

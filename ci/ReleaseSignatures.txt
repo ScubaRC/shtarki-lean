@@ -1,0 +1,267 @@
+ShtarkiBiPrimeBigWitt.commute {p q : ℕ} {R : Type} [CommRing R] [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  (x : ShtarkiBiPrimeBigWitt.BiPrimeWitt R p q) :
+  ShtarkiBiPrimeBigWitt.Short.ghost ((ShtarkiBiPrimeBigWitt.Fp p q) x) =
+    ShtarkiBiPrimeBigWitt.Short.ghost ((ShtarkiBiPrimeBigWitt.Fq p q) x)
+ShtarkiBiPrimeBigWitt.fp_formula {p q : ℕ} {R : Type} [CommRing R] [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  (w : MarkXI.Witt.Square R) :
+  (ShtarkiBiPrimeBigWitt.Fp p q) ((ShtarkiBiPrimeBigWitt.coordinates p q R).symm w) =
+    { a := MarkXI.Witt.lower p w, b := MarkXI.Witt.offDiagonal p q w }
+ShtarkiBiPrimeBigWitt.fq_formula {p q : ℕ} {R : Type} [CommRing R] [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  (hne : p ≠ q) (w : MarkXI.Witt.Square R) :
+  (ShtarkiBiPrimeBigWitt.Fq p q) ((ShtarkiBiPrimeBigWitt.coordinates p q R).symm w) =
+    { a := MarkXI.Witt.side q w, b := MarkXI.Witt.offDiagonal q p (ShtarkiBiPrimeBigWitt.swap w) }
+ShtarkiBiPrimeBigWitt.ghost_spec {p q : ℕ} {R : Type} [CommRing R] [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  (hne : p ≠ q) (x : ShtarkiBiPrimeBigWitt.BiPrimeWitt R p q) :
+  have w := (ShtarkiBiPrimeBigWitt.coordinates p q R) x;
+  (ShtarkiBiPrimeBigWitt.ghosts p q) x = ![w 0, MarkXI.Witt.lower p w, MarkXI.Witt.side q w, MarkXI.Witt.upper p q w]
+ShtarkiBiPrimeBigWitt.bridge {p q : ℕ} {R : Type} [CommRing R] [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (c w : MarkXI.Witt.Square R) :
+  have e := ShtarkiBiPrimeBigWitt.coordinates p q R;
+  have x := e.symm c * e.symm w;
+  MarkXI.Witt.GhostProduct p q c w (e x) ∧
+    MarkXI.Witt.GhostFrob p q (e x) ((ShtarkiBiPrimeBigWitt.Fp p q) x).a ((ShtarkiBiPrimeBigWitt.Fp p q) x).b
+ShtarkiBiPrimeBigWitt.tensor_zero {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (z : TensorProduct ℤ (ZMod p) (ZMod q)) : z = 0
+ShtarkiBiPrimeBigWitt.orthogonal {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q) :
+  have e := (ShtarkiBiPrimeBigWitt.crt hne).symm (1, 0);
+  have f := (ShtarkiBiPrimeBigWitt.crt hne).symm (0, 1);
+  e * e = e ∧ f * f = f ∧ e * f = 0 ∧ e + f = 1 ∧ e ≠ 0 ∧ f ≠ 0
+ShtarkiBiPrimeBigWitt.jacobian (p q : ℕ) : (ShtarkiBiPrimeBigWitt.jac p q).det = ↑p ^ 2
+ShtarkiBiPrimeBigWitt.jacobian_fibers {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (x : Fin 4 → ZMod p) (y : Fin 4 → ZMod q) :
+  (MvPolynomial.eval₂Hom (Int.castRingHom (ZMod p)) x) (ShtarkiBiPrimeBigWitt.jac p q).det = 0 ∧
+    IsUnit ((MvPolynomial.eval₂Hom (Int.castRingHom (ZMod q)) y) (ShtarkiBiPrimeBigWitt.jac p q).det)
+ShtarkiBiPrimeBigWitt.wieferich_1093 :
+  ↑((2 ^ 1092 - 1) / 1093) = 0 ∧
+    (∀ (y : ZMod 1093), MarkXI.Witt.offDiagonal 2 1093 ![0, y, 0, 0] = 0) ∧
+      MarkXI.Witt.offDiagonal 2 1093 ![1, 1, 0, 0] = 157 ∧ 157 ≠ 0
+ShtarkiCrossLegWittWronskian.ghosts {R : Type} [CommRing R] (p q : ℕ) :
+  have L := ShtarkiCrossLegWittWronskian.D p q;
+  L (MvPolynomial.X 0) = 1 ∧
+    L (MarkXI.Witt.lower p MvPolynomial.X) = 0 ∧
+      L (MarkXI.Witt.side q MvPolynomial.X) = 0 ∧ L (MarkXI.Witt.upper p q MvPolynomial.X) = 0
+ShtarkiCrossLegWittWronskian.D_invariant {R : Type} [CommRing R] {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  (hne : p ≠ q) : (ShtarkiCrossLegWittWronskian.D p q) (ShtarkiCrossLegWittWronskian.invariant p q) = 0
+ShtarkiCrossLegWittWronskian.D_power {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (f : MarkXI.Cross.Four (ZMod p)) :
+  (⇑(ShtarkiCrossLegWittWronskian.D p q))^[p] f = (ShtarkiCrossLegWittWronskian.E q) f
+ShtarkiCrossLegWittWronskian.D_power_other {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (f : MarkXI.Cross.Four (ZMod q)) :
+  (⇑(ShtarkiCrossLegWittWronskian.D p q))^[q] f = (ShtarkiCrossLegWittWronskian.Eother p) f
+ShtarkiCrossLegWittWronskian.blind_D {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (f : MarkXI.Cross.Four (ZMod p)) : (⇑(ShtarkiCrossLegWittWronskian.D p q))^[p ^ 2] f = 0
+ShtarkiCrossLegWittWronskian.blind_E {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (f : MarkXI.Cross.Four (ZMod p)) : (⇑(ShtarkiCrossLegWittWronskian.E q))^[p] f = 0
+ShtarkiCrossLegWittWronskian.blind_other {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (f : MarkXI.Cross.Four (ZMod q)) :
+  (⇑(ShtarkiCrossLegWittWronskian.D p q))^[q ^ 2] f = 0 ∧ (⇑(ShtarkiCrossLegWittWronskian.Eother p))^[q] f = 0
+ShtarkiCrossLegWittWronskian.cross_power (q : ℕ) [Fact (Nat.Prime q)] (f : MarkXI.Cross.Four (ZMod q)) :
+  (⇑(ShtarkiCrossLegWittWronskian.E q))^[q] f = (MvPolynomial.pderiv 3) f
+ShtarkiCrossLegWittWronskian.cross_other (p : ℕ) [Fact (Nat.Prime p)] (f : MarkXI.Cross.Four (ZMod p)) :
+  (⇑(ShtarkiCrossLegWittWronskian.Eother p))^[p] f = (MvPolynomial.pderiv 3) f
+ShtarkiCrossLegWittWronskian.lift_certificate {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q) :
+  (∀ (f : MarkXI.Cross.Four ℤ),
+      (MvPolynomial.map (Int.castRingHom (ZMod p))) ((ShtarkiCrossLegWittWronskian.E q) f) =
+        (⇑(ShtarkiCrossLegWittWronskian.D p q))^[p] ((MvPolynomial.map (Int.castRingHom (ZMod p))) f)) ∧
+    (∀ (f : MarkXI.Cross.Four ℤ),
+        (MvPolynomial.map (Int.castRingHom (ZMod q))) ((ShtarkiCrossLegWittWronskian.E q) f) =
+          (ShtarkiCrossLegWittWronskian.E q) ((MvPolynomial.map (Int.castRingHom (ZMod q))) f)) ∧
+      ∀ (f : MarkXI.Cross.Four (ZMod q)), (⇑(ShtarkiCrossLegWittWronskian.E q))^[q] f = (MvPolynomial.pderiv 3) f
+ShtarkiTwoLegContinuousBundle.product_bound {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q) :
+  6 ≤ p * q
+ShtarkiTwoLegContinuousBundle.half_drop_wall {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q) :
+  Real.log 2 < 1 / 2 * Real.log ↑p + 1 / 2 * Real.log ↑q
+ShtarkiTwoLegContinuousBundle.slope_basis {p : ℕ} [Fact (Nat.Prime p)] (r : ℕ) {a b : ℤ} (hd : ↑p ∣ a + b) :
+  Nonempty (Module.Basis (Fin r) (ZMod p) ↥(ShtarkiTwoLegContinuousBundle.imageAt p r a b))
+ShtarkiTwoLegContinuousBundle.slope_wall {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q) {r : ℕ}
+  (hr : 0 < r) {a b : ℤ} (hp : ↑p ∣ a + b) (hq : ↑q ∣ a + b) (w : Fin 1 → Fin 2 → ℝ) (h₀ : 0 ≤ w 0 0) (h₁ : 0 ≤ w 0 1)
+  (hw : ∑ i, w 0 i = 1) :
+  Nonempty (Module.Basis (Fin r) (ZMod p) ↥(ShtarkiTwoLegContinuousBundle.imageAt p r a b)) ∧
+    Nonempty (Module.Basis (Fin r) (ZMod q) ↥(ShtarkiTwoLegContinuousBundle.imageAt q r a b)) ∧
+      have drop := (2 * ↑r - ↑r) / (2 * ↑r);
+      drop = 1 / 2 ∧ ShtarkiTwoLegContinuousBundle.entropy w < drop * Real.log ↑p + drop * Real.log ↑q
+ShtarkiTwoLegContinuousBundle.integer_wall {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q) {a b : ℤ}
+  (hn : a ≠ 0 ∨ b ≠ 0) : 0 < |↑a * Real.log ↑p - ↑b * Real.log ↑q|
+ShtarkiTwoLegContinuousBundle.irrational_ratio {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q) :
+  Irrational (Real.log ↑q / Real.log ↑p)
+ShtarkiTwoLegContinuousBundle.cocycle (p q r : ℕ) [Fact (Nat.Prime q)] :
+  Real.log ↑q / Real.log ↑p * (Real.log ↑r / Real.log ↑q) = Real.log ↑r / Real.log ↑p
+ShtarkiTwoLegContinuousBundle.normalized {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  (U : MarkXI.Bundle.Pair p q) :
+  ↑U.left = min (Real.log ↑p) (Real.log ↑q) / Real.log ↑p ∧ ↑U.right = min (Real.log ↑q) (Real.log ↑p) / Real.log ↑q
+ShtarkiTwoLegContinuousBundle.unique_normalized {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  (U : MarkXI.Bundle.Pair p q) : U = MarkXI.Bundle.ordered p q
+ShtarkiTwoLegContinuousBundle.descending_ranks {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (h : q < p) :
+  ↑(MarkXI.Bundle.ordered p q).left = Real.log ↑q / Real.log ↑p ∧
+    ↑(MarkXI.Bundle.ordered p q).right = 1 ∧ ↑(MarkXI.Bundle.ordered p q).left < 1
+ShtarkiTwoLegContinuousBundle.dyadic {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (m : ℕ) :
+  have k := ShtarkiTwoLegContinuousBundle.nearest p q m;
+  have N := 2 ^ m;
+  have error := |↑k / ↑N * Real.log ↑p - Real.log ↑q|;
+  error = |Real.log (↑p ^ k / ↑q ^ N)| / 2 ^ m ∧ error ≤ Real.log ↑p / 2 ^ (m + 1) ∧ (q ≤ p → k ≤ N)
+ShtarkiArtinReciprocityOrientation.primary_associate (z : MarkXI.Orientation.G) (hodd : (z.re ^ 2 + z.im ^ 2) % 2 = 1) :
+  ∃! w, Associated z w ∧ MarkXI.Orientation.IsPrimary w
+ShtarkiArtinReciprocityOrientation.primary_star (z : MarkXI.Orientation.G) :
+  MarkXI.Orientation.IsPrimary (star z) ↔ MarkXI.Orientation.IsPrimary z
+ShtarkiArtinReciprocityOrientation.split_maps {q : ℕ} {b : MarkXI.Orientation.G} [Fact (Nat.Prime q)]
+  (hb : MarkXI.Orientation.Generator q b) :
+  have u := MarkXI.Orientation.atRoot ⋯;
+  have v := MarkXI.Orientation.atRoot ⋯;
+  u ≠ v ∧ u b = 0 ∧ v b ≠ 0 ∧ ∀ (z : MarkXI.Orientation.G), u (star z) = v z
+ShtarkiArtinReciprocityOrientation.wall14 {q : ℕ} {b : MarkXI.Orientation.G} [Fact (Nat.Prime q)] {α : Type} (σ : α → α)
+  (choose : α → ZMod q) (equiv : ∀ (x : α), choose (σ x) = -choose x) (x : α) (hx : σ x = x)
+  (hb : MarkXI.Orientation.Generator q b) :
+  choose x ≠ MarkXI.Orientation.root q b ∧ choose x ≠ -MarkXI.Orientation.root q b
+ShtarkiArtinReciprocityOrientation.norm_blind {α : Type} (f : ℤ → α) (a : MarkXI.Orientation.G) :
+  f (Zsqrtd.norm (star a)) = f (Zsqrtd.norm a)
+ShtarkiArtinReciprocityOrientation.frobenius_on_sqrt {q : ℕ} {a b : MarkXI.Orientation.G} [Fact (Nat.Prime q)]
+  (hb : MarkXI.Orientation.Generator q b) {t : ZMod q} (ht : t ^ 2 = -1) {R : Type} [CommRing R] (ρ : ZMod q →+* R)
+  {x : R} (hx : x ^ 2 = ρ ((MarkXI.Orientation.atRoot ht) a)) :
+  x ^ q = ρ (MarkXI.Orientation.value a t ^ ((q - 1) / 2)) * x
+ShtarkiArtinReciprocityOrientation.mirror_swap {q : ℕ} [Fact (Nat.Prime q)] (a : MarkXI.Orientation.G) (k : ℕ)
+  (t : ZMod q) : ShtarkiArtinReciprocityOrientation.wins (star a) k t ↔ ShtarkiArtinReciprocityOrientation.wins a k (-t)
+ShtarkiArtinReciprocityOrientation.strict_swap {q : ℕ} {a : MarkXI.Orientation.G} [Fact (Nat.Prime q)] {k : ℕ}
+  {t : ZMod q} (h : ShtarkiArtinReciprocityOrientation.wins a k t)
+  (hu : ∃! s, ShtarkiArtinReciprocityOrientation.wins a k s) (ho : q ≠ 2) :
+  ShtarkiArtinReciprocityOrientation.wins (star a) k (-t) ∧ ¬ShtarkiArtinReciprocityOrientation.wins (star a) k t
+ShtarkiArtinReciprocityOrientation.quadratic {p q : ℕ} {a b : MarkXI.Orientation.G} [Fact (Nat.Prime q)]
+  (ha : MarkXI.Orientation.Generator p a) (hb : MarkXI.Orientation.Generator q b) (hχ : ↑p ^ ((q - 1) / 2) = -1) :
+  ∃! t, ShtarkiArtinReciprocityOrientation.wins a ((q - 1) / 2) t
+ShtarkiArtinReciprocityOrientation.consistent {q : ℕ} {a : MarkXI.Orientation.G} [Fact (Nat.Prime q)] {j k : ℕ}
+  {t u : ZMod q} (ht : ShtarkiArtinReciprocityOrientation.depthWins a j t)
+  (hu : ShtarkiArtinReciprocityOrientation.depthWins a k u) : t = u
+ShtarkiArtinReciprocityOrientation.unique_depth {q : ℕ} {a : MarkXI.Orientation.G} [Fact (Nat.Prime q)] {j : ℕ}
+  {t : ZMod q} (h : ShtarkiArtinReciprocityOrientation.depthWins a j t) :
+  ∃! u, ∃ k, ShtarkiArtinReciprocityOrientation.depthWins a k u
+ShtarkiArtinReciprocityOrientation.depth_5_29 :
+  have z := { re := -1, im := 2 };
+  ShtarkiArtinReciprocityOrientation.wins z 14 17 ∧
+    ShtarkiArtinReciprocityOrientation.wins z 14 12 ∧
+      ShtarkiArtinReciprocityOrientation.depthWins z 2 12 ∧ ShtarkiArtinReciprocityOrientation.depthWins (star z) 2 17
+ShtarkiArtinReciprocityOrientation.depth_return :
+  have z := { re := -5, im := -2 };
+  ShtarkiArtinReciprocityOrientation.depthWins z 2 2 ∧ ¬ShtarkiArtinReciprocityOrientation.depthWins z 2 3
+ShtarkiArtinReciprocityOrientation.success_formula (s : ℕ) :
+  ShtarkiArtinReciprocityOrientation.success s = 2 / 3 * (1 - (1 / 4) ^ s)
+ShtarkiArtinReciprocityOrientation.depth_model :
+  HasSum (fun n => (1 / 2) ^ (n + 1) * ShtarkiArtinReciprocityOrientation.success (n + 2)) (9 / 14)
+ShtarkiTwoLegMaster.Frame.exact_mirror_gap {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  {a b g : ShtarkiTwoLegMaster.O} {r : ℤ} (h : ShtarkiTwoLegMaster.Frame p q a b g r) :
+  ShtarkiTwoLegMaster.gap p q (ShtarkiTwoLegMaster.testMap a b g r) (ShtarkiTwoLegMaster.leg p q)
+        (ShtarkiTwoLegMaster.leg q p) =
+      0 ∧
+    ShtarkiTwoLegMaster.gap p q (ShtarkiTwoLegMaster.testMap a (ShtarkiTwoLegMaster.mirror b) g r)
+          (ShtarkiTwoLegMaster.leg p q) (ShtarkiTwoLegMaster.leg q p) =
+        ShtarkiTwoLegMaster.mass p q ∧
+      0 < ShtarkiTwoLegMaster.mass p q
+ShtarkiTwoLegMaster.Bridge.ring_realization {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  {a b d : ShtarkiTwoLegMaster.O} (hne : p ≠ q) (ha : MarkXI.Orientation.Generator p a)
+  (hb : MarkXI.Orientation.Generator q b) (hd : ShtarkiTwoLegMaster.IsCarry q a d) :
+  ∃ c,
+    MarkXI.Witt.Constant p q a c ∧
+      c 2 = d ∧
+        have e := ShtarkiBiPrimeBigWitt.coordinates p q ShtarkiTwoLegMaster.Bridge.Whole;
+        have x := e.symm (⇑MvPolynomial.C ∘ c) * e.symm ShtarkiTwoLegMaster.Bridge.universalInput;
+        have y := (ShtarkiBiPrimeBigWitt.Fp p q) x;
+        y.b = ShtarkiTwoLegMaster.Bridge.integral p q a d ∧ ShtarkiTwoLegMaster.Bridge.Readout p q a d y.b
+ShtarkiTwoLegMaster.Bridge.source_actual {p q : ℕ} {t : ZMod q} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] (hne : p ≠ q)
+  (a d : ShtarkiTwoLegMaster.O) (ht : t ^ 2 = -1) :
+  ShtarkiTwoLegMaster.Bridge.sourceScore p (ShtarkiTwoLegMaster.Bridge.integral p q a d) t =
+    ShtarkiTwoLegMaster.readSource p q a d t
+ShtarkiTwoLegMaster.Bridge.build_readout {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  {a b d : ShtarkiTwoLegMaster.O} (hne : p ≠ q) (ha : MarkXI.Orientation.Generator p a)
+  (hb : MarkXI.Orientation.Generator q b) (hd : ShtarkiTwoLegMaster.IsCarry q a d) :
+  ShtarkiTwoLegMaster.Bridge.Readout p q a d (ShtarkiTwoLegMaster.Bridge.integral p q a d)
+ShtarkiTwoLegMaster.Bridge.measure {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)] {a b g : ShtarkiTwoLegMaster.O}
+  {r : ℤ} (h : ShtarkiTwoLegMaster.Frame p q a b g r) (U : MarkXI.Bundle.Pair p q) :
+  ShtarkiTwoLegMaster.Bridge.Measurement U a b g r
+ShtarkiTwoLegMaster.Bridge.power_bridge {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  {a b d : ShtarkiTwoLegMaster.O} {P : ShtarkiTwoLegMaster.Bridge.Whole} (hne : p ≠ q)
+  (ha : MarkXI.Orientation.Generator p a) (hb : MarkXI.Orientation.Generator q b)
+  (hP : ShtarkiTwoLegMaster.Bridge.Readout p q a d P) (k : ℕ)
+  (hw : ∃! t, ShtarkiArtinReciprocityOrientation.wins a k t) :
+  ∃ c,
+    (c = b ∨ c = ShtarkiTwoLegMaster.mirror b) ∧
+      ∃ r, ShtarkiTwoLegMaster.Bridge.Wired p q a d c (a ^ k - 1) r P (ShtarkiTwoLegMaster.Bridge.powerScore p k P)
+ShtarkiTwoLegMaster.Bridge.depth_bridge {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  {a b d : ShtarkiTwoLegMaster.O} {P : ShtarkiTwoLegMaster.Bridge.Whole} (hne : p ≠ q)
+  (ha : MarkXI.Orientation.Generator p a) (hb : MarkXI.Orientation.Generator q b)
+  (hP : ShtarkiTwoLegMaster.Bridge.Readout p q a d P) {j : ℕ} {t : ZMod q}
+  (hw : ShtarkiArtinReciprocityOrientation.depthWins a j t) :
+  ∃ c,
+    (c = b ∨ c = ShtarkiTwoLegMaster.mirror b) ∧
+      ∃ r,
+        ShtarkiTwoLegMaster.Bridge.Wired p q a d c (a ^ ((q - 1) / 2 ^ j) - 1) r P
+          (ShtarkiTwoLegMaster.Bridge.powerScore p ((q - 1) / 2 ^ j) P)
+ShtarkiTwoLegMaster.Bridge.carry_bridge {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  {a b d g : ShtarkiTwoLegMaster.O} {P : ShtarkiTwoLegMaster.Bridge.Whole} (hne : p ≠ q)
+  (ha : MarkXI.Orientation.Generator p a) (hb : MarkXI.Orientation.Generator q b)
+  (hP : ShtarkiTwoLegMaster.Bridge.Readout p q a d P) (hg : ShtarkiTwoLegMaster.Represents q d g) (tie : ↑a.im = 0)
+  (hd : ↑(ShtarkiTwoLegMaster.normSq g) = 0) (hn : ¬↑q ∣ g) :
+  (∀ (t u : ZMod q),
+      t ^ 2 = -1 →
+        u ^ 2 = -1 → ShtarkiTwoLegMaster.Bridge.sourceScore p P t = ShtarkiTwoLegMaster.Bridge.sourceScore p P u) ∧
+    ∃ c,
+      (c = b ∨ c = ShtarkiTwoLegMaster.mirror b) ∧
+        ∃ r, ShtarkiTwoLegMaster.Bridge.Wired p q a d c g r P (ShtarkiTwoLegMaster.Bridge.carryScore P)
+ShtarkiTwoLegMaster.Bridge.quadratic_bridge {p q : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  {a b d : ShtarkiTwoLegMaster.O} {P : ShtarkiTwoLegMaster.Bridge.Whole} (hne : p ≠ q)
+  (ha : MarkXI.Orientation.Generator p a) (hb : MarkXI.Orientation.Generator q b)
+  (hP : ShtarkiTwoLegMaster.Bridge.Readout p q a d P) (hχ : ↑p ^ ((q - 1) / 2) = -1) :
+  ∃ c,
+    (c = b ∨ c = ShtarkiTwoLegMaster.mirror b) ∧
+      ∃ r,
+        ShtarkiTwoLegMaster.Bridge.Wired p q a d c (a ^ ((q - 1) / 2) - 1) r P
+          (ShtarkiTwoLegMaster.Bridge.characterScore p q P)
+ShtarkiTwoLegMaster.Bridge.CarryExample.split :
+  ShtarkiTwoLegMaster.Bridge.sourceScore 269 ShtarkiTwoLegMaster.Bridge.CarryExample.P 2 = 2 ∧
+    ShtarkiTwoLegMaster.Bridge.sourceScore 269 ShtarkiTwoLegMaster.Bridge.CarryExample.P 3 = 2 ∧
+      ShtarkiTwoLegMaster.Bridge.carryScore ShtarkiTwoLegMaster.Bridge.CarryExample.P 2 = 0 ∧
+        ShtarkiTwoLegMaster.Bridge.carryScore ShtarkiTwoLegMaster.Bridge.CarryExample.P 3 = 2 ∧
+          ShtarkiTwoLegMaster.Bridge.carryScore
+                (ShtarkiTwoLegMaster.Bridge.integral 269 5 (ShtarkiTwoLegMaster.mirror ShtarkiTwoLegMaster.Carry269.a)
+                  (ShtarkiTwoLegMaster.mirror ShtarkiTwoLegMaster.Carry269.d))
+                2 =
+              2 ∧
+            ShtarkiTwoLegMaster.Bridge.carryScore
+                (ShtarkiTwoLegMaster.Bridge.integral 269 5 (ShtarkiTwoLegMaster.mirror ShtarkiTwoLegMaster.Carry269.a)
+                  (ShtarkiTwoLegMaster.mirror ShtarkiTwoLegMaster.Carry269.d))
+                3 =
+              0
+ShtarkiTwoLegMaster.Bridge.CarryExample.wired :
+  ShtarkiTwoLegMaster.Bridge.Wired 269 5 ShtarkiTwoLegMaster.Carry269.a ShtarkiTwoLegMaster.Carry269.d
+    ShtarkiTwoLegMaster.Carry269.b ShtarkiTwoLegMaster.Carry269.g ShtarkiTwoLegMaster.Carry269.r
+    ShtarkiTwoLegMaster.Bridge.CarryExample.P
+    (ShtarkiTwoLegMaster.Bridge.carryScore ShtarkiTwoLegMaster.Bridge.CarryExample.P)
+ShtarkiTwoLegMaster.Bridge.CarryExample.measured_gap :
+  have U := MarkXI.Bundle.ordered 269 5;
+  ↑U.left = Real.log 5 / Real.log 269 ∧
+    ↑U.right = 1 ∧
+      ShtarkiTwoLegMaster.gap 269 5
+            (ShtarkiTwoLegMaster.testMap ShtarkiTwoLegMaster.Carry269.a ShtarkiTwoLegMaster.Carry269.b
+              ShtarkiTwoLegMaster.Carry269.g ShtarkiTwoLegMaster.Carry269.r)
+            U.left U.right =
+          0 ∧
+        ShtarkiTwoLegMaster.gap 269 5
+              (ShtarkiTwoLegMaster.testMap ShtarkiTwoLegMaster.Carry269.a
+                (ShtarkiTwoLegMaster.mirror ShtarkiTwoLegMaster.Carry269.b) ShtarkiTwoLegMaster.Carry269.g
+                ShtarkiTwoLegMaster.Carry269.r)
+              U.left U.right =
+            Real.log 5 ∧
+          0 < Real.log 5
+ShtarkiTwoLegMaster.Bridge.QuadraticExample.wired :
+  ShtarkiTwoLegMaster.Bridge.Wired 5 13 ShtarkiTwoLegMaster.Quadratic5.a ShtarkiTwoLegMaster.Quadratic5.d
+    ShtarkiTwoLegMaster.Quadratic5.b (ShtarkiTwoLegMaster.Quadratic5.a ^ 6 - 1) (-7)
+    (ShtarkiTwoLegMaster.Bridge.integral 5 13 ShtarkiTwoLegMaster.Quadratic5.a ShtarkiTwoLegMaster.Quadratic5.d)
+    (ShtarkiTwoLegMaster.Bridge.characterScore 5 13
+      (ShtarkiTwoLegMaster.Bridge.integral 5 13 ShtarkiTwoLegMaster.Quadratic5.a ShtarkiTwoLegMaster.Quadratic5.d))
+ShtarkiTwoLegMaster.Bridge.DepthExample.tied :
+  ShtarkiTwoLegMaster.Bridge.characterScore 5 29 ShtarkiTwoLegMaster.Bridge.DepthExample.P 12 = 0 ∧
+    ShtarkiTwoLegMaster.Bridge.characterScore 5 29 ShtarkiTwoLegMaster.Bridge.DepthExample.P 17 = 0 ∧
+      ShtarkiTwoLegMaster.Bridge.powerScore 5 7 ShtarkiTwoLegMaster.Bridge.DepthExample.P 12 = 0 ∧
+        ShtarkiTwoLegMaster.Bridge.powerScore 5 7 ShtarkiTwoLegMaster.Bridge.DepthExample.P 17 ≠ 0
+ShtarkiTwoLegMaster.Bridge.DepthExample.wired :
+  ShtarkiTwoLegMaster.Bridge.Wired 5 29 ShtarkiTwoLegMaster.Quadratic5.a ShtarkiTwoLegMaster.Bridge.DepthExample.d
+    ShtarkiTwoLegMaster.Bridge.DepthExample.b (ShtarkiTwoLegMaster.Quadratic5.a ^ 7 - 1) 13
+    ShtarkiTwoLegMaster.Bridge.DepthExample.P
+    (ShtarkiTwoLegMaster.Bridge.powerScore 5 7 ShtarkiTwoLegMaster.Bridge.DepthExample.P)

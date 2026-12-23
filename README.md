@@ -1,5 +1,15 @@
 # Shtarki — Ultralimit-Free Arithmetic Gaussian Geometry, Twelve Formal Impossibility Walls, and a Kernel-Verified $Q^{179}$ Effective Mordell Tightening in Lean 4
 
+## Mark XI release candidate · `v2.0.0-rc`
+
+[Modules 20–24 and proof architecture](MARK_XI.md) · [Release check](CheckRelease.lean) · [CI for this branch](https://github.com/ScubaRC/shtarki-lean/actions/workflows/verify.yml?query=branch%3Av2.0.0-rc)
+
+Mark XI adds the integral bi-prime Witt square, cross-leg derivations, continuous ranks and Gaussian selection. The master verifies the carry refinement for 269 → 5, the quadratic selection for 5 → 13 and the depth refinement for 5 → 29. The release check walks the kernel dependencies of all five modules and all four bridges.
+
+The inventory, metrics and single-leg scope below describe the frozen [v1.0.1 release](https://github.com/ScubaRC/shtarki-lean/tree/v1.0.1). See [the RC checks](MARK_XI.md#reproduce-the-checks) for the updated counts and the v2-only finite-rank change.
+
+## Frozen v1.0.1 reference
+
 [![DOI](https://zenodo.org/badge/github/1507480662.svg)](https://doi.org/10.5281/zenodo.25541566)
 [![Lean 4.34.1 Kernel & Zero-Sorry Audit](https://github.com/ScubaRC/shtarki-lean/actions/workflows/verify.yml/badge.svg)](https://github.com/ScubaRC/shtarki-lean/actions/workflows/verify.yml)
 

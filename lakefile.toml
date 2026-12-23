@@ -1,3 +1,5 @@
+# Mark XI adds the four implementations, bridges, master, audit and client
+# to the pinned v1.0.1 library. Toolchain and dependencies stay fixed.
 name = "shtarki"
 defaultTargets = ["ShtarkiMaster"]
 
@@ -27,5 +29,16 @@ roots = [
   "ShtarkiSylvesterFunctor",
   "ShtarkiTrackAlpha",
   "ShtarkiWaist",
-  "ShtarkiZornFreeDegree"
+  "ShtarkiZornFreeDegree",
+  "ShtarkiBiPrimeBigWittBridge",
+  "ShtarkiCrossLegWittWronskianBridge",
+  "ShtarkiTwoLegContinuousBundleBridge",
+  "ShtarkiArtinReciprocityOrientationBridge",
+  "ShtarkiBiPrimeBigWitt",
+  "ShtarkiCrossLegWittWronskian",
+  "ShtarkiTwoLegContinuousBundle",
+  "ShtarkiArtinReciprocityOrientation",
+  "ShtarkiTwoLegMaster",
+  "TwoLegAudit",
+  "BridgeClient"
 ]

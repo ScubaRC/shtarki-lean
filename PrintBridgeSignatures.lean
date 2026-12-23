@@ -1,0 +1,31 @@
+import ShtarkiTwoLegMaster
+open MarkXI ShtarkiTwoLegMaster ShtarkiTwoLegMaster.Bridge
+
+#check Witt.constant_exists
+#check Witt.ghost_frobenius
+#check Witt.product_witness
+#check frobenius_component
+#check integral_ghost
+#check specialize
+#check build_readout
+#check from_product
+#check Cross.coefficient_change
+#check Cross.iterate_transport
+#check Cross.restricted
+#check from_derivation
+#check Bundle.ordered
+#check weights
+#check measure
+#check Orientation.primary_iff
+#check Orientation.root_spec
+#check Orientation.sign_separation
+#check place_of_generator
+#check carry_separates
+#check assemble
+#check carry_bridge
+#check quadratic_bridge
+#check identify
+#check CarryExample.split
+#check CarryExample.wired
+#check CarryExample.measured_gap
+#check QuadraticExample.wired

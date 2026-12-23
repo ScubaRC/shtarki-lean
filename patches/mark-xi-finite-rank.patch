@@ -1,0 +1,464 @@
+--- a/ShtarkiCompletedGeometry.lean
++++ b/ShtarkiCompletedGeometry.lean
+@@ -33,7 +33,7 @@
+            explicit counterexample proving toy `dyadicLexOrderHom` violates this on `T = diag(1, 0)`);
+      (iii) Direct-sum / product preservation `redFin_sumDirectSum` & `redFin_prod`;
+      (iv)  **Unconditional rank preservation `finrank_redFin_eq`**:
+-           `Module.finrank (ZMod p) ↥(redFin p U) = Module.finrank ℚ ↥U` for **every**
++           `basisCount (ZMod p) ↥(redFin p U) = basisCount ℚ ↥U` for **every**
+            `U : Submodule ℚ (α → ℚ)` via PID `ℤ`-basis + denominator clearing + `p`-saturation;
+      (v)   Exact on-the-nose commutation with dyadic block refinement `m → m + 1` (both
+            `doubleLevelSub : U ↦ U × U` and `pullbackFstLin : v ↦ v ∘ Prod.fst`), lifting `redFin p`
+@@ -58,6 +58,9 @@
+ 
+ namespace ShtarkiCompletedGeometry
+ 
++-- Keep field synthesis on the direct instance, without a detour through regular local rings.
++attribute [-instance] IsRegularLocalRing.toIsLocalRing
++
+ /-!
+ ## Section 1 (`CG1`): Intrinsic Rank-Metric Completion of Modular Ranked Lattices (`P/M96269`)
+ -/
+@@ -1192,20 +1195,62 @@
+     rw [hbranch false, hbranch true]
+     exact ⟨h (consStream false τ), h (consStream true τ)⟩
+ 
+-/-!
+-#### Zorn-Free Finite-Coordinate Greedy Basis & `finrank` Identities (`[PATCH-1]`)
++/- Mark XI. Keep dimension calculations at finite indices, including the
++   bound used by the PID induction. Choosing a witness to an existence
++   proof here uses ordinary Classical.choice. -/
++
++theorem count_le_basis {R M ι κ : Type*} [CommRing R] [Nontrivial R]
++    [AddCommMonoid M] [Module R M] [Fintype ι] [Fintype κ]
++    (b : Module.Basis ι R M) {v : κ → M} (h : LinearIndependent R v) :
++    Fintype.card κ ≤ Fintype.card ι := by
++  let := commRing_strongRankCondition R
++  exact card_le_of_injective' R (b.repr.toLinearMap.comp (Finsupp.linearCombination R v))
++    (b.repr.injective.comp h)
++
++noncomputable def basisCount (K M : Type*) [Field K] [AddCommMonoid M] [Module K M] : ℕ :=
++  sInf {n : ℕ | Nonempty (Module.Basis (Fin n) K M)}
++
++theorem basisCount_of_basis {K M ι : Type*} [Field K] [AddCommMonoid M] [Module K M]
++    [Fintype ι] (b : Module.Basis ι K M) : basisCount K M = Fintype.card ι := by
++  let s := {n : ℕ | Nonempty (Module.Basis (Fin n) K M)}
++  have hx : Fintype.card ι ∈ s := ⟨b.reindex (Fintype.equivFin ι)⟩
++  apply le_antisymm (Nat.sInf_le hx)
++  refine le_csInf (show s.Nonempty from ⟨_, hx⟩) ?_
++  rintro n ⟨c⟩
++  simpa using count_le_basis c b.linearIndependent
++
++theorem basisCount_map {K M N : Type*} [Field K] [AddCommMonoid M] [Module K M]
++    [AddCommMonoid N] [Module K N] (e : M ≃ₗ[K] N) : basisCount K M = basisCount K N := by
++  unfold basisCount
++  apply congrArg sInf
++  ext n
++  exact ⟨fun ⟨b⟩ => ⟨b.map e⟩, fun ⟨b⟩ => ⟨b.map e.symm⟩⟩
+ 
+-Every finite-level subspace in `CG1`–`CG3` is a `Submodule K (α → K)` with `[Field K] [Fintype α]`.
+-To keep even the **transitive** Mathlib dependency tree 100% free of `Basis.ofVectorSpace` /
+-`Module.Free.of_divisionRing` (`zorn_subset_nonempty`), we construct finite bases of every
+-`U : Submodule K (α → K)` (and extend any linearly independent `v : Fin r → ↥U`) directly by
+-`Nat` induction on `Fintype.card α - r`, and derive local `Basis.ofVectorSpace`-free versions of
+-`finrank_mono`, `finrank_prod`, `finrank_range_add_finrank_ker`, and `finrank_sup_add_finrank_inf`
+-(noting for full transitive transparency that Mathlib's `Module.finrank := Cardinal.toNat ∘ Module.rank`
+-wrapper internally touches `Cardinal.linearOrder` / `SchroederBernstein.zorn_subset` on unused infinite
+-cardinal branches, while all infinite-dimensional vector-space basis-extension Zorn calls and all
+-`Ultrafilter` constants are 100% eliminated).
+--/
++@[simp] theorem basisCount_bot {K M : Type*} [Field K] [AddCommMonoid M] [Module K M] :
++    basisCount K ↥(⊥ : Submodule K M) = 0 := by
++  simpa using basisCount_of_basis
++    (Module.Basis.empty _ : Module.Basis (Fin 0) K ↥(⊥ : Submodule K M))
++
++theorem basisCount_top {K M : Type*} [Field K] [AddCommMonoid M] [Module K M] :
++    basisCount K ↥(⊤ : Submodule K M) = basisCount K M :=
++  basisCount_map Submodule.topEquiv
++
++/-- The finite bound for the integral lattice is obtained before passing to any cardinal. -/
++theorem exists_integral_basis {α : Type} [Fintype α] [DecidableEq α]
++    (U : Submodule ℤ (α → ℤ)) : ∃ n : ℕ, Nonempty (Module.Basis (Fin n) ℤ U) := by
++  let b := Pi.basisFun ℤ α
++  refine Submodule.inductionOnRankAux b
++    (fun N => ∃ n : ℕ, Nonempty (Module.Basis (Fin n) ℤ N)) ?_ (Fintype.card α) U ?_
++  · intro N ih
++    by_cases h : N = ⊥
++    · subst N
++      exact ⟨0, ⟨Module.Basis.empty _⟩⟩
++    obtain ⟨_, _, _, ha, _, _, N', hle, _, _, hdir, hstep⟩ :=
++      Submodule.basis_of_pid_aux ⊤ N (b.map (LinearEquiv.ofTop _ rfl).symm) h le_top
++    obtain ⟨n, ⟨bn⟩⟩ := ih N' hle _ ha hdir
++    exact ⟨n+1, ⟨(hstep n bn).choose⟩⟩
++  · intro m v hv
++    simpa using count_le_basis b hv
+ 
+ lemma card_le_of_linearIndependent_pi {K : Type*} [Field K] {α : Type*} [Fintype α]
+     {U : Submodule K (α → K)} {r : ℕ} {v : Fin r → ↥U} (hv : LinearIndependent K v) :
+@@ -1213,7 +1258,7 @@
+   classical
+   have hv_amb : LinearIndependent K (fun i : Fin r => (v i : α → K)) :=
+     hv.map' U.subtype U.ker_subtype
+-  have hcard := (Pi.basisFun K α).card_le_card_of_linearIndependent hv_amb
++  have hcard := count_le_basis (Pi.basisFun K α) hv_amb
+   simpa using hcard
+ 
+ lemma linearIndependent_snoc_of_not_mem_span {K : Type*} [Field K] {M : Type*}
+@@ -1300,13 +1345,13 @@
+   exact ⟨0 + d, ⟨w⟩⟩
+ 
+ theorem finrank_pi_fintype_fun (K : Type*) [Field K] (α : Type*) [Fintype α] :
+-    Module.finrank K (α → K) = Fintype.card α := by
++    basisCount K (α → K) = Fintype.card α := by
+   classical
+-  exact Module.finrank_eq_card_basis (Pi.basisFun K α)
++  exact basisCount_of_basis (Pi.basisFun K α)
+ 
+ theorem finrank_span_singleton_pi {K : Type*} [Field K] {M : Type*}
+     [AddCommGroup M] [Module K M] {v : M} (hv : v ≠ 0) :
+-    Module.finrank K ↥(Submodule.span K {v}) = 1 := by
++    basisCount K ↥(Submodule.span K {v}) = 1 := by
+   let bFn : Unit → ↥(Submodule.span K {v}) := fun _ => ⟨v, Submodule.subset_span rfl⟩
+   have hli : LinearIndependent K bFn := by
+     rw [Fintype.linearIndependent_iff]
+@@ -1323,31 +1368,33 @@
+     rw [heq]
+     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(), rfl⟩)
+   let b : Module.Basis Unit K ↥(Submodule.span K {v}) := Module.Basis.mk hli hsp
+-  rw [Module.finrank_eq_card_basis b, Fintype.card_unique]
++  rw [basisCount_of_basis b, Fintype.card_unique]
+ 
+ theorem finrank_mono_pi {K : Type*} [Field K] {α : Type*} [Fintype α]
+     {U V : Submodule K (α → K)} (hUV : U ≤ V) :
+-    Module.finrank K ↥U ≤ Module.finrank K ↥V := by
++    basisCount K ↥U ≤ basisCount K ↥V := by
+   obtain ⟨rU, ⟨bU⟩⟩ := exists_fin_basis_pi U
+   obtain ⟨rV, ⟨bV⟩⟩ := exists_fin_basis_pi V
+-  rw [Module.finrank_eq_card_basis bU, Module.finrank_eq_card_basis bV]
+-  exact bV.card_le_card_of_le hUV bU
++  rw [basisCount_of_basis bU, basisCount_of_basis bV]
++  exact count_le_basis bV
++    (bU.linearIndependent.map_injOn (Submodule.inclusion hUV)
++      (U.inclusion_injective hUV).injOn)
+ 
+ /-- Zorn-free direct-product dimension law for finite-coordinate subspaces. -/
+ theorem finrank_prod_pi {K : Type*} [Field K] {α β : Type*} [Fintype α] [Fintype β]
+     (U : Submodule K (α → K)) (V : Submodule K (β → K)) :
+-    Module.finrank K (↥U × ↥V) = Module.finrank K ↥U + Module.finrank K ↥V := by
++    basisCount K (↥U × ↥V) = basisCount K ↥U + basisCount K ↥V := by
+   obtain ⟨rU, ⟨bU⟩⟩ := exists_fin_basis_pi U
+   obtain ⟨rV, ⟨bV⟩⟩ := exists_fin_basis_pi V
+-  rw [Module.finrank_eq_card_basis (bU.prod bV), Module.finrank_eq_card_basis bU,
+-      Module.finrank_eq_card_basis bV, Fintype.card_sum]
++  rw [basisCount_of_basis (bU.prod bV), basisCount_of_basis bU,
++      basisCount_of_basis bV, Fintype.card_sum]
+ 
+ /-- Zorn-free rank-nullity theorem for any linear map out of `↥U` (`U : Submodule K (α → K)`). -/
+ theorem finrank_range_add_finrank_ker_pi {K : Type} [Field K] {α : Type} [Fintype α]
+     {W : Type} [AddCommGroup W] [Module K W]
+     (U : Submodule K (α → K)) (f : ↥U →ₗ[K] W) :
+-    Module.finrank K ↥(LinearMap.range f) + Module.finrank K ↥(LinearMap.ker f) =
+-      Module.finrank K ↥U := by
++    basisCount K ↥(LinearMap.range f) + basisCount K ↥(LinearMap.ker f) =
++      basisCount K ↥U := by
+   let K_amb : Submodule K (α → K) :=
+     { carrier := { x : α → K | ∃ hx : x ∈ U, f ⟨x, hx⟩ = 0 }
+       zero_mem' := ⟨U.zero_mem, f.map_zero⟩
+@@ -1367,8 +1414,8 @@
+       left_inv := fun _ => by apply Subtype.ext; apply Subtype.ext; rfl
+       right_inv := fun _ => by apply Subtype.ext; rfl }
+   obtain ⟨r, ⟨bK_amb⟩⟩ := exists_fin_basis_pi K_amb
+-  have hfin_ker : Module.finrank K ↥(LinearMap.ker f) = r := by
+-    rw [eKer.finrank_eq, Module.finrank_eq_card_basis bK_amb, Fintype.card_fin]
++  have hfin_ker : basisCount K ↥(LinearMap.ker f) = r := by
++    rw [basisCount_map eKer, basisCount_of_basis bK_amb, Fintype.card_fin]
+   let v₀ : Fin r → ↥U := fun i => ⟨(bK_amb i).1, (bK_amb i).2.choose⟩
+   have hbK_amb_li : LinearIndependent K (fun i : Fin r => (bK_amb i).1) :=
+     bK_amb.linearIndependent.map' K_amb.subtype K_amb.ker_subtype
+@@ -1380,8 +1427,8 @@
+       rwa [AddSubmonoidClass.coe_finsetSum] at h0
+     exact (Fintype.linearIndependent_iff.1 hbK_amb_li) c hc'
+   obtain ⟨d, bU, hbU⟩ := exists_fin_basis_extension_pi U v₀ hv₀
+-  have hfin_U : Module.finrank K ↥U = r + d := by
+-    rw [Module.finrank_eq_card_basis bU, Fintype.card_fin]
++  have hfin_U : basisCount K ↥U = r + d := by
++    rw [basisCount_of_basis bU, Fintype.card_fin]
+   let u : Fin d → ↥(LinearMap.range f) :=
+     fun j => ⟨f (bU (Fin.natAdd r j)), ⟨bU (Fin.natAdd r j), rfl⟩⟩
+   have hu_indep : LinearIndependent K u := by
+@@ -1454,15 +1501,15 @@
+     exact Submodule.sum_mem _ fun j _ =>
+       Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
+   let bRange : Module.Basis (Fin d) K ↥(LinearMap.range f) := Module.Basis.mk hu_indep hu_span
+-  have hfin_range : Module.finrank K ↥(LinearMap.range f) = d := by
+-    rw [Module.finrank_eq_card_basis bRange, Fintype.card_fin]
++  have hfin_range : basisCount K ↥(LinearMap.range f) = d := by
++    rw [basisCount_of_basis bRange, Fintype.card_fin]
+   rw [hfin_range, hfin_ker, hfin_U, Nat.add_comm]
+ 
+ /-- Zorn-free modular Grassmann dimension identity for finite-coordinate subspaces. -/
+ theorem finrank_sup_add_finrank_inf_pi {K : Type} [Field K] {α : Type} [Fintype α]
+     (U V : Submodule K (α → K)) :
+-    Module.finrank K ↥(U ⊔ V) + Module.finrank K ↥(U ⊓ V) =
+-      Module.finrank K ↥U + Module.finrank K ↥V := by
++    basisCount K ↥(U ⊔ V) + basisCount K ↥(U ⊓ V) =
++      basisCount K ↥U + basisCount K ↥V := by
+   let P : Submodule K (α ⊕ α → K) :=
+     { carrier := { z : α ⊕ α → K | (fun i => z (Sum.inl i)) ∈ U ∧ (fun i => z (Sum.inr i)) ∈ V }
+       zero_mem' := ⟨U.zero_mem, V.zero_mem⟩
+@@ -1513,28 +1560,30 @@
+         · exact sub_eq_zero.1 (congrFun (LinearMap.mem_ker.1 z.2) i)
+       right_inv := fun _ => by apply Subtype.ext; rfl }
+   have hrn := finrank_range_add_finrank_ker_pi P subMap
+-  rw [(LinearEquiv.ofEq _ _ hrange).finrank_eq, eKer.finrank_eq, eProd.finrank_eq,
++  have hc := basisCount_map eKer
++  have hd := basisCount_map eProd
++  rw [basisCount_map (LinearEquiv.ofEq _ _ hrange), hc, hd,
+       finrank_prod_pi U V] at hrn
+   exact hrn
+ 
+ noncomputable def levelRank {K : Type} [Field K] {m : ℕ} {ι : Type}
+     (U : Submodule K (LevelVec K m ι)) : ℝ :=
+-  (Module.finrank K U : ℝ) / (2 ^ m : ℝ)
++  (basisCount K U : ℝ) / (2 ^ m : ℝ)
+ 
+ lemma levelRank_doubleLevelSub {K : Type} [Field K] {m : ℕ} {ι : Type} [Fintype ι]
+     (U : Submodule K (LevelVec K m ι)) :
+     levelRank (doubleLevelSub U) = levelRank U := by
+   unfold levelRank
+-  have hfin : Module.finrank K ↥(doubleLevelSub U) = 2 * Module.finrank K ↥U := by
+-    rw [(doubleLevelSubEquiv U).finrank_eq, finrank_prod_pi U U, two_mul]
++  have hfin : basisCount K ↥(doubleLevelSub U) = 2 * basisCount K ↥U := by
++    rw [basisCount_map (doubleLevelSubEquiv U), finrank_prod_pi U U, two_mul]
+   have h2 : (2 : ℝ) ≠ 0 := two_ne_zero
+   rw [hfin]
+   push_cast
+   rw [pow_succ', div_eq_mul_inv, mul_inv_rev, div_eq_mul_inv]
+-  calc 2 * (Module.finrank K ↥U : ℝ) * (((2 : ℝ) ^ m)⁻¹ * 2⁻¹)
+-      = (2 * 2⁻¹) * ((Module.finrank K ↥U : ℝ) * ((2 : ℝ) ^ m)⁻¹) := by ring
+-    _ = 1 * ((Module.finrank K ↥U : ℝ) * ((2 : ℝ) ^ m)⁻¹) := by rw [mul_inv_cancel₀ h2]
+-    _ = (Module.finrank K ↥U : ℝ) * ((2 : ℝ) ^ m)⁻¹ := one_mul _
++  calc 2 * (basisCount K ↥U : ℝ) * (((2 : ℝ) ^ m)⁻¹ * 2⁻¹)
++      = (2 * 2⁻¹) * ((basisCount K ↥U : ℝ) * ((2 : ℝ) ^ m)⁻¹) := by ring
++    _ = 1 * ((basisCount K ↥U : ℝ) * ((2 : ℝ) ^ m)⁻¹) := by rw [mul_inv_cancel₀ h2]
++    _ = (basisCount K ↥U : ℝ) * ((2 : ℝ) ^ m)⁻¹ := one_mul _
+ 
+ def iterDoubleSub {K : Type} [CommRing K] {m : ℕ} {ι : Type} :
+     ∀ (d : ℕ), Submodule K (LevelVec K m ι) → Submodule K (LevelVec K (m + d) ι)
+@@ -1652,7 +1701,7 @@
+   rw [dyadicRank_eq_levelRank (⊤ : DyadicSub K ι)
+     (⊤ : Submodule K (LevelVec K 0 ι)) (cylSub_top 0 ι).symm]
+   unfold levelRank
+-  rw [finrank_top, finrank_pi_fintype_fun, Fintype.card_prod, card_bitPrefix]
++  rw [basisCount_top, finrank_pi_fintype_fun, Fintype.card_prod, card_bitPrefix]
+   simp
+ 
+ lemma dyadicRank_mono {K : Type} [Field K] {ι : Type} [Fintype ι] :
+@@ -1689,8 +1738,8 @@
+       dyadicRank_eq_levelRank S U' hSU',
+       dyadicRank_eq_levelRank T V' hTV']
+   unfold levelRank
+-  have hmod : (Module.finrank K ↥(U' ⊔ V') : ℝ) + (Module.finrank K ↥(U' ⊓ V') : ℝ) =
+-      (Module.finrank K ↥U' : ℝ) + (Module.finrank K ↥V' : ℝ) := by
++  have hmod : (basisCount K ↥(U' ⊔ V') : ℝ) + (basisCount K ↥(U' ⊓ V') : ℝ) =
++      (basisCount K ↥U' : ℝ) + (basisCount K ↥V' : ℝ) := by
+     exact_mod_cast finrank_sup_add_finrank_inf_pi U' V'
+   rw [← add_div, ← add_div, hmod]
+ 
+@@ -1810,7 +1859,7 @@
+         dsimp
+         simp [i.2] }
+   unfold levelRank
+-  rw [equivFinK.finrank_eq, finrank_pi_fintype_fun, Fintype.card_fin]
++  rw [basisCount_map equivFinK, finrank_pi_fintype_fun, Fintype.card_fin]
+ 
+ /-- MSB-first coordinate dyadic step subspace in `DyadicSub K Unit` of rank `min(k, 2^m) / 2^m`. -/
+ def msbDyadicStepSub (K : Type) [Field K] (m k : ℕ) : DyadicSub K Unit :=
+@@ -2281,14 +2330,12 @@
+ 
+ /-- **Pillar 4 (`finrank_redFin_eq`: Exact Unconditional Dimension Preservation `rk_red`)**:
+     For **every** prime `p` and **every** `ℚ`-subspace `U ≤ (α → ℚ)` (with zero coordinate/basis
+-    restrictions!), `Module.finrank (ZMod p) ↥(redFin p U) = Module.finrank ℚ ↥U`. -/
++    restrictions!), `basisCount (ZMod p) ↥(redFin p U) = basisCount ℚ ↥U`. -/
+ theorem finrank_redFin_eq (p : ℕ) [Fact p.Prime] {α : Type} [Fintype α] [DecidableEq α]
+     (U : Submodule ℚ (α → ℚ)) :
+-    Module.finrank (ZMod p) ↥(redFin p U) = Module.finrank ℚ ↥U := by
++    basisCount (ZMod p) ↥(redFin p U) = basisCount ℚ ↥U := by
+   have hp_prime : p.Prime := Fact.out
+-  let pidBasis := (intSat U).basisOfPid (Pi.basisFun ℤ α)
+-  let r : ℕ := pidBasis.1
+-  let b : Basis (Fin r) ℤ ↥(intSat U) := pidBasis.2
++  obtain ⟨r, ⟨b⟩⟩ := exists_integral_basis (intSat U)
+   -- Step 1: Map the Z-basis `b` of `intSat U` to a Q-basis `u` of `U`.
+   let u : Fin r → ↥U := fun k => ⟨intToRatLin α (b k).1, (b k).2⟩
+   have hu_indep : LinearIndependent ℚ u := by
+@@ -2354,8 +2401,8 @@
+     exact Submodule.sum_mem _ fun k _ =>
+       Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
+   let basisQ : Basis (Fin r) ℚ ↥U := Basis.mk hu_indep hu_span
+-  have hfin_Q : Module.finrank ℚ ↥U = r := by
+-    rw [Module.finrank_eq_card_basis basisQ, Fintype.card_fin]
++  have hfin_Q : basisCount ℚ ↥U = r := by
++    rw [basisCount_of_basis basisQ, Fintype.card_fin]
+   -- Step 2: Map the exact same Z-basis `b` of `intSat U` to a `ZMod p`-basis `w` of `redFin p U`.
+   let w : Fin r → ↥(redFin p U) :=
+     fun k => ⟨intToZModLin p α (b k).1, ⟨(b k).1, (b k).2, rfl⟩⟩
+@@ -2416,8 +2463,8 @@
+     exact Submodule.sum_mem _ fun k _ =>
+       Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
+   let basisFp : Basis (Fin r) (ZMod p) ↥(redFin p U) := Basis.mk hw_indep hw_span
+-  have hfin_Fp : Module.finrank (ZMod p) ↥(redFin p U) = r := by
+-    rw [Module.finrank_eq_card_basis basisFp, Fintype.card_fin]
++  have hfin_Fp : basisCount (ZMod p) ↥(redFin p U) = r := by
++    rw [basisCount_of_basis basisFp, Fintype.card_fin]
+   rw [hfin_Fp, hfin_Q]
+ 
+ /-- **Pillar 5a: Exact On-the-Nose Commutation with Dyadic Block Refinement**
+@@ -2671,18 +2718,18 @@
+     let u₂ : Fin 2 → ℚ := ![1, (p : ℚ)]
+     let U₁ : Submodule ℚ (Fin 2 → ℚ) := Submodule.span ℚ {u₁}
+     let U₂ : Submodule ℚ (Fin 2 → ℚ) := Submodule.span ℚ {u₂}
+-    Module.finrank (ZMod p) ↥(redFin p U₁) = 1 ∧
+-    Module.finrank (ZMod p) ↥(redFin p U₂) = 1 ∧
+-    Module.finrank (ZMod p) ↥(redFin p (U₁ ⊔ U₂)) = 2 ∧
+-    Module.finrank (ZMod p) ↥(redFin p U₁ ⊔ redFin p U₂) = 1 := by
++    basisCount (ZMod p) ↥(redFin p U₁) = 1 ∧
++    basisCount (ZMod p) ↥(redFin p U₂) = 1 ∧
++    basisCount (ZMod p) ↥(redFin p (U₁ ⊔ U₂)) = 2 ∧
++    basisCount (ZMod p) ↥(redFin p U₁ ⊔ redFin p U₂) = 1 := by
+   intro u₁ u₂ U₁ U₂
+   have hp_prime : p.Prime := Fact.out
+   have hp_ne_q : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hp_prime.ne_zero
+   have hu₁_ne : u₁ ≠ 0 := fun h => one_ne_zero (congrFun h 0)
+   have hu₂_ne : u₂ ≠ 0 := fun h => one_ne_zero (congrFun h 0)
+-  have hfin1 : Module.finrank (ZMod p) ↥(redFin p U₁) = 1 :=
++  have hfin1 : basisCount (ZMod p) ↥(redFin p U₁) = 1 :=
+     (finrank_redFin_eq p U₁).trans (finrank_span_singleton_pi hu₁_ne)
+-  have hfin2 : Module.finrank (ZMod p) ↥(redFin p U₂) = 1 :=
++  have hfin2 : basisCount (ZMod p) ↥(redFin p U₂) = 1 :=
+     (finrank_redFin_eq p U₂).trans (finrank_span_singleton_pi hu₂_ne)
+   have hjoin_top : U₁ ⊔ U₂ = ⊤ := by
+     rw [Submodule.eq_top_iff']
+@@ -2695,8 +2742,8 @@
+     rw [hdecomp]
+     exact Submodule.add_mem_sup (Submodule.smul_mem _ _ (Submodule.subset_span rfl))
+       (Submodule.smul_mem _ _ (Submodule.subset_span rfl))
+-  have hfin_join : Module.finrank (ZMod p) ↥(redFin p (U₁ ⊔ U₂)) = 2 := by
+-    rw [hjoin_top, redFin_top, finrank_top, finrank_pi_fintype_fun, Fintype.card_fin]
++  have hfin_join : basisCount (ZMod p) ↥(redFin p (U₁ ⊔ U₂)) = 2 := by
++    rw [hjoin_top, redFin_top, basisCount_top, finrank_pi_fintype_fun, Fintype.card_fin]
+   let e₁_Fp : Fin 2 → ZMod p := ![1, 0]
+   have he₁_ne : e₁_Fp ≠ 0 := fun h => one_ne_zero (congrFun h 0)
+   have hred1_le : redFin p U₁ ≤ Submodule.span (ZMod p) {e₁_Fp} := by
+@@ -2743,7 +2790,7 @@
+     le_antisymm (sup_le hred1_le hred2_le)
+       ((Submodule.span_singleton_le_iff_mem _ _).2
+         ((le_sup_left : redFin p U₁ ≤ redFin p U₁ ⊔ redFin p U₂) he₁_mem))
+-  have hfin_sup : Module.finrank (ZMod p) ↥(redFin p U₁ ⊔ redFin p U₂) = 1 := by
++  have hfin_sup : basisCount (ZMod p) ↥(redFin p U₁ ⊔ redFin p U₂) = 1 := by
+     rw [hsup_eq, finrank_span_singleton_pi he₁_ne]
+   exact ⟨hfin1, hfin2, hfin_join, hfin_sup⟩
+ 
+@@ -2887,10 +2934,10 @@
+ /-- Zorn-free dimension invariance of `extendFieldSub φ` on finite coordinate spaces. -/
+ theorem finrank_extendFieldSub_eq {K E : Type} [Field K] [Field E] (φ : K →+* E)
+     {α : Type} [Fintype α] (W : Submodule K (α → K)) :
+-    Module.finrank E ↥(extendFieldSub φ W) = Module.finrank K ↥W := by
++    basisCount E ↥(extendFieldSub φ W) = basisCount K ↥W := by
+   obtain ⟨r, ⟨b⟩⟩ := exists_fin_basis_pi W
+-  have hfin_K : Module.finrank K ↥W = r := by
+-    rw [Module.finrank_eq_card_basis b, Fintype.card_fin]
++  have hfin_K : basisCount K ↥W = r := by
++    rw [basisCount_of_basis b, Fintype.card_fin]
+   let bE_fn : Fin r → ↥(extendFieldSub φ W) :=
+     fun k => ⟨fieldHomVecMap φ (b k).1, Submodule.subset_span ⟨(b k).1, (b k).2, rfl⟩⟩
+   have hb_amb : LinearIndependent K (fun k : Fin r => (b k).1) :=
+@@ -2931,7 +2978,7 @@
+     have hyz : z = y := Subtype.ext hzy
+     rwa [← hyz]
+   let bE : Module.Basis (Fin r) E ↥(extendFieldSub φ W) := Module.Basis.mk hbE_indep hbE_span
+-  rw [Module.finrank_eq_card_basis bE, Fintype.card_fin, hfin_K]
++  rw [basisCount_of_basis bE, Fintype.card_fin, hfin_K]
+ 
+ lemma extendFieldSub_doubleLevelSub {K E : Type} [Field K] [Field E] (φ : K →+* E)
+     {m : ℕ} {ι : Type} (W : Submodule K (LevelVec K m ι)) :
+@@ -3196,11 +3243,11 @@
+   exact Submodule.mem_map_of_mem hv
+ 
+ /-- **Zorn-Free Arbitrary Characteristic-`p` Rank Preservation (`[PATCH-2B]`):**
+-    `Module.finrank E ↥(redFinField p E U) = Module.finrank ℚ ↥U` for **every** `[Field E] [CharP E p]`
++    `basisCount E ↥(redFinField p E U) = basisCount ℚ ↥U` for **every** `[Field E] [CharP E p]`
+     and **every** `U : Submodule ℚ (α → ℚ)`. -/
+ theorem finrank_redFinField_eq (p : ℕ) (E : Type) [Fact p.Prime] [Field E] [CharP E p]
+     {α : Type} [Fintype α] (U : Submodule ℚ (α → ℚ)) :
+-    Module.finrank E ↥(redFinField p E U) = Module.finrank ℚ ↥U := by
++    basisCount E ↥(redFinField p E U) = basisCount ℚ ↥U := by
+   classical
+   exact (finrank_extendFieldSub_eq (ZMod.castHom (dvd_refl p) E) (redFin p U)).trans
+     (finrank_redFin_eq p U)
+@@ -3417,9 +3464,9 @@
+       dyadicRank_eq_levelRank S U' hSU',
+       dyadicRank_eq_levelRank T V' hTV']
+   unfold levelRank
+-  have hfin : Module.finrank K ↥(levelDirectSum U' V') =
+-      Module.finrank K ↥U' + Module.finrank K ↥V' := by
+-    rw [(levelDirectSumEquiv U' V').finrank_eq, finrank_prod_pi U' V']
++  have hfin : basisCount K ↥(levelDirectSum U' V') =
++      basisCount K ↥U' + basisCount K ↥V' := by
++    rw [basisCount_map (levelDirectSumEquiv U' V'), finrank_prod_pi U' V']
+   rw [hfin, Nat.cast_add, add_div]
+ 
+ lemma rkDist_dyadicDirectSum {K : Type} [Field K] {ι κ : Type} [Fintype ι] [Fintype κ]
+@@ -3474,8 +3521,8 @@
+ lemma finrank_sub_inf_comap_eq {K : Type} [Field K] {α β : Type}
+     [Fintype α] [Fintype β]
+     (f : (α → K) →ₗ[K] (β → K)) (A : Submodule K (α → K)) (B : Submodule K (β → K)) :
+-    (Module.finrank K ↥A : ℝ) - (Module.finrank K ↥(A ⊓ B.comap f) : ℝ) =
+-      (Module.finrank K ↥(A.map f) : ℝ) - (Module.finrank K ↥(A.map f ⊓ B) : ℝ) := by
++    (basisCount K ↥A : ℝ) - (basisCount K ↥(A ⊓ B.comap f) : ℝ) =
++      (basisCount K ↥(A.map f) : ℝ) - (basisCount K ↥(A.map f ⊓ B) : ℝ) := by
+   let h : ↥A →ₗ[K] ((β → K) ⧸ B) := B.mkQ.comp (f.comp A.subtype)
+   let h' : ↥(A.map f) →ₗ[K] ((β → K) ⧸ B) := B.mkQ.comp (A.map f).subtype
+   have hrange : LinearMap.range h = LinearMap.range h' := by
+@@ -3510,13 +3557,15 @@
+       map_smul' := fun _ _ => by apply Subtype.ext; rfl
+       left_inv := fun _ => by apply Subtype.ext; apply Subtype.ext; rfl
+       right_inv := fun _ => by apply Subtype.ext; rfl }
+-  have hrn1 : (Module.finrank K ↥(LinearMap.range h) : ℝ) +
+-      (Module.finrank K ↥(A ⊓ B.comap f) : ℝ) = (Module.finrank K ↥A : ℝ) := by
+-    rw [← eKer.finrank_eq]
++  have hrn1 : (basisCount K ↥(LinearMap.range h) : ℝ) +
++      (basisCount K ↥(A ⊓ B.comap f) : ℝ) = (basisCount K ↥A : ℝ) := by
++    have hc := basisCount_map eKer
++    rw [← hc]
+     exact_mod_cast finrank_range_add_finrank_ker_pi A h
+-  have hrn2 : (Module.finrank K ↥(LinearMap.range h') : ℝ) +
+-      (Module.finrank K ↥(A.map f ⊓ B) : ℝ) = (Module.finrank K ↥(A.map f) : ℝ) := by
+-    rw [← eKer'.finrank_eq]
++  have hrn2 : (basisCount K ↥(LinearMap.range h') : ℝ) +
++      (basisCount K ↥(A.map f ⊓ B) : ℝ) = (basisCount K ↥(A.map f) : ℝ) := by
++    have hc := basisCount_map eKer'
++    rw [← hc]
+     exact_mod_cast finrank_range_add_finrank_ker_pi (A.map f) h'
+   rw [hrange] at hrn1
+   linarith
+@@ -4226,8 +4275,7 @@
+      `Ultrafilter`-free parametric unified geometry bundle over arbitrary characteristic-`p` fields
+      `E p`, instantiated at `E p = ZMod p` (`canonicalCompletedShtarkiGeometryZMod`) with zero
+      `Ultrafilter` and zero vector-space/maximal-ideal Zorn (`Basis.ofVectorSpace` /
+-     `zorn_subset_nonempty`; only Mathlib's `Module.finrank := Cardinal.toNat ∘ Module.rank`
+-     cardinal wrapper touches `SchroederBernstein.zorn_subset` internally); and
++     `zorn_subset_nonempty`; dimension uses finite indices); and
+    - **`CompletedShtarkiGeometryAlgClosure`**: the `E p = AlgebraicClosure (ZMod p)` specialization
+      matching `ShtarkiWaist.lean:128` & `P/M32461.lean:55` line-for-line (note: the functor
+      `redCompletedField` / `shtarkiRedCompletedField` itself is 100% Zorn-free, while Mathlib's
+@@ -4670,8 +4718,7 @@
+ 
+     *Scope / Foundation Note:* The residue reduction functor `redCompletedField` /
+     `shtarkiRedCompletedField` and the continuous completion `shtarkiCompletedContinuousModule` are
+-    100% `Ultrafilter`-free and `Basis.ofVectorSpace`-free (touching only Mathlib's
+-    `Module.finrank := Cardinal.toNat ∘ Module.rank` cardinal wrapper internally), whereas Mathlib's
++    100% `Ultrafilter`-free and `Basis.ofVectorSpace`-free (using finite basis counts), whereas Mathlib's
+     `AlgebraicClosure` type constructor itself invokes `Ideal.exists_le_maximal` when forming `𝔽̄_p`. -/
+ abbrev CompletedShtarkiGeometryAlgClosure : Type _ :=
+   CompletedShtarkiGeometryCharP (fun (p : ℕ) [Fact p.Prime] => AlgebraicClosure (ZMod p))

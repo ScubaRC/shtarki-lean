@@ -836,12 +836,12 @@ private theorem zmod_neg_one_pow_iff (ℓ : ℕ) [Fact ℓ.Prime] (hℓ2 : ℓ �
     rw [hpow]
     exact ⟨⟨fun _ => hodd, fun _ => rfl⟩, ⟨fun h => (hone_ne h.symm).elim, fun h => by omega⟩⟩
 
-/-- **`DELTA` Rational Legendre Split-Prime Quadratic Reciprocity Symmetry:**
+/-- **Rational Legendre reciprocity for split primes**
     For distinct odd primes `p ≠ q` with `p % 4 = 1 ∨ q % 4 = 1`, ordinary rational quadratic
     reciprocity via Eisenstein's lemma gives `(p / q) = -1 ↔ (q / p) = -1` and
-    `(p / q) = 1 ↔ (q / p) = 1` (proved with zero Zorn constants; note this proves Legendre
-    symbol symmetry, whereas primary-normalized Gaussian place-matching symmetry `m(p, q) = m(q, p)`
-    is checked on concrete instances below and across all 18,295 nonsquare edges up to 4,000 in Probe 16). -/
+    `(p / q) = 1 ↔ (q / p) = 1`. The Gaussian matching identity `m(p,q) = m(q,p)` is a
+    separate statement. This file proves concrete instances. Probe 16 checks both directions
+    on all 18,295 unordered nonsquare edges between split primes through 4,000. -/
 theorem split_prime_quadratic_reciprocity_symmetry {p q : ℕ}
     [Fact p.Prime] [Fact q.Prime] (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hpq : p ≠ q)
     (hmod4 : p % 4 = 1 ∨ q % 4 = 1) :
@@ -923,19 +923,19 @@ theorem primary_unit_twist_breaks_symmetry_5_17 :
     ⟨by decide, by decide⟩,
     ⟨by decide, by decide, by decide, by decide⟩⟩
 
-/-- **`CHARLIE` & `DELTA` Gearbox Theorem 2 (`triangle_5_13_37_holonomy_and_non_coboundary`):**
-    Refutes 3-leg transitivity **for the primary-normalized quadratic Euler-character matching rule**
-    on the typical nonsquare split-prime triangle `{5, 13, 37}` (`g5 = -1 + 2i` root `3`,
-    `g13 = 3 + 2i` root `5`, `g37 = -1 + 6i` root `31`; typical because ~50% of nonsquare triangles
-    up to `4,000` have `c = -1`):
+/-- **Triangle obstruction for the primary-normalized quadratic Euler-character rule**
+    The triangle `{5, 13, 37}` refutes transitivity for this specific matching rule.
+    Probe 16 counts 208,865 negative triangles among 417,239 through 4,000.
+    Here the roots of `g5 = -1 + 2i`, `g13 = 3 + 2i` and `g37 = -1 + 6i` are
+    `3`, `5` and `31`, respectively.
     1. All 3 edges are quadratic nonsquares (`(5/13) = -1`, `(13/37) = -1`, `(37/5) = -1`);
-    2. All 3 pairwise 2-cycles are **100% symmetric**:
+    2. The three edge signs are symmetric in the two orientations.
        `m(5, 13) = m(13, 5) = +1` (`3 ↔ 5`), `m(13, 37) = m(37, 13) = +1` (`5 ↔ 31`), and
        `m(5, 37) = m(37, 5) = -1` (`3 ↔ -31 = 6`);
     3. Walking `5 → 13 → 37 → 5` transports `+3 ↦ +5 ↦ +31 ↦ -3 ≠ +3` (`c(5, 13, 37) = -1`);
-    4. **Non-Coboundary (`H¹ ≠ 0`):** No global choice of place roots `s5 ∈ {3, -3}`,
-       `s13 ∈ {5, -5}`, `s37 ∈ {31, -31}` satisfies all three symmetric quadratic edge matchings —
-       whereas the continuous degree ratios compose trivially (`ShtarkiTwoLegContinuousBundle.cocycle`)! -/
+    4. No global choice of place roots `s5 ∈ {3, -3}`, `s13 ∈ {5, -5}`, `s37 ∈ {31, -31}`
+       satisfies all three symmetric quadratic edge matchings. The continuous degree ratios
+       still compose by `ShtarkiTwoLegContinuousBundle.cocycle`. -/
 theorem triangle_5_13_37_holonomy_and_non_coboundary :
     MarkXI.Orientation.IsPrimary g5 ∧
     MarkXI.Orientation.IsPrimary g13 ∧
@@ -1007,11 +1007,11 @@ theorem boundary_witnesses_61_101_53_2549 :
 
 local instance : Fact (Nat.Prime 53) := ⟨by decide⟩
 
-/-- **`DELTA` Generalized Power-Tied Carry Bridge (`power_tied_carry_bridge`):**
-    Replaces `carry_bridge`'s restrictive `(a.im : ZMod q) = 0` hypothesis (`q ∣ Im(π_p)`, which
-    reaches only `18` of the `1,543` all-2-power-tied pairs across `q ≤ 200, p ≤ 3,000`) with
-    equality of `ev a · ^ k` at the tested power `k`, unlocking all `88` carry-separable pairs
-    (such as `53 → 13`, where `(g53.im : ZMod 13) = 2 ≠ 0`). -/
+/-- The hypothesis `tie` equates the two powered residues at one specified exponent `k`.
+    Agreement of their tests for equality to 1 suffices at `k = (q-1)/2`, where nonzero inputs
+    give signs. Probe 16 verifies this exponent for all 88 pairs with a unique carry zero.
+    At deeper exponents the tests can agree on unequal values. The norm and nondivisibility
+    hypotheses alone give the unique carry zero used for selection. -/
 theorem power_tied_carry_bridge {p q k : ℕ} [Fact p.Prime] [Fact q.Prime]
     {a b d g : ShtarkiTwoLegMaster.O} {P : ShtarkiTwoLegMaster.Bridge.Whole}
     (hne : p ≠ q) (ha : MarkXI.Orientation.Generator p a)
@@ -1046,10 +1046,10 @@ theorem power_tied_carry_bridge {p q k : ℕ} [Fact p.Prime] [Fact q.Prime]
 def d53_13 : G := ⟨11030699960, 5690966680⟩
 def gRep53_13 : G := ⟨-6, -4⟩
 
-/-- **`DELTA` End-to-End Wired `53 → 13` Carry Regression (`carry_53_13_wired`):**
-    Even though `(g53.im : ZMod 13) = 2 ≠ 0` (so `carry_bridge` does not apply) and both 2-Sylow
-    depths `k = 6` and `k = 3` tie on `P53 = integral 53 13 g53 d53_13`, `power_tied_carry_bridge`
-    wires `53 → 13` end-to-end into `Wired 53 13 g53 d53_13 g13 gRep53_13 (-189) P53 (carryScore P53)`. -/
+/-- At roots 5 and 8 the two source residues are 4 and 10, with equal cubes (12)
+    and equal sixth powers (1). The old `carry_bridge` requires equal source residues.
+    Here `power_tied_carry_bridge` at exponent 3 uses the carry values 0 and 1 to
+    select `g13` and certify the completed-rank measurements at lift −189. -/
 theorem carry_53_13_wired :
     (g53.im : ZMod 13) ≠ 0 ∧
     (∀ t u : ZMod 13, t ^ 2 = -1 → u ^ 2 = -1 →

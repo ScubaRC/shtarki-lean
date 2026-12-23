@@ -42,15 +42,21 @@ jobs:
           ext_report="$RUNNER_TEMP/CheckExtensions.log"
           lake env lean -DwarningAsError=true CheckExtensions.lean | tee "$ext_report"
           test -s "$ext_report" || { echo "FATAL: CheckExtensions.log missing or empty"; exit 1; }
+          grep -Fxq 'TwoLegAudit inventory: 22 constants, 0 theorems' "$ext_report"
           grep -Fq 'PASS 18 referee extension theorems present' "$ext_report"
           grep -Fq 'PASS: 828 roots, 27778 reachable declarations' "$ext_report"
           grep -Fxq 'sorryAx=0  Ultrafilter=0  AlgebraicClosure=0  zorn=0' "$ext_report"
           cat "$ext_report" >> "$GITHUB_STEP_SUMMARY"
-      - name: "Mark XI - Check public proofs, all three examples, client, compatibility & signatures"
+      - name: "Mark XI - Check public proofs, all four examples, client, compatibility & signatures"
         shell: bash
         run: |
           set -euo pipefail
-          lake env lean -DwarningAsError=true CheckCoverage.lean
+          coverage="$RUNNER_TEMP/CheckCoverage.log"
+          lake env lean -DwarningAsError=true CheckCoverage.lean | tee "$coverage"
+          grep -Fq 'PASS: 688 roots, 27241 reachable declarations' "$coverage"
+          grep -Fxq 'sorryAx=0  Ultrafilter=0  AlgebraicClosure=0  zorn=0' "$coverage"
+          grep -Fxq 'PASS ShtarkiTwoLegExtensions.carry_53_13_wired reaches all 16 named results' "$coverage"
+          grep -F ' named results' "$coverage" >> "$GITHUB_STEP_SUMMARY"
           lake env lean -DwarningAsError=true CheckClient.lean
           lake env lean -DwarningAsError=true CheckRankCompatibility.lean
           lake env lean -DwarningAsError=true CheckSlopeCompatibility.lean
@@ -98,11 +104,16 @@ jobs:
         run: |
           set -euo pipefail
           PROBE_COUNT=0
+          probes="$RUNNER_TEMP/probes.log"
+          : > "$probes"
           for f in probes/*.py; do
-            python3 "$f" || exit 1
+            python3 "$f" | tee -a "$probes" || exit 1
             PROBE_COUNT=$((PROBE_COUNT + 1))
           done
           if [ "$PROBE_COUNT" -ne 16 ]; then
             echo "FATAL: expected 16 Python probes, ran $PROBE_COUNT"
             exit 1
           fi
+          grep -Fxq 'PROBE 16 PASSED' "$probes"
+          grep -F 'PASS split primes <= 4000:' "$probes" >> "$GITHUB_STEP_SUMMARY"
+          grep -F 'PASS carry rule:' "$probes" >> "$GITHUB_STEP_SUMMARY"

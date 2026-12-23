@@ -2,10 +2,25 @@ import ShtarkiTwoLegExtensions
 import BridgeClient
 import TwoLegAudit
 
-/-! Certify that ShtarkiTwoLegExtensions (and the entire 11-module Mark XI +
-    BridgeClient + Extensions closure) has zero sorryAx, zero Ultrafilter,
-    zero AlgebraicClosure, and zero zorn constants across all reachable
-    kernel declarations, and that all named referee extension theorems exist. -/
+/-! Audit the 11 mathematical modules, including BridgeClient and the extensions.
+    CheckCoverage traces the dependencies of the concrete proof below. -/
+
+section
+open ShtarkiTwoLegExtensions ShtarkiTwoLegMaster.Bridge
+
+local instance : Fact (Nat.Prime 53) := ⟨by decide⟩
+local instance : Fact (Nat.Prime 13) := ⟨by decide⟩
+
+-- Pin the whole conclusion, including the score, the destination and the CRT lift.
+example :
+    let P := integral 53 13 g53 d53_13
+    (g53.im : ZMod 13) ≠ 0 ∧
+    (∀ t u : ZMod 13, t ^ 2 = -1 → u ^ 2 = -1 →
+      powerScore 53 3 P t = powerScore 53 3 P u) ∧
+    Wired 53 13 g53 d53_13 g13 gRep53_13 (-189) P (carryScore P) :=
+  carry_53_13_wired
+
+end
 
 open Lean Elab Command
 
@@ -31,7 +46,17 @@ run_cmd do
     `ShtarkiTwoLegExtensions.power_tied_carry_bridge,
     `ShtarkiTwoLegExtensions.carry_53_13_wired
   ]
-  let ker := (← getEnv).checked.get
+  let env ← getEnv
+  let ker := env.checked.get
+  -- Inventory the metaprogram separately from the mathematical roots.
+  let some idx := env.header.moduleNames.findIdx? (· == `TwoLegAudit) |
+    throwError "Missing TwoLegAudit"
+  let helpers := env.header.moduleData[idx]!.constants
+  let theorems := helpers.foldl
+    (fun n c => if c matches .thmInfo _ then n + 1 else n) (0 : Nat)
+  unless helpers.size == 22 && theorems == 0 do
+    throwError "Unexpected TwoLegAudit inventory: {helpers.size} constants, {theorems} theorems"
+  logInfo m!"TwoLegAudit inventory: {helpers.size} constants, {theorems} theorems"
   for n in extTheorems do
     unless ker.find? n matches some (.thmInfo _) do
       throwError "Missing extension theorem {n}"

@@ -1,8 +1,9 @@
 import BridgeClient
+import ShtarkiTwoLegExtensions
 import TwoLegAudit
 
-/-! Extra checks for the external caller, the public results and the
-    named dependencies of all three examples. CheckRelease is independent. -/
+/-! Keep the client audit rooted in the original 688 declarations. Trace all four
+    proof bodies separately. CheckExtensions audits the full extension closure. -/
 open Lean Elab Command
 namespace MarkXI.Regression
 
@@ -95,6 +96,7 @@ def traceProof (root : Name) (required : Array Name) : CommandElabM Unit := do
     for child in c.getUsedConstantsAsSet do
       unless seen.contains child do stack := child :: stack
   for n in required do
+    unless ker.find? n matches some (.thmInfo _) do throwError "Expected theorem {n}"
     unless seen.contains n do throwError "{root} does not reach {n}"
   logInfo m!"PASS {root} reaches all {required.size} named results"
 
@@ -111,5 +113,10 @@ run_cmd do
     (common ++ #[`ShtarkiTwoLegMaster.Bridge.quadratic_bridge, `ShtarkiArtinReciprocityOrientation.quadratic])
   traceProof `ShtarkiTwoLegMaster.Bridge.DepthExample.wired
     (common ++ #[`ShtarkiTwoLegMaster.Bridge.depth_bridge, `ShtarkiArtinReciprocityOrientation.depth_5_29])
+  traceProof `ShtarkiTwoLegExtensions.carry_53_13_wired
+    (common ++ #[`ShtarkiTwoLegExtensions.power_tied_carry_bridge,
+      `ShtarkiTwoLegMaster.Bridge.build_readout, `ShtarkiTwoLegMaster.Bridge.carry_separates,
+      `ShtarkiTwoLegMaster.Bridge.assemble, `ShtarkiTwoLegMaster.Bridge.identify,
+      `ShtarkiTwoLegMaster.Frame.profile])
 
 end MarkXI.Regression

@@ -16,14 +16,18 @@ Independent numerical and algebraic verification probe for Shtarki v2.0.0 (Mark 
     Artin place matching, 2-Sylow 9/14 analytical separation, non-transitive holonomy
     counterexamples (5 -> 13 -> 37 -> 5 and 5 -> 29 -> 5), and second-Witt coordinate
     refinement delta_q(alpha) = (alpha - alpha^q)/q (53 -> 13, 269 -> 5, 2549 -> 5).
+    Check sign symmetry and every nonsquare triangle for split primes through 4,000.
   - Module 24 (ShtarkiTwoLegMaster): Master polynomial P_alpha(w) = (F_p(c(alpha) * w))_q
     unifying p^{-1} E_p^[q] P_alpha == alpha (mod q) and P_alpha(1) = delta_q(alpha),
     and two-column integral selector matrix defect D_ell across all 420 ordered pairs
     of distinct split primes < 200 (including all 224 quadratic-nonsquare edges).
+    Test the unique-zero carry rule separately for p <= 3,000 and q <= 200.
 """
 
 import math
+from collections import Counter, defaultdict
 from fractions import Fraction
+from itertools import combinations
 
 
 def is_prime(n: int) -> bool:
@@ -90,6 +94,10 @@ def find_primary_generator(p: int):
                 if is_primary(cand):
                     return cand
     raise ValueError(f"No primary Gaussian generator found for p={p}")
+
+
+def split_primaries(bound):
+    return {p: find_primary_generator(p) for p in range(5, bound + 1, 4) if is_prime(p)}
 
 
 def eval_place_mod_q(pi_q, z, q: int) -> int:
@@ -190,7 +198,7 @@ def test_module22_effective_wall16_and_symmetric_scale():
         assert 0.0 < rp <= 1.0 and 0.0 < rq <= 1.0
         assert abs(rp * math.log(p) - rq * math.log(q)) < 1e-15
         for a in range(1, 7):
-            for b in range(1, 7):
+            for b in range(7):
                 gap = abs(a * math.log(p) - b * math.log(q))
                 lower = 1.0 / max(p**a, q**b)
                 assert gap >= lower, f"Failed effective Wall 16 bound at {(p, q, a, b)}"
@@ -258,14 +266,13 @@ def test_module23_holonomy_and_second_witt():
 
 
 def test_module24_master_witt_poly_and_420_split_prime_pairs():
-    split_primes = [p for p in range(5, 200) if is_prime(p) and p % 4 == 1]
-    assert len(split_primes) == 21
-    primaries = {p: find_primary_generator(p) for p in split_primes}
+    primaries = split_primaries(199)
+    assert len(primaries) == 21
 
     ordered_pairs = 0
     nonsquare_edges = 0
-    for p in split_primes:
-        for q in split_primes:
+    for p in primaries:
+        for q in primaries:
             if p == q:
                 continue
             ordered_pairs += 1
@@ -319,97 +326,151 @@ def test_module24_master_witt_poly_and_420_split_prime_pairs():
     assert ordered_pairs == 420
     assert nonsquare_edges == 224
 
-    # DELTA Gearbox checks:
-    # (a) 100% pairwise matching symmetry m(p, q) == m(q, p) for primary generators
-    # (b) Replacing primary pi by i * pi breaks symmetry iff p % 8 != q % 8 (e.g. (5, 17))
-    # (c) Non-coboundary Z/2 triangle cocycle c(5, 13, 37) = m(5,13)*m(13,37)*m(5,37) = -1
-    def match_sign(p: int, q: int, gens) -> int:
-        val = pow(eval_place_mod_q(gens[q], gens[p], q), (q - 1) // 2, q)
-        return 1 if val == 1 else -1
+    print(f"Master check: {ordered_pairs} ordered pairs below 200, {nonsquare_edges} nonsquare")
 
-    twisted = {p: g_mul((0, 1), primaries[p]) for p in split_primes}
-    asym_twisted = 0
-    for i, p in enumerate(split_primes):
-        for q in split_primes[i + 1 :]:
-            if pow(p, (q - 1) // 2, q) == q - 1:
-                assert pow(q, (p - 1) // 2, p) == p - 1
-                assert match_sign(p, q, primaries) == match_sign(q, p, primaries)
-                sym_i = match_sign(p, q, twisted) == match_sign(q, p, twisted)
-                assert sym_i == ((p % 8) == (q % 8))
-                if not sym_i:
-                    asym_twisted += 1
-    assert asym_twisted > 0
-    assert match_sign(5, 17, primaries) == match_sign(17, 5, primaries)
+
+def match_sign(p, q, gens):
+    x = eval_place_mod_q(gens[q], gens[p], q)
+    sign = pow(x, (q - 1) // 2, q)
+    assert sign in (1, q - 1), (p, q, x)
+    return 1 if sign == 1 else -1
+
+
+def test_primary_matching_through_4000():
+    primaries = split_primaries(4000)
+    assert len(primaries) == 269
+    twisted = {p: g_mul((0, 1), z) for p, z in primaries.items()}
+
+    # Store only p < q after checking both directions. The Legendre test on
+    # rational primes and the matching sign on oriented generators are distinct.
+    edges = {p: {} for p in primaries}
+    for p, q in combinations(primaries, 2):
+        nonsquare = pow(p, (q - 1) // 2, q) == q - 1
+        assert nonsquare == (pow(q, (p - 1) // 2, p) == p - 1), (p, q)
+        if not nonsquare:
+            continue
+        sign = match_sign(p, q, primaries)
+        assert sign == match_sign(q, p, primaries), (p, q)
+        edges[p][q] = sign
+        twisted_symmetric = match_sign(p, q, twisted) == match_sign(q, p, twisted)
+        assert twisted_symmetric == (p % 8 == q % 8), (p, q)
     assert match_sign(5, 17, twisted) != match_sign(17, 5, twisted)
-    c_5_13_37 = (
-        match_sign(5, 13, primaries)
-        * match_sign(13, 37, primaries)
-        * match_sign(5, 37, primaries)
-    )
-    assert c_5_13_37 == -1
+    assert edges[5][13] * edges[13][37] * edges[5][37] == -1
+    edge_count = sum(map(len, edges.values()))
+    assert edge_count == 18295
+    assert sum(q < 200 for row in edges.values() for q in row) == 112
 
-    # DELTA carry-coverage sweep across q <= 200, p <= 3000 (both == 1 mod 4, p != q):
-    # Among 1,543 pairs tied at every 2-power depth:
-    # - 88 separate via second-Witt carry vanishing at exactly one place
-    #   (18 with q | Im(pi_p) covered by carry_bridge + 70 with q not dividing Im(pi_p)
-    #    unlocked by power_tied_carry_bridge, e.g. 53 -> 13);
-    # - 3 vanish at both places (e.g. 2549 -> 5) and 1,452 vanish at neither (94.3% unresolved).
-    ps_3000 = [p for p in range(5, 3001) if is_prime(p) and p % 4 == 1]
-    prim_3000 = {p: (primaries[p] if p in primaries else find_primary_generator(p)) for p in ps_3000}
-    tied_all = sep_total = sep_im_div = sep_im_not_div = both_zero = neither_zero = 0
-    for p in ps_3000:
-        ap = prim_3000[p]
-        for q in split_primes:
+    # Each triangle occurs once with p < q < r. Test both signs in each
+    # residue class without assuming any statistical independence.
+    bins = defaultdict(Counter)
+    for p, row in edges.items():
+        for q, r in combinations(row, 2):
+            if r in edges[q]:
+                c = row[q] * edges[q][r] * row[r]
+                bins[p % 8, q % 8, r % 8][c] += 1
+    totals = sum(bins.values(), Counter())
+    assert totals == {-1: 208865, 1: 208374}, totals
+    assert len(bins) == 8
+    for key, counts in sorted(bins.items()):
+        assert counts[-1] and counts[1], (key, counts)
+        n = sum(counts.values())
+        print(f"mod 8 {key}: {counts[-1]}/{n} negative ({counts[-1]/n:.3%})")
+    print(
+        f"PASS split primes <= 4000: {len(primaries)} primes, {edge_count} symmetric edges, "
+        f"{totals[-1]}/{sum(totals.values())} negative triangles, both signs in {len(bins)} bins"
+    )
+
+
+def test_carry_coverage():
+    sources = split_primaries(3000)
+    targets = split_primaries(200)
+    stats = Counter()
+    samples = {}
+    for q, target in targets.items():
+        places = (target, g_conj(target))
+        exponents = []
+        k = q - 1
+        while k % 2 == 0:
+            k //= 2
+            exponents.append(k)
+        for p, a in sources.items():
             if p == q:
                 continue
-            bq = primaries[q]
-            v1 = eval_place_mod_q(bq, ap, q)
-            v2 = eval_place_mod_q(g_conj(bq), ap, q)
-            m_q = q - 1
-            j = 1
-            resolved_2pow = False
-            while m_q % (1 << j) == 0:
-                exp = m_q // (1 << j)
-                if (pow(v1, exp, q) == 1) != (pow(v2, exp, q) == 1):
-                    resolved_2pow = True
-                    break
-                j += 1
-            if not resolved_2pow:
-                tied_all += 1
-                ap_q = g_pow(ap, q)
-                dq = ((ap[0] - ap_q[0]) // q, (ap[1] - ap_q[1]) // q)
-                c1 = eval_place_mod_q(bq, dq, q) == 0
-                c2 = eval_place_mod_q(g_conj(bq), dq, q) == 0
-                if c1 != c2:
-                    sep_total += 1
-                    if ap[1] % q == 0:
-                        sep_im_div += 1
-                    else:
-                        sep_im_not_div += 1
-                elif c1 and c2:
-                    both_zero += 1
-                else:
-                    neither_zero += 1
-    assert (tied_all, sep_total, sep_im_div, sep_im_not_div, both_zero, neither_zero) == (
-        1543,
-        88,
-        18,
-        70,
-        3,
-        1452,
-    )
+            stats["ordered"] += 1
+            x, y = (eval_place_mod_q(place, a, q) for place in places)
+            assert x * y % q == p % q != 0
+            powers = [(pow(x, k, q), pow(y, k, q)) for k in exponents]
+            # depthWins compares the two predicates "power equals one".
+            if any((u == 1) != (v == 1) for u, v in powers):
+                continue
+            stats["predicate_ties"] += 1
+            # power_tied_carry_bridge needs equal values at ONE specified k.
+            # At k = (q-1)/2 these are signs, so a predicate tie suffices.
+            u, v = powers[0]
+            assert u == v and u in (1, q - 1), (p, q, u, v)
+            equal_all = all(u == v for u, v in powers)
+            stats["value_ties"] += equal_all
 
+            d = g_div_exact(g_sub(a, g_pow(a, q)), q)
+            c1, c2 = (eval_place_mod_q(place, d, q) for place in places)
+            unique = (c1 == 0) != (c2 == 0)
+            norm_zero = (d[0] ** 2 + d[1] ** 2) % q == 0
+            divisible = d[0] % q == d[1] % q == 0
+            assert unique == (norm_zero and not divisible), (p, q)
+            assert (x == y) == (a[1] % q == 0)
+            if unique:
+                stats["unique_zero"] += 1
+                stats["equal_sources" if x == y else "unequal_sources"] += 1
+                stats["equal_powers" if equal_all else "unequal_powers"] += 1
+            elif c1 == c2 == 0:
+                stats["both_zero"] += 1
+            elif c1 == c2:
+                stats["equal_nonzero"] += 1
+            else:
+                stats["unequal_nonzero"] += 1
+            stats["both_observations_equal"] += x == y and c1 == c2
+
+            if (p, q) in {(53, 13), (373, 13), (101, 5)}:
+                samples[p, q] = (x, y), dict(zip(exponents, powers)), (c1, c2)
+
+    assert samples[53, 13] == ((4, 10), {6: (1, 1), 3: (12, 12)}, (0, 1))
+    assert samples[373, 13] == ((6, 8), {6: (12, 12), 3: (8, 5)}, (5, 0))
+    assert samples[101, 5] == ((4, 4), {2: (1, 1), 1: (4, 4)}, (1, 4))
+    assert stats == {
+        "ordered": 4410,
+        "predicate_ties": 1543,
+        "value_ties": 755,
+        "unique_zero": 88,
+        "equal_sources": 18,
+        "unequal_sources": 70,
+        "equal_powers": 53,
+        "unequal_powers": 35,
+        "both_zero": 3,
+        "equal_nonzero": 30,
+        "unequal_nonzero": 1422,
+        "both_observations_equal": 4,
+    }, stats
+    unresolved = stats["both_zero"] + stats["equal_nonzero"] + stats["unequal_nonzero"]
+    assert unresolved == 1455 == stats["predicate_ties"] - stats["unique_zero"]
     print(
-        f"PROBE 16 PASSED: 420/420 split-prime pairs < 200 ({nonsquare_edges} nonsquare edges), "
-        "primary symmetry m(p,q)=m(q,p) vs i*pi symmetry-breaking, c(5,13,37)=-1, "
-        "DELTA 1543-pair carry sweep (88=18+70 separated, 3+1452=94.3% unresolved), "
-        "Wieferich (2,1093) [-3*Q_1093(3)=157] vs (2,11) reversal, "
-        "269->5 & 53->13 second-Witt tie-breaks, and master P_alpha + two-column defect verified!"
+        f"PASS carry rule: {stats['predicate_ties']} predicate ties, {stats['value_ties']} value ties, "
+        f"{stats['unique_zero']} unique zeros, {unresolved} unresolved by the unique-zero rule"
+    )
+    print(
+        f"Unique zeros by source equality: {stats['equal_sources']} + {stats['unequal_sources']}. "
+        f"By power equality at every depth: {stats['equal_powers']} + {stats['unequal_powers']}. "
+        f"Remaining: {stats['both_zero']} double zero, {stats['equal_nonzero']} equal nonzero, "
+        f"{stats['unequal_nonzero']} distinct nonzero."
     )
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Probe 16 requires Python assertions")
     test_module20_carry_and_wieferich_reversal()
     test_module22_effective_wall16_and_symmetric_scale()
     test_module23_holonomy_and_second_witt()
     test_module24_master_witt_poly_and_420_split_prime_pairs()
+    test_primary_matching_through_4000()
+    test_carry_coverage()
+    print("PROBE 16 PASSED")

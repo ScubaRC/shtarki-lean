@@ -15,6 +15,8 @@ jobs:
       - name: "Verify frozen v1.0.1 and reproduce the v2 geometry"
         shell: bash
         run: bash scripts/check_mark_xi_base.sh
+      - name: "Verify frozen v3.0.0 ancestry, 36 modules and dependency pins"
+        run: python3 scripts/check_mark_xiii_base.py
       - uses: leanprover/lean-action@v1
         with:
           auto-config: false
@@ -67,19 +69,19 @@ jobs:
           grep -Fq 'PASS: 1423 roots, 29807 reachable declarations' "$m12_report"
           grep -Fxq 'sorryAx=0  Ultrafilter=0  AlgebraicClosure=0  zorn=0' "$m12_report"
           cat "$m12_report" >> "$GITHUB_STEP_SUMMARY"
-      - name: "Mark XIII - CheckMarkXIII.lean 19-module transitive audit, 47 theorems & standalone Mathlib4 PR module"
+      - name: "Mark XIII - 47 endpoint signatures, proof dependencies and 19-module audit"
         shell: bash
         run: |
           set -euo pipefail
           m13_report="$RUNNER_TEMP/CheckMarkXIII.log"
           lake env lean -DwarningAsError=true CheckMarkXIII.lean | tee "$m13_report"
-          test -s "$m13_report" || { echo "FATAL: CheckMarkXIII.log missing or empty"; exit 1; }
-          grep -Fq 'PASS 47 Mark XIII theorems present across 3 new modules' "$m13_report"
-          grep -Fq 'PASS: 1994 roots, 30425 reachable declarations' "$m13_report"
+          sed -n '/^BEGIN MARK XIII SIGNATURES$/,/^END MARK XIII SIGNATURES$/p' "$m13_report" | diff -u ci/MarkXIIISignatures.txt -
+          grep -Fxq 'PASS 47 distinct Mark XIII theorems in their expected modules (6 + 20 + 21)' "$m13_report"
+          grep -Fq 'PASS: 1994 roots, 30425 reachable declarations;' "$m13_report"
           grep -Fxq 'sorryAx=0  Ultrafilter=0  AlgebraicClosure=0  zorn=0' "$m13_report"
-          cat "$m13_report" >> "$GITHUB_STEP_SUMMARY"
-          ! grep -n 'import Shtarki' mathlib4_pr/RationalQuarticReciprocityAndHolonomy.lean
-          lake env lean -DwarningAsError=true mathlib4_pr/RationalQuarticReciprocityAndHolonomy.lean
+          sed '1,/^END MARK XIII SIGNATURES$/d' "$m13_report" >> "$GITHUB_STEP_SUMMARY"
+      - name: "Standalone Mathlib-only compile and three staged modules with pinned linters"
+        run: lake env python3 mathlib4_pr/check_standalone.py
       - name: "Gate 1 - Zero sorryAx across full build log and axiom diagnostics"
         shell: bash
         run: |
@@ -121,9 +123,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          unset PYTHONOPTIMIZE
+          probe18=probes/mark13_two_field_cycle_holonomy_probe.py
+          test -s "$probe18"
           PROBE_COUNT=0
           for f in probes/*.py; do
-            python3 "$f" || exit 1
+            if [[ "$f" == "$probe18" ]]; then
+              python3 "$f" | tee "$RUNNER_TEMP/probe18.log"
+              grep -Fxq 'TWO-FIELD HOLONOMY PROBE PASS' "$RUNNER_TEMP/probe18.log"
+              cat "$RUNNER_TEMP/probe18.log" >> "$GITHUB_STEP_SUMMARY"
+            else
+              python3 "$f"
+            fi
             PROBE_COUNT=$((PROBE_COUNT + 1))
           done
           if [ "$PROBE_COUNT" -ne 18 ]; then

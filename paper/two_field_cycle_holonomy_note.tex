@@ -1,8 +1,14 @@
 \documentclass[11pt]{article}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Rational Quartic and Cubic Holonomy Formulas for Closed Nonresidue Cycles},
+  pdfauthor={Timothy E. Herbin}}
 \emergencystretch=2.5em
 
 \newtheorem{theorem}{Theorem}
@@ -21,144 +27,363 @@
 \maketitle
 
 \begin{abstract}
-Let $K$ be an imaginary quadratic field and let $p_0, p_1, \dots, p_{k-1}$ ($k \ge 3$) be rational primes splitting into conjugate pairs $\{\pi_j, \overline{\pi}_j\}$ in $\mathcal{O}_K$. Using power-residue evaluation in $\mathcal{O}_K / (\pi_{j+1}) \cong \mathbb{F}_{p_{j+1}}$ to match conjugate places along the cycle defines an edge sign $m(p_j, p_{j+1}) \in \{\pm 1\}$ whenever the two places above $p_{j+1}$ are reversibly distinguished, and a generator-independent cycle holonomy $\prod_{j \in \mathbb{Z}/k\mathbb{Z}} m(p_j, p_{j+1}) \in \{\pm 1\}$. While R\'edei's trilinear symbol and its Milnor prime-link extensions require pairwise residue symbols to equal $+1$, we derive elementary purely rational closed forms in the complementary adjacent-nonresidue regimes of the two unit-rich imaginary quadratic rings $\mathbb{Z}[i]$ and $\mathbb{Z}[\omega]$:
-(1)~In $\mathbb{Z}[i]$ ($p_j \equiv 1 \pmod{4}$), the score-product identity $\prod_j m_2(\pi_j, \pi_{j+1}) = \prod_j \chi_4(p_{j-1} p_{j+1}; \pi_j)$ holds on every closed cycle of distinct adjacent primes; on a simple cycle it is invariant under independent vertex conjugations $\pi_j \leftrightarrow \overline{\pi}_j$ if and only if the cycle is either all-square (where places tie and the product factors edgewise into Burde's two-prime values) or all-nonsquare ($(p_j / p_{j+1}) = -1$, where $m_2$ is genuine transport holonomy and equals the non-splitting rational quartic product $\prod_j (p_{j-1} p_{j+1} / p_j)_4$).
-(2)~In $\mathbb{Z}[\omega]$ ($p_j \equiv 1 \pmod{3}$), whereas quadratic matching fails ($u^6 = 1 \implies u^2 \neq -1$), native cubic matching ($z^{(q-1)/3} \equiv 1$) defines a symmetric reversible bijection if and only if adjacent primes are \emph{mutually} cubic nonresidues ($p_j^{(p_{j+1}-1)/3} \not\equiv 1 \pmod{p_{j+1}}$ and $p_{j+1}^{(p_j-1)/3} \not\equiv 1 \pmod{p_j}$; $16{,}483 / 36{,}585$ pairs $\le 4{,}000$), with cycle holonomy $\prod_j m_3(p_j, p_{j+1}) = \prod_j \rho_3(p_{j-1} p_{j+1}; p_j)$ where $\rho_3(x; r) = +1$ if $x^{(r-1)/3} \equiv 1 \pmod{r}$ and $-1$ otherwise.
-Among imaginary quadratic fields, only $\mathbb{Q}(i)$ and $\mathbb{Q}(\omega)$ possess global roots of unity beyond $\{\pm 1\}$, which this primary-generator mechanism requires. All main results in both rings---Proposition~\ref{prop:master}, Theorem~\ref{thm:gauss}, Burde's law, Eisenstein cubic reciprocity, Lemma~\ref{lem:eis-pair}, Theorem~\ref{thm:eis}, and the concrete triangle and chordless $4$-cycle witnesses---are formally verified in Lean~4.34.1 avoiding cyclotomic fields, \texttt{AlgebraicClosure}, and Mathlib Zorn constants (\texttt{doi:10.5281/zenodo.25555458} and companion module \texttt{ShtarkiEisensteinCubicHolonomy.lean}).
+A reversible matching of two conjugate places along each edge of a closed walk
+returns each place to itself or interchanges the two. We give rational formulas
+for this sign in $\mathbb Z[i]$ and $\mathbb Z[\omega]$. Adjacent primes must
+be distinct, including across the closing edge. In the Gaussian case the
+quadratic scores satisfy a product identity on every such walk. When all
+edges are nonsquares, the neighboring primes multiply to a square at each
+vertex and a rational quartic symbol gives its contribution. In the Eisenstein
+case reversible cubic matching occurs exactly on mutual cubic nonresidues.
+The corresponding vertex test asks whether the product of the neighbors
+is a cube. Both formulas allow repeated visits. We distinguish the Lean
+proofs of these identities from the parity argument for repeated visits and
+from the finite searches for smallest negative examples.
 \end{abstract}
 
-\section{Gaussian Primes: All-Cycle Master Identity and Nonsquare Holonomy}
+\section{Quadratic scores at Gaussian primes}
 
-For a prime $p \equiv 1 \pmod{4}$, choose $\pi_p = a + b i \in \mathbb{Z}[i]$ with $a^2 + b^2 = p$ and $2 \mid b$ (e.g.\ primary $a + b \equiv 1 \pmod{4}$; replacing $\pi_p$ by $\overline{\pi}_p = a - b i$ reverses the place orientation at $p$). Reduction modulo $\pi_p$ identifies $\mathbb{Z}[i]/(\pi_p) \xrightarrow{\sim} \mathbb{F}_p$ via $i \mapsto t_p \equiv -a b^{-1} \pmod{p}$ ($t_p^2 \equiv -1 \pmod{p}$). For distinct primes $p, q \equiv 1 \pmod{4}$, set
+Index a closed walk cyclically by $j\in\mathbb Z/k\mathbb Z$, $k\ge3$.
+Choose a generator at each visit. A score of $+1$ marks a successful local
+residue test. If exactly one of the two target places succeeds for each
+source, and reversing the edge gives the inverse bijection, the scores
+describe transport. The product of the edge signs is then the
+\emph{holonomy}. A sign of $-1$ means a swap after one circuit.
+
+Let $p\equiv1\pmod4$ be prime. Choose $\pi_p=a+bi$ with $a^2+b^2=p$
+and $2\mid b$. A primary choice also satisfies $a+b\equiv1\pmod4$.
+The place of $\pi_p$ sends $i$ to $t_p=-a/b\in\mathbb F_p$, and
+conjugation sends $t_p$ to $-t_p$. For distinct such primes $p,q$ set
 \[
-  m_2(\pi_p, \pi_q) \;:=\; \left(\frac{a + b t_q}{q}\right)_{\!2} \;\equiv\; (a + b t_q)^{(q-1)/2} \pmod{q}, \qquad m_2(\pi_p, \pi_q) \in \{+1, -1\}.
+  m_2(\pi_p,\pi_q)=\left(\frac{a+b t_q}{q}\right)_{\!2}
+  \equiv (a+b t_q)^{(q-1)/2}\pmod q.
 \]
-Writing $\pi_q = c + d i$ ($2 \mid d$, $c + d t_q \equiv 0 \pmod{q}$), Jacobi reciprocity gives $(c/q) = (q/|c|) = (d^2/|c|) = +1$ and $m_2(\pi_p, \pi_q) = ((a c + b d)/q) = ((a c + b d)/p) = m_2(\pi_q, \pi_p)$ (\cite{ireland1990,lemmermeyer2000}). Since $(a + b t_q)(a - b t_q) \equiv p \pmod{q}$, conjugating $\pi_p \mapsto \overline{\pi}_p$ (or $\pi_q \mapsto \overline{\pi}_q$) multiplies $m_2(\pi_p, \pi_q)$ by $(p / q)$:
+The subscript 2 denotes the Legendre symbol. With $\pi_q=c+di$ and
+$S=ac+bd$, we have $c(a+b t_q)\equiv S\pmod q$. Quadratic reciprocity
+gives $(c/q)=(d^2/|c|)=1$, and similarly $(a/p)=1$. The identity
+$S^2+(ad-bc)^2=pq$ implies $S$ is coprime to $pq$ and $(pq/|S|)=1$.
+Here $S$ is odd, so Jacobi reciprocity gives
+$m_2(\pi_p,\pi_q)=(S/q)=(S/p)=m_2(\pi_q,\pi_p)$.
+The two evaluations $a\pm b t_q$ multiply to $p$ modulo $q$. Thus
 \begin{equation}\label{eq:conj2}
-  m_2(\overline{\pi}_p, \pi_q) \;=\; m_2(\pi_p, \overline{\pi}_q) \;=\; \left(\frac{p}{q}\right) m_2(\pi_p, \pi_q).
+  m_2(\overline{\pi}_p,\pi_q)=m_2(\pi_p,\overline{\pi}_q)
+  =\left(\frac p q\right)m_2(\pi_p,\pi_q).
 \end{equation}
-Thus $m_2$ defines a reversible bijection $\{\pi_p, \overline{\pi}_p\} \leftrightarrow \{\pi_q, \overline{\pi}_q\}$ precisely on \emph{nonsquare} edges $(p/q) = -1$; on square edges $(p/q) = +1$, both places share the same sign and $m_2(\pi_p, \pi_q) = m_2(p, q)$ is already independent of orientation. Write $\chi_4(x; \pi_p) \in \{\pm 1, \pm i\}$ for the Gaussian quartic residue symbol determined modulo $\pi_p$ by $x^{(p-1)/4} \equiv \chi_4(x; \pi_p)_{t_p} \pmod{p}$, and write $(x / r)_4 \in \{\pm 1\}$ whenever $(x / r) = +1$.
+The two places tie on square edges and give a reversible matching on
+nonsquare edges.
 
-\begin{proposition}[All-Cycle Score-Product Identity and Simple-Cycle Trichotomy]\label{prop:master}
-Let $k \ge 3$, let $p_0, \dots, p_{k-1}$ be primes $\equiv 1 \pmod{4}$ with $p_j \neq p_{j+1}$ for all $j \in \mathbb{Z}/k\mathbb{Z}$, and let $\pi_j = a_j + b_j i$ ($a_j^2 + b_j^2 = p_j$, $2 \mid b_j$). Then in $\mathbb{Z}[i]$,
+For $x$ nonzero modulo $\pi_p$, let $\chi_4(x;\pi_p)\in\{\pm1,\pm i\}$
+be the root of unity reducing to $x^{(p-1)/4}$ at this place. For a
+rational integer $x$ with $(x/p)=1$, write $(x/p)_4$ for its rational
+quartic sign, $+1$ precisely when $x$ is a fourth power modulo $p$.
+
+\begin{proposition}[Score product and conjugation]\label{prop:master}
+Let $p_j\equiv1\pmod4$ be primes with $p_j\ne p_{j+1}$ at every cyclic
+index and choose $\pi_j$ as above. Then
 \begin{equation}\label{eq:master}
-  \prod_{j \in \mathbb{Z}/k\mathbb{Z}} m_2(\pi_j, \pi_{j+1})
-  \;=\; \prod_{j \in \mathbb{Z}/k\mathbb{Z}} \chi_4(p_{j-1} p_{j+1};\, \pi_j) \;\in\; \{+1, -1\}.
+ \prod_j m_2(\pi_j,\pi_{j+1})
+ =\prod_j\chi_4(p_{j-1}p_{j+1};\pi_j)\in\{+1,-1\}.
 \end{equation}
-On a \emph{simple} cycle ($p_0, \dots, p_{k-1}$ pairwise distinct), the score product \eqref{eq:master} is invariant under independent conjugations $\pi_j \leftrightarrow \overline{\pi}_j$ if and only if every vertex has even nonsquare degree ($0$ or $2$) along the cycle (for closed walks with repeated primes, count nonsquare edge incidences with multiplicity at each prime), splitting into three regimes:
-\begin{enumerate}
-  \item \emph{All-square simple cycles ($(p_j/p_{j+1}) = +1$ for all $j$):} Every edge has tied places (both $+1$ or both $-1$) and satisfies Burde's two-prime law $m_2(p_j, p_{j+1}) = (p_j/p_{j+1})_4 (p_{j+1}/p_j)_4$ (\cite{frohlich1959,burde1969,williams1977}), so \eqref{eq:master} is simply a product of independent Burde edge values rather than a transport holonomy.
-  \item \emph{Mixed simple cycles:} At any vertex $p_j$ meeting one square edge and one nonsquare edge, $(p_{j-1} p_{j+1} / p_j) = -1$ and $\chi_4(p_{j-1} p_{j+1}; \pi_j) \in \{\pm i\}$ negates under $\pi_j \mapsto \overline{\pi}_j$ (by \eqref{eq:conj2}, mixed vertices occur in even number around any closed cycle, so \eqref{eq:master} remains $\pm 1$ while depending on the chosen generators at mixed vertices).
-  \item \emph{All-nonsquare cycles ($(p_j/p_{j+1}) = -1$ for all $j$):} Every edge is a reversible place-matching bijection, individual edge symbols $(p_j/p_{j+1})_4$ do not exist in $\mathbb{Q}$, and $(p_{j-1} p_{j+1} / p_j) = (-1)(-1) = +1$ at every vertex, yielding a generator-independent rational transport holonomy:
-\end{enumerate}
+Conjugating all visits to one prime $v$ multiplies the product by
+$(-1)^{d(v)}$, where $d(v)$ counts incident nonsquare edges with
+multiplicity. On a simple cycle the product is invariant under all
+independent prime flips exactly when the edges are all square or all
+nonsquare.
 \end{proposition}
 
-\begin{theorem}[Closed Nonsquare-Cycle Rational Quartic Holonomy]\label{thm:gauss}
-If $p_0, \dots, p_{k-1}$ ($k \ge 3$) are primes $\equiv 1 \pmod{4}$ with $p_j \neq p_{j+1}$ and $(p_j / p_{j+1}) = -1$ for all $j \in \mathbb{Z}/k\mathbb{Z}$, then for any even-imaginary generators $\pi_j$,
+\begin{theorem}[Rational quartic holonomy]\label{thm:gauss}
+Under the hypotheses of Proposition~\ref{prop:master}, suppose
+$(p_j/p_{j+1})=-1$ for every $j$. Then
 \begin{equation}\label{eq:gauss-cycle}
-  C_2(p_0, \dots, p_{k-1}) \;:=\; \prod_{j \in \mathbb{Z}/k\mathbb{Z}} m_2(\pi_j, \pi_{j+1})
-  \;=\; \prod_{j \in \mathbb{Z}/k\mathbb{Z}} \left(\frac{p_{j-1} p_{j+1}}{p_j}\right)_{\!4}.
+ C_2(p_0,\ldots,p_{k-1})=\prod_j m_2(\pi_j,\pi_{j+1})
+ =\prod_j\left(\frac{p_{j-1}p_{j+1}}{p_j}\right)_{\!4}.
 \end{equation}
 \end{theorem}
 
 \begin{proof}[Proof of Proposition~\ref{prop:master} and Theorem~\ref{thm:gauss}]
-For any $p \neq q$ ($\equiv 1 \pmod{4}$), replace $\pi_p, \pi_q$ if necessary by primary associates $\alpha \in \{\pm \pi_p\}$, $\beta \in \{\pm \pi_q\}$ (negating $\pi_p$ leaves $t_p$, $\chi_4(\cdot;\pi_p)$, and $m_2(\pi_p,\pi_q)$ unchanged since $(-1)^{(q-1)/2} = 1$). Set $A = \chi_4(\alpha;\beta)$, $B = \chi_4(\overline{\alpha};\beta)$, $C = \chi_4(\beta;\alpha)$, $D = \chi_4(\overline{\beta};\alpha)$. Both $\alpha$ and $\overline{\alpha}$ are primary of odd norm $p$, so Gaussian quartic reciprocity (\cite{ireland1990,lemmermeyer2000}) with $\varepsilon = (-1)^{\frac{p-1}{4}\frac{q-1}{4}} \in \{\pm 1\}$ gives $A = \varepsilon C$ and $B = \varepsilon \chi_4(\beta;\overline{\alpha}) = \varepsilon \overline{D}$. Since $p = \alpha \overline{\alpha}$, $q = \beta \overline{\beta}$, and $D \overline{D} = 1$,
+Replace $\pi_p,\pi_q$ by their primary associates
+$\alpha\in\{\pm\pi_p\}$, $\beta\in\{\pm\pi_q\}$. A negation preserves the
+place and the score because $(-1/q)=1$. Put
+\[
+ A=\chi_4(\alpha;\beta),\quad B=\chi_4(\overline\alpha;\beta),\quad
+ C=\chi_4(\beta;\alpha),\quad D=\chi_4(\overline\beta;\alpha).
+\]
+Gaussian quartic reciprocity \cite{ireland1990,lemmermeyer2000} gives
+$A=\varepsilon C$ and $B=\varepsilon\overline D$, where
+$\varepsilon=(-1)^{((p-1)/4)((q-1)/4)}$. Since $D\overline D=1$,
 \begin{equation}\label{eq:pair4}
-  \chi_4(p; \beta)\,\chi_4(q; \alpha) \;=\; (A B)(C D) \;=\; (\varepsilon^2 C \overline{D})(C D) \;=\; C^2 \;=\; A^2 \;=\; m_2(\pi_p, \pi_q).
+ \chi_4(p;\beta)\chi_4(q;\alpha)=(AB)(CD)=C^2=A^2=m_2(\pi_p,\pi_q).
 \end{equation}
-Multiplying \eqref{eq:pair4} over $j \in \mathbb{Z}/k\mathbb{Z}$ and regrouping $\chi_4(p_{j-1}; \pi_j)\chi_4(p_{j+1}; \pi_j) = \chi_4(p_{j-1} p_{j+1}; \pi_j)$ gives \eqref{eq:master}. By \eqref{eq:conj2}, conjugating $\pi_j \mapsto \overline{\pi}_j$ multiplies the left-hand side by $(p_{j-1}/p_j)(p_{j+1}/p_j) = (p_{j-1} p_{j+1} / p_j)$, which equals $+1$ at every vertex if and only if $(p_{j-1}/p_j) = (p_{j+1}/p_j)$ for all $j$. When $(p_j/p_{j+1}) = -1$ for all $j$, write $\chi_4(q;\pi_p) = \lambda_p(q) i$ ($\lambda_p(q) \in \{\pm 1\}$); then $m_2(\pi_p,\pi_q) = -\lambda_p(q)\lambda_q(p)$ and $\chi_4(p_{j-1}p_{j+1};\pi_j) = (\lambda_{p_j}(p_{j-1})i)(\lambda_{p_j}(p_{j+1})i) = -\lambda_{p_j}(p_{j-1})\lambda_{p_j}(p_{j+1}) = (p_{j-1}p_{j+1}/p_j)_4$.
+Multiplying over edges and grouping the two factors at each visit gives
+\eqref{eq:master} by multiplicativity. Equation~\eqref{eq:conj2} contributes
+one minus sign for each incident nonsquare edge at a flipped visit.
+Multiplying over all visits to $v$ proves the parity rule.
+
+On a simple cycle even incidence at each vertex forces the two incident
+labels to agree. These equalities propagate around the cycle. In the
+all-square case each edge already contributes Burde's value
+$(p/q)_4(q/p)_4$ \cite{frohlich1959,burde1969,williams1977}. In a mixed
+cycle a change of label gives a vertex with odd incidence and local value
+$\pm i$. In the all-nonsquare case $(p_{j-1}p_{j+1}/p_j)=1$, so each
+factor in \eqref{eq:master} is the rational sign in \eqref{eq:gauss-cycle}.
 \end{proof}
 
-\section{Eisenstein Primes: Mutual Cubic Nonresiduacity and Cubic Holonomy}
+For example, the walk $5\to13\to5\to41\to5$ has one nonsquare incidence
+at each visit to 5. The original product is $+1$. Conjugating just the
+first visit gives $-1$, while conjugating both visits gives $+1$.
 
-In $\mathbb{Z}[\omega]$ ($\omega^2 + \omega + 1 = 0$, $|\mu(\mathbb{Z}[\omega])| = 6$), testing \emph{quadratic} character matching on primes $p \equiv 1 \pmod{12}$ produces $\approx 50\%$ uncorrelated behavior against quartic and cubic rational formulas ($45{,}657$ triangles tested), because $u^6 = 1 \implies u^2 \neq -1$: no element of $\mathbb{Z}[\omega]$ squares to $-1$ in \eqref{eq:pair4}. However, the non-identity \emph{cubic} roots of unity $\mu_3 \setminus \{1\} = \{\omega, \omega^2\} = \{\omega, \overline{\omega}\}$ form a single conjugate pair.
+\section{Cubic matching at Eisenstein primes}
 
-For any prime $p \equiv 1 \pmod{3}$, let $\pi_p = a + b \omega \in \mathbb{Z}[\omega]$ be primary ($a^2 - a b + b^2 = p$, $3 \mid b$, $a \equiv 2 \pmod{3}$, so $\pi_p \equiv -1 \pmod{3}$ and $\overline{\pi}_p = (a - b) - b \omega$ is also primary; \cite{ireland1990,lemmermeyer2000}). Reduction modulo $\pi_p$ identifies $\mathbb{Z}[\omega]/(\pi_p) \xrightarrow{\sim} \mathbb{F}_p$ by sending $\omega \mapsto w_p \equiv -a b^{-1} \pmod{p}$ ($w_p^2 + w_p + 1 \equiv 0 \pmod{p}$), while $\overline{\pi}_p$ sends $\omega \mapsto w_p^2 = -1 - w_p \pmod{p}$. Write $\chi_3(z; \pi_q) \in \{1, \omega, \omega^2\}$ for the Eisenstein cubic residue symbol determined by $z^{(q-1)/3} \equiv \chi_3(z; \pi_q) \pmod{\pi_q}$. For any integer $x$ coprime to $r \equiv 1 \pmod{3}$, define the rational cubic residuacity sign
+Let $\omega^2+\omega+1=0$. For each prime $p\equiv1\pmod3$ choose a
+primary $\pi_p=a+b\omega$ with $a^2-ab+b^2=p$, $3\mid b$ and
+$a\equiv2\pmod3$. Its conjugate $(a-b)-b\omega$ is primary too.
+The two places send $\omega$ to $w_p=-a/b$ and $w_p^2=-1-w_p$ in
+$\mathbb F_p$. For a unit modulo $\pi_q$ let
+$\chi_3(z;\pi_q)\in\{1,\omega,\omega^2\}$ be the value reducing to
+$z^{(q-1)/3}$ there. For a rational integer $x$ coprime to a prime
+$r\equiv1\pmod3$ define
 \[
-  \rho_3(x;\, r) \;:=\;
-  \begin{cases}
-    +1 & \text{if } x^{(r-1)/3} \equiv 1 \pmod{r},\\
-    -1 & \text{if } x^{(r-1)/3} \not\equiv 1 \pmod{r}.
-  \end{cases}
+ \rho_3(x;r)=
+ \begin{cases}
+ +1 & x^{(r-1)/3}\equiv1\pmod r,\\
+ -1 & x^{(r-1)/3}\not\equiv1\pmod r.
+ \end{cases}
 \]
 
-\begin{lemma}[Rational Criterion for Reversible Cubic Place-Matching]\label{lem:eis-pair}
-Let $p \neq q$ be primes congruent to $1 \pmod{3}$ with primary Eisenstein primes $\pi_p, \pi_q \in \mathbb{Z}[\omega]$.
-\begin{enumerate}
-  \item Exactly one of the two conjugate places $\{\pi_q, \overline{\pi}_q\}$ satisfies $\chi_3(\pi_p; \mathfrak{q}) = 1$ if and only if $p$ and $q$ are \emph{mutually} cubic nonresidues over $\mathbb{Q}$:
-  \begin{equation}\label{eq:mutual3}
-    p^{(q-1)/3} \not\equiv 1 \pmod{q} \qquad\text{and}\qquad q^{(p-1)/3} \not\equiv 1 \pmod{p}.
-  \end{equation}
-  \item Whenever \eqref{eq:mutual3} holds, write $\chi_3(q; \pi_p) = \omega^{\mu_p(q)}$ and $\chi_3(p; \pi_q) = \omega^{\mu_q(p)}$ with $\mu_p(q), \mu_q(p) \in \{+1, -1\}$, and set $m_3(\pi_p, \pi_q) = +1$ if $\chi_3(\pi_p; \pi_q) = 1$ and $-1$ if $\chi_3(\pi_p; \overline{\pi}_q) = 1$. Then $m_3$ is symmetric, reverses sign under conjugation at either endpoint, and satisfies
-  \begin{equation}\label{eq:pair3}
-    m_3(\pi_p, \pi_q) \;=\; m_3(\pi_q, \pi_p) \;=\; -\,\mu_p(q)\,\mu_q(p).
-  \end{equation}
-\end{enumerate}
+\begin{lemma}[Reversible cubic place matching]\label{lem:eis-pair}
+Let $p\ne q$ be primes congruent to $1$ modulo $3$ with primary generators
+as above. Exactly one of $\pi_q,\overline{\pi}_q$ gives character value 1
+on $\pi_p$ if and only if
+\begin{equation}\label{eq:mutual3}
+ p^{(q-1)/3}\not\equiv1\pmod q
+ \qquad\text{and}\qquad
+ q^{(p-1)/3}\not\equiv1\pmod p.
+\end{equation}
+On these edges put $m_3(\pi_p,\pi_q)=+1$ for a match at $\pi_q$ and $-1$
+for a match at $\overline{\pi}_q$. Write
+$\chi_3(q;\pi_p)=\omega^{\mu_p(q)}$ with $\mu_p(q)\in\{+1,-1\}$.
+Then conjugating either endpoint reverses the sign and
+\begin{equation}\label{eq:pair3}
+ m_3(\pi_p,\pi_q)=m_3(\pi_q,\pi_p)=-\mu_p(q)\mu_q(p).
+\end{equation}
 \end{lemma}
 
 \begin{proof}
-Set $u = \chi_3(\pi_p; \pi_q) \in \mu_3$ and $v = \chi_3(\overline{\pi}_p; \pi_q) = \overline{\chi_3(\pi_p; \overline{\pi}_q)} \in \mu_3$, so $\chi_3(\pi_p; \overline{\pi}_q) = 1 \iff v = 1$. Since $\pi_p, \overline{\pi}_p, \pi_q, \overline{\pi}_q$ are all primary, Eisenstein cubic reciprocity (\cite{ireland1990,lemmermeyer2000}) gives $\chi_3(\pi_q; \pi_p) = u$ and $\chi_3(\overline{\pi}_q; \pi_p) = \overline{\chi_3(\pi_q; \overline{\pi}_p)} = \overline{\chi_3(\overline{\pi}_p; \pi_q)} = v^{-1}$. Multiplying over conjugate factors yields
+Let $u=\chi_3(\pi_p;\pi_q)$ and
+$v=\chi_3(\overline{\pi}_p;\pi_q)=\overline{\chi_3(\pi_p;\overline{\pi}_q)}$.
+Cubic reciprocity for primary generators \cite{ireland1990,lemmermeyer2000}
+gives $\chi_3(\pi_q;\pi_p)=u$ and
+$\chi_3(\overline{\pi}_q;\pi_p)=v^{-1}$. Thus
 \[
-  \chi_3(p; \pi_q) \;=\; u v, \qquad \chi_3(q; \pi_p) \;=\; u v^{-1}.
+ \chi_3(p;\pi_q)=uv,\qquad\chi_3(q;\pi_p)=u/v.
 \]
-Condition \eqref{eq:mutual3} is equivalent to $u v \neq 1$ and $u v^{-1} \neq 1$. Among the $9$ pairs $(u, v) \in \mu_3^2$, the $5$ pairs with $u = v$ ($u v^{-1} = 1$) or $u = v^{-1}$ ($u v = 1$) violate \eqref{eq:mutual3}, leaving precisely the $4$ pairs $(1, \omega)$, $(1, \omega^2)$, $(\omega, 1)$, $(\omega^2, 1)$, each having $(u = 1) \oplus (v = 1)$. When $m_3(\pi_p, \pi_q) = +1$ ($u = 1$), $\omega^{\mu_q(p)} = v$ and $\omega^{\mu_p(q)} = v^{-1}$, so $\mu_q(p) = -\mu_p(q)$ and $-\mu_p(q)\mu_q(p) = +1 = m_3(\pi_q, \pi_p)$. When $m_3(\pi_p, \pi_q) = -1$ ($v = 1$), $\omega^{\mu_q(p)} = u = \omega^{\mu_p(q)}$, so $\mu_q(p) = \mu_p(q)$ and $-\mu_p(q)\mu_q(p) = -1 = m_3(\pi_q, \pi_p)$.
+Of the nine ordered pairs of cube roots, those with $u=v$ or $u=v^{-1}$
+violate \eqref{eq:mutual3}. The remaining four have exactly one entry 1.
+If $u=1$, the exponents of $v$ and $v^{-1}$ are opposite. If $v=1$,
+the two exponents agree. This proves \eqref{eq:pair3}. Changing one
+chosen place negates its exponent, proving the conjugation rule.
 \end{proof}
 
-\begin{theorem}[{Closed Mutual-Nonresidue Cubic Cycle Holonomy in $\mathbb{Z}[\omega]$}]\label{thm:eis}
-Let $k \ge 3$ and let $p_0, \dots, p_{k-1}$ be primes $\equiv 1 \pmod{3}$ such that every cyclic edge $(p_j, p_{j+1})$ satisfies the mutual cubic-nonresidue condition \eqref{eq:mutual3}. Then for any primary choices $\pi_j \in \mathbb{Z}[\omega]$ above $p_j$,
+\begin{theorem}[Rational cubic holonomy]\label{thm:eis}
+Let $k\ge3$ and let $p_0,\ldots,p_{k-1}$ be primes congruent to $1$
+modulo $3$. For every $j\in\mathbb Z/k\mathbb Z$ require $p_j\ne p_{j+1}$
+and both tests in \eqref{eq:mutual3} on that edge. For any primary
+$\pi_j$ above $p_j$,
 \begin{equation}\label{eq:eis-cycle}
-  C_3(p_0, \dots, p_{k-1}) \;:=\; \prod_{j \in \mathbb{Z}/k\mathbb{Z}} m_3(\pi_j, \pi_{j+1})
-  \;=\; \prod_{j \in \mathbb{Z}/k\mathbb{Z}} \rho_3(p_{j-1} p_{j+1};\, p_j).
+ C_3(p_0,\ldots,p_{k-1})=\prod_j m_3(\pi_j,\pi_{j+1})
+ =\prod_j\rho_3(p_{j-1}p_{j+1};p_j).
 \end{equation}
 \end{theorem}
 
 \begin{proof}
-By Lemma~\ref{lem:eis-pair}, $\prod_j m_3(\pi_j, \pi_{j+1}) = \prod_j (-\mu_{p_j}(p_{j-1})\mu_{p_j}(p_{j+1}))$. At vertex $p_j$, $\chi_3(p_{j-1} p_{j+1}; \pi_j) = \omega^{\mu_{p_j}(p_{j-1}) + \mu_{p_j}(p_{j+1})}$. Since $\mu_{p_j}(p_{j-1}), \mu_{p_j}(p_{j+1}) \in \{\pm 1\}$, their sum vanishes modulo $3$ if and only if $\mu_{p_j}(p_{j-1}) = -\mu_{p_j}(p_{j+1})$, i.e.\ $-\mu_{p_j}(p_{j-1})\mu_{p_j}(p_{j+1}) = +1 = \rho_3(p_{j-1} p_{j+1}; p_j)$; when the signs agree, the sum is $\pm 2 \not\equiv 0 \pmod{3}$ and both expressions equal $-1$.
+In the product of \eqref{eq:pair3}, regroup the incoming and outgoing
+exponents at visit $j$. Write them as $a,b\in\{\pm1\}$, using the generator
+at that visit. Their factor is $-ab$. The character of the product of the
+two neighbors is $\omega^{a+b}$, which equals 1 exactly when $a=-b$.
+This gives $\rho_3=-ab$ as required.
 \end{proof}
 
-\paragraph{Concrete Regressions and Chordless $4$-Cycles in Both Rings.}
-\begin{enumerate}
-  \item \emph{$\mathbb{Z}[i]$ minimal negative triangle $\{5, 13, 37\}$ and $\bmod\,8$ independence:} $C_2(5,13,37) = (65/37)_4\allowbreak (481/5)_4\allowbreak (185/13)_4 = (-1)(+1)(+1) = -1$; $\{5, 13, 73\}$ and $\{5, 13, 97\}$ share residues $(5, 5, 1) \pmod{8}$ with $C_2 = -1$ and $C_2 = +1$.
-  \item \emph{$\mathbb{Z}[i]$ chordless $4$-cycle $5 \to 13 \to 41 \to 17 \to 5$:} Both diagonals $(5/41) = (13/17) = +1$ are squares (zero triangles), while $C_2 = (221/5)_4 (205/13)_4 (221/41)_4 (205/17)_4 = (+1)(-1)(+1)(+1) = -1$.
-  \item \emph{$\mathbb{Z}[\omega]$ minimal negative triangle $\{13, 19, 43\}$ (minimal by both largest prime and sum):} Pairwise mutually cubic-nonresidue, with $\rho_3(19\cdot 43; 13) = -1$ ($(19\cdot 43)^4 \equiv 11^4 \equiv 3 \pmod{13}$), $\rho_3(13\cdot 43; 19) = +1$ ($(13\cdot 43)^6 \equiv 8^6 \equiv 1 \pmod{19}$), $\rho_3(13\cdot 19; 43) = +1$ ($(13\cdot 19)^{14} \equiv 32^{14} \equiv 1 \pmod{43}$), giving $C_3(13,19,43) = (-1)(+1)(+1) = -1$.
-  \item \emph{$\mathbb{Z}[\omega]$ minimal chordless negative $4$-cycle $7 \to 37 \to 13 \to 61 \to 7$ (minimal by largest prime $61$):} All four cycle edges satisfy \eqref{eq:mutual3}, while both diagonals fail \eqref{eq:mutual3} ($13^2 \equiv 1 \pmod{7}$ and $37^{20} \equiv 1 \pmod{61}$); Theorem~\ref{thm:eis} gives $C_3 = \rho_3(61\cdot 37; 7)\rho_3(7\cdot 13; 37)\rho_3(37\cdot 61; 13)\rho_3(13\cdot 7; 61) = (-1)(-1)(+1)(-1) = -1$.
-\end{enumerate}
+The distinctness hypothesis matters. On the cyclic list $(7,7,7,7)$ the
+two tests both read $0\ne1$. With alternating generators $2+3\omega$ and
+$-1-3\omega$, the directed evaluations both give 1, while $49$ is outside
+the domain of $\rho_3(\,\cdot\,;7)$. Lean extends that sign by zero.
 
-\section{Imaginary-Quadratic Classification, Prior Art, and Formal Verification}
+\section{Finite tests and smallest examples}
 
-\begin{table}[h]
+Probe~18 chooses the primary generator with $b>0$ in each ring. Unless
+otherwise stated the bound is $4{,}000$ inclusive. It evaluates the two
+directions separately, checks the pair formulas on all $36{,}046$ Gaussian
+and $36{,}585$ Eisenstein pairs and tests both choices of place. There are
+$18{,}295$ nonsquare and $16{,}483$ mutual cubic edges, respectively.
+For each of the first four rows of Table~\ref{tab:counts}, every product
+of edge signs agrees with the corresponding rational formula.
+
+\begin{table}[htbp]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}lrrp{2.55in}@{}}
+\small
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Ring \& place-matching rule & Sample size & Negative rate & Rational cycle formula / empirical test \\
+Sample & Total & Negative & Reverse neg. & Changed\\
 \midrule
-$\mathbb{Z}[i]$ quadratic $m_2$, $k=3$ ($\le 4{,}000$) & $417{,}239$ triangles & $50.06\%$ & \textbf{Exact:} $(pq/r)_4(qr/p)_4(pr/q)_4$ ($100\%$) \\
-$\mathbb{Z}[i]$ quadratic $m_2$, $k=3\dots 7$ ($\le 97$) & $3{,}267$ simple cycles & $49.0\%$ & \textbf{Exact:} $\prod (p_{j-1}p_{j+1}/p_j)_4$ ($100\%$) \\
-$\mathbb{Z}[\omega]$ \emph{cubic} $m_3$, $k=3$ ($\le 4{,}000$) & $298{,}544$ triangles & $49.79\%$ & \textbf{Exact:} $\rho_3(pq;r)\rho_3(qr;p)\rho_3(pr;q)$ ($100\%$) \\
-$\mathbb{Z}[\omega]$ \emph{cubic} $m_3$, $k=3\dots 7$ ($\le 103$) & $2{,}614$ simple cycles & $50.3\%$ & \textbf{Exact:} $\prod \rho_3(p_{j-1}p_{j+1};p_j)$ ($100\%$) \\
-$\mathbb{Z}[\omega]$ \emph{quadratic} ($p \equiv 1 \bmod 12$) & $45{,}657$ triangles & $49.76\%$ & Tested quartic/cubic candidates fail ($\approx 50.0\%$) \\
-$\mathbb{Z}[i]$ quartic-level ($(p/q)_4 = -1$) & $5{,}453$ triangles & $50.3\%$ & Tested quartic/octic candidates fail ($\approx 49.7\text{--}52.8\%$) \\
-$\mathbb{Z}[\zeta_8]/\mathbb{Z}[i]$ relative ($p \equiv 1 \bmod 8$) & $208$ triangles & $50.0\%$ & Asymmetric ($58.3\%$); $\mathbb{Q}(i)$-quartic candidate $50.0\%$ \\
+Gaussian nonsquare triangles & 417,239 & 208,865 & 208,865 & 0\\
+Simple cycles through 97 & 3,267 & 1,599 & 1,599 & 0\\
+Eisenstein mutual cubic triangles & 298,544 & 148,638 & 148,638 & 0\\
+Simple cycles through 103 & 2,614 & 1,315 & 1,315 & 0\\
+\midrule
+Eisenstein quadratic & 45,657 & 22,720 & 22,720 & 0\\
+Gaussian quartic & 5,453 & 2,741 & 2,642 & 2,895\\
+Relative quadratic & 43,543 & 21,857 & 21,849 & 16,266\\
 \bottomrule
 \end{tabular}
-\caption{Exact two-field cycle laws versus mismatched-character and higher-degree boundary controls.}
+\caption{Counts from Probe~18. For triangle samples, forward order is
+$p\to q\to r\to p$ with $p<q<r$. The last column counts sign changes
+under reversal. The final three rows are control experiments on triangles.}
+\label{tab:counts}
 \end{table}
 
-\paragraph{Scope Within Imaginary Quadratic Fields and Higher-Degree Barriers.}
-Both proofs factor an edge sign as $m(p, q) = -\varepsilon_p(q)\varepsilon_q(p)$ by mapping a rational nonresidue $q$ modulo $\pi_p$ into a size-$2$ complex-conjugate pair of global roots of unity in $\mathcal{O}_K^\times$: $\{+i, -i\} = \mu_4 \setminus \mu_2$ in $\mathbb{Z}[i]$ (via $\chi_4^2 = \chi_2$) and $\{\omega, \omega^2\} = \mu_3 \setminus \{1\}$ in $\mathbb{Z}[\omega]$ (directly via $\chi_3$, producing a binary $\mathbb{Z}/2\mathbb{Z}$ transport state across the two conjugate places despite the three-valued local character). Among imaginary quadratic fields $K = \mathbb{Q}(\sqrt{-d})$, only $\mathbb{Q}(i)$ and $\mathbb{Q}(\omega)$ possess global roots of unity beyond $\{\pm 1\}$, which this primary-generator mechanism requires (this does not exclude ideal-theoretic constructions in higher class number, higher-degree cyclotomic fields such as $\mathbb{Q}(\zeta_{12})$, or non-root-of-unity reciprocity rules; testing fixed-departure Chebotarev proportions gives $1/2$ for $(p/q) = -1$ and $4/9$ heuristically for \eqref{eq:mutual3}, matching the observed $16{,}483 / 36{,}585 = 45.05\%$ without claiming a proved two-variable asymptotic density). Moving up to quartic matching on $(p/q)_2 = +1$, $(p/q)_4 = -1$ edges in $\mathbb{Z}[i]$ fails because $\mathbb{Z}[i]$ lacks eighth roots of unity (pairwise signs obey twisted reciprocity $\sigma(p,q)\sigma(q,p) = (-1)^{\frac{p-1}{4}\frac{q-1}{4}}$ across $4{,}324$ pairs), while the naive relative quadratic lift in $\mathbb{Q}(\zeta_8)/\mathbb{Q}(i)$ fails pairwise symmetry ($77 / 132 = 58.3\%$) because $\zeta_8 \mapsto -\zeta_8$ is distinct from complex conjugation $\zeta_8 \mapsto \zeta_8^{-1}$.
+The simple cycles have lengths three through seven, with chords allowed.
+Each starts at its smallest vertex and has second vertex smaller than last,
+so each rotation and reversal class occurs once. The negative counts by
+length are $11,55,156,400,977$ for Gaussian cycles ($48.9\%$ overall)
+and $10,43,121,330,811$ for Eisenstein cycles ($50.3\%$ overall).
+For the minima below we exclude chords. The bounds 97 and 103 exceed
+each reported optimum in the respective ring. Any omitted prime alone
+would exceed it, so the searches include every possible improvement and tie.
 
-\paragraph{Relation to Existing Rational Reciprocity and Trilinear Symbol Literature.}
-We distinguish Theorems~\ref{thm:gauss} and~\ref{thm:eis} from three neighboring bodies of classical literature:
-\begin{enumerate}
-  \item \emph{Two-prime rational biquadratic and cubic reciprocity (Fr\"ohlich~\cite{frohlich1959}, Burde~\cite{burde1969}, Williams~\cite{williams1977}, Lemmermeyer~\cite{lemmermeyer2000}):} Evaluates $(p/q)_4 (q/p)_4 = ((a c + b d)/q)$ on a single \emph{square} pair $(p/q) = +1$, alongside rational cubic reciprocity laws (Lemmermeyer~\cite[Ch.~7]{lemmermeyer2000}) on cubic-residue pairs. As shown in Proposition~\ref{prop:master}(1), multiplying Burde's law around an all-square cycle merely multiplies independent edge values, whereas on nonsquare cycles $(p_j/p_{j+1}) = -1$ (and mutual cubic-nonresidue cycles \eqref{eq:mutual3}) individual rational quartic edge symbols do not exist and single-edge cubic residuacity fails in both directions.
-  \item \emph{Unit quartic character and prime residuacity criteria (Leonard--Williams~\cite{leonardwilliams1979}, Evans~\cite{evans1989}):} Leonard and Williams evaluate quadratic and quartic characters $(\varepsilon_m / p)_4$ of real-quadratic fundamental units $\varepsilon_m$ via prime decompositions in the $21$ class-number-$1$ imaginary bicyclic biquadratic fields; Evans proves a Gaussian-period Kummer--Dedekind theorem characterizing when one prime $q$ is an $e$-th power residue modulo $p = e f + 1$. Both characterize single-edge power \emph{residuacity} rather than closed-cycle conjugate place-matching holonomy on nonresidue graphs.
-  \item \emph{R\'edei symbols and Milnor prime-link invariants (R\'edei, Morishita, Stevenhagen~\cite{stevenhagen2021}):} Trilinear symbols $[p_1, p_2, p_3]$ require pairwise Legendre symbols to equal $+1$ (unlinked primes so that class-field governing extensions exist). Theorems~\ref{thm:gauss} and~\ref{thm:eis} evaluate the $\mathbb{Z}/2\mathbb{Z}$ holonomy of local place-matching in the opposite pairwise-nonresidue regime via elementary vertex products of rational quartic and cubic symbols. (No prior statement of \eqref{eq:gauss-cycle} or \eqref{eq:eis-cycle} was found by the author; pointers to earlier appearances are warmly welcomed.)
-\end{enumerate}
+\paragraph{Gaussian examples.}
+The negative triangle $(5,13,37)$ has vertex signs $(+,+,-)$ and uniquely
+minimizes the sum, 55. It shares the smallest maximum, 37, with $(5,17,37)$
+and $(17,29,37)$. The signs of $(5,13,73)$ and $(5,13,97)$ are $-1$ and
+$+1$ despite identical ordered residues modulo 8. Thus these residues do
+not determine the sign. The chordless cycle $(5,13,41,17)$ has signs
+$(+,-,+,+)$. Both diagonals are square edges. It and $(13,37,17,41)$
+attain the smallest maximum, 41, for a negative chordless quadrilateral.
 
-\paragraph{Formal Verification in Lean 4.34.1 and Reproducibility.}
-All main theorems in both rings are kernel-verified in Lean~4.34.1 (Mathlib4 \texttt{d13f23b7\dots}) via finite convolution Gauss--Jacobi algebras on $\mathbb{Z}[i][\mathbb{Z}/p\mathbb{Z}]$ and $\mathbb{Z}[\omega][\mathbb{Z}/p\mathbb{Z}]$ avoiding cyclotomic fields, \texttt{AlgebraicClosure}, \texttt{Ultrafilter}, and Mathlib Zorn constants: Theorem~\ref{thm:gauss}, Burde's square-edge law, the chordless $4$-cycle $5 \to 13 \to 41 \to 17 \to 5$, sparse-graph negative-walk refutation of global single-sheet orientations, the kernel-derived $7/32$ frustration minimum on split primes $\le 97$ (unique up to global conjugation), the two-sheeted $\mathbb{Z}/2\mathbb{Z}$ orientation cover, and the $u^6 = 1 \implies u^2 \neq -1$ dichotomy are archived in \texttt{Shtarki v3.0.0} (\url{https://doi.org/10.5281/zenodo.25555458}, \url{https://github.com/ScubaRC/shtarki-lean}); Proposition~\ref{prop:master} (\texttt{gaussian\_\allowbreak all\_\allowbreak cycle\_\allowbreak score\_\allowbreak product}), Eisenstein cubic reciprocity (\texttt{eisenstein\_\allowbreak cubic\_\allowbreak reciprocity} via $J(\chi_3,\chi_3) = \pi_p$), Lemma~\ref{lem:eis-pair} (\texttt{eisenstein\_\allowbreak mutual\_\allowbreak cubic\_\allowbreak nonresidue\_\allowbreak iff\_\allowbreak reversible\_\allowbreak match}, \texttt{eisenstein\_\allowbreak pair\_\allowbreak sign\_\allowbreak factorization}), Theorem~\ref{thm:eis} (\texttt{eisenstein\_\allowbreak arbitrary\_\allowbreak cycle\_\allowbreak rational\_\allowbreak cubic\_\allowbreak holonomy} via the shared binary regrouping lemma \texttt{abstract\_\allowbreak signed\_\allowbreak cycle\_\allowbreak regroup}), and the minimal $\mathbb{Z}[\omega]$ witnesses $\{13, 19, 43\}$ and $7 \to 37 \to 13 \to 61 \to 7$ are formalized in the companion module \texttt{Shtarki\allowbreak Eisenstein\allowbreak Cubic\allowbreak Holonomy.lean} ($1{,}729$ audited roots / $30{,}146$ reachable kernel declarations using only \texttt{[propext, Classical.choice, Quot.sound]}), accompanied by a standalone zero-dependency Python script reproducing all counts in Table~1. \emph{AI disclosure:} developed using an AI-assisted formalization and multi-model adversarial refereeing workflow (Gemini, GPT, and Claude lanes).
+\paragraph{Eisenstein examples.}
+The triangle $(13,19,43)$ has signs $(-,+,+)$ and uniquely minimizes both
+maximum (43) and sum (75). The cycle $(7,37,13,61)$ has signs $(-,-,+,-)$
+and uniquely minimizes the maximum (61) among negative chordless
+quadrilaterals. Its diagonals fail mutuality since $13^2\equiv1\bmod 7$
+and $37^{20}\equiv1\bmod 61$.
+
+\section{Three controls}
+
+The following changes of ring or character test the scope of the two
+formulas. We use the same primary choices throughout. When direction
+matters, the table records directed score products. A predictor is
+compared with the forward product unless specified otherwise.
+
+\paragraph{Eisenstein quadratic.}
+Take primes congruent to 1 modulo 12 and edges with $(p/q)=-1$.
+Score $\pi_p=a+b\omega$ by $(\frac{a+bw_q}{q})$. All $4{,}265$ edges in
+the sample have equal scores in both directions and opposite scores at
+conjugate targets. For $13,37$ the primaries are $-1+3\omega,-4+3\omega$.
+The evaluations are $3,29$ modulo 37 and $10,5$ modulo 13, each with signs
+$+,-$. This gives reversible quadratic matching. The absence of a global
+square root of $-1$ in $\mathbb Z[\omega]$ obstructs the particular
+fourth-root argument of \eqref{eq:pair4}. Applying the rational products
+of \eqref{eq:gauss-cycle} and \eqref{eq:eis-cycle} as predictors gives
+$22{,}841$ and $23{,}014$ agreements out of $45{,}657$. The earlier
+Probe~17 bound of 600 gives only 227 triangles and 114 quartic agreements.
+
+\paragraph{Gaussian quartic.}
+For $p<q$ the test $(p/q)_4=-1$ selects $8{,}869$ pairs, including
+$(5,41)$ where $(41/5)_4=+1$. Requiring both directions to give $-1$
+leaves $4{,}324$ pairs. By \eqref{eq:pair4} the place evaluation is then
+a square. Use the sign $s(p,q)=\chi_4(\pi_p;\pi_q)$.
+Quartic reciprocity gives $s(p,q)s(q,p)=(-1)^{((p-1)/4)((q-1)/4)}$.
+Only $3{,}164$ pairs are symmetric. For example, $(5,29,3049)$ has
+product $+1$ forward and $-1$ in reverse. The rational quartic product in
+\eqref{eq:gauss-cycle} is constantly $+1$ on these triangles, agreeing
+$2{,}712$ times. Replacing each vertex exponent by $(p_j-1)/8$ on the
+564 triangles with all $p_j\equiv1\bmod8$ gives 298 agreements and
+254 negative forward products.
+
+\paragraph{Relative quadratic.}
+For a reproducible test in $\mathbb Z[\zeta_8]$ over $\mathbb Z[i]$, take
+$\zeta_8^2=i$ and all 129 primes $p\equiv1\bmod8$ through $4{,}000$.
+For each primary $\pi_p$ choose $x_p=A+Bi$, $y_p=C+Di$ with
+$x_p^2-i y_p^2=\pi_p$. Minimize $(H,A,B,C,D)$ lexicographically, where
+$H=A^2+B^2+C^2+D^2$. Exhausting $H\le256$ suffices since a solution is
+found in each case and the largest minimum is 85. Write $x_p(t_q)$ for
+evaluation at $i=t_q$, and similarly for $y_p,\pi_p$. Define
+\[
+ z_q=-x_q(t_q)/y_q(t_q),\qquad z_q^2=t_q,\qquad
+ s(p,q)=\left(\frac{x_p(t_q)+y_p(t_q)z_q}{q}\right).
+\]
+Keep an edge when $(\frac{\pi_p(t_q)}q)=-1$, equivalently when the two
+scores at $\pm z_q$ differ. Of $4{,}131$ pairs, $1{,}602$ are asymmetric,
+including $s(17,89)=-1$, $s(89,17)=+1$. The candidate
+\[
+ \prod_j\left(\frac{\pi_{p_{j-1}}(t_{p_j})\pi_{p_{j+1}}(t_{p_j})}
+                         {p_j}\right)_{\!4}
+\]
+is constantly $-1$ on this sample and agrees $21{,}857$ times. This
+protocol replaces an earlier 208-triangle sample whose selection and lifts
+were undocumented. The counts test the specified candidates only.
+
+\section{Scope and verification}
+
+\paragraph{Frequency of mutual edges.}
+The observed fraction $16{,}483/36{,}585$ is about $45.05\%$.
+For a \emph{fixed} split prime $p$, the density among split target primes
+$q$ is $4/9$. Indeed, the valuations at $\pi_p$ and $\overline\pi_p$ show
+that their classes are independent modulo cubes in $\mathbb Q(\omega)$.
+Adjoining their cube roots gives a Kummer extension of degree nine.
+Chebotarev gives equal density to the nine character pairs $(u,v)$ at
+unramified prime ideals. Four pairs satisfy \eqref{eq:mutual3}.
+Degree-two prime ideals have density zero, and conjugation preserves this
+event, giving the stated conditional density for rational primes.
+This argument supplies no uniform estimate as $p$ varies. We leave the
+two-variable limit open.
+
+\paragraph{Comparison with earlier work.}
+Williams \cite{williams1977} gives a short proof of Burde's two-prime
+law in the square case. Leonard and Williams treat quadratic units in
+21 class-number-one fields in Part~I \cite{leonardwilliams1977} and
+extend to an infinite family under a class-number condition
+($4\nmid h$) in Part~II \cite{leonardwilliams1979}. Evans
+\cite{evans1989} uses Gaussian periods to test power residuacity of one
+prime modulo another. The general R\'edei symbol has local Hilbert and
+discriminant conditions \cite{stevenhagen2022}. Pairwise Legendre values
+$+1$ describe the familiar restricted prime case. That condition excludes
+our nonsquare Gaussian triangles but can coexist with cubic nonresidues.
+For $(13,433,1609)$ all quadratic symbols are $+1$ and $C_3=-1$.
+We found no statement of the two walk formulas in these sources.
+
+\paragraph{Formal scope.}
+The archived Gaussian development in Shtarki v3.0.0
+(\url{https://doi.org/10.5281/zenodo.25555458}) proves the nonsquare
+identity and Burde's law. The Mark XIII module
+\path{ShtarkiEisensteinCubicHolonomy.lean} adds
+\path{gaussian_all_cycle_score_product} by direct reindexing in
+$\mathbb Z[i]$, the endpoint laws \path{gaussian_score_conj_laws} and
+the repeated-visit example. The parity criterion and simple-cycle
+classification in Proposition~\ref{prop:master} are deductions here.
+
+The same module proves cubic reciprocity for the supplied primary
+generators of distinct split prime norms. In \path{jacobi3E_eq_gen}
+the Jacobi sum is $J(\chi_3,\chi_3)=+\pi_p$. The coefficient at 1 of
+the convolution cube is $-J$. Reducing modulo 3, Frobenius leaves only
+the term indexed by $3^{-1}\bmod p$, giving 1. This fixes $J\equiv-1$
+modulo 3. Its norm, vanishing at the chosen place and primary
+normalization identify the generator. The matching criterion checks
+both directions. The cubic cycle proof uses the pair factorization and
+\path{abstract_signed_cycle_regroup}, an integer product identity.
+Lean verifies the explicit witnesses. Probe~18 establishes the reported
+minimality by finite search and reproduces Table~\ref{tab:counts}.
+
+With Lean 4.34.1, \path{CheckMarkXIII.lean} audits 1,994 roots in
+19 project modules, reaching 30,425 declarations. The only axioms found
+are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The four name checks for \texttt{sorryAx}, \texttt{Ultrafilter},
+\texttt{AlgebraicClosure} and \texttt{zorn} give zero hits. The separate
+Mathlib submission uses standard reciprocity dependencies outside this
+audit. The source and \path{probes/mark13_two_field_cycle_holonomy_probe.py}
+are at \url{https://github.com/ScubaRC/shtarki-lean/tree/v4.0.0-rc}.
+
+\paragraph{AI disclosure.}
+The author used Gemini, GPT and Claude for formalization and adversarial review.
 
 \begin{thebibliography}{9}
 \bibitem{burde1969} K.\ Burde, \emph{Ein rationales biquadratisches Reziprozit\"atsgesetz}, J.\ Reine Angew.\ Math.\ \textbf{235} (1969), 175--184.
@@ -166,8 +391,9 @@ All main theorems in both rings are kernel-verified in Lean~4.34.1 (Mathlib4 \te
 \bibitem{frohlich1959} A.\ Fr\"ohlich, \emph{The restricted biquadratic residue symbol}, Proc.\ London Math.\ Soc.\ (3) \textbf{9} (1959), 189--207.
 \bibitem{ireland1990} K.\ Ireland and M.\ Rosen, \emph{A Classical Introduction to Modern Number Theory}, 2nd ed., GTM 84, Springer, 1990.
 \bibitem{lemmermeyer2000} F.\ Lemmermeyer, \emph{Reciprocity Laws: From Euler to Eisenstein}, Springer, 2000.
+\bibitem{leonardwilliams1977} P.\ A.\ Leonard and K.\ S.\ Williams, \emph{The quadratic and quartic character of certain quadratic units.\ I}, Pacific J.\ Math.\ \textbf{71} (1977), 101--106.
 \bibitem{leonardwilliams1979} P.\ A.\ Leonard and K.\ S.\ Williams, \emph{The quadratic and quartic character of certain quadratic units.\ II}, Rocky Mountain J.\ Math.\ \textbf{9} (1979), no.\ 4, 683--692.
-\bibitem{stevenhagen2021} P.\ Stevenhagen, \emph{R\'edei reciprocity, governing fields and negative Pell}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{172} (2022), 627--654.
+\bibitem{stevenhagen2022} P.\ Stevenhagen, \emph{R\'edei reciprocity, governing fields and negative Pell}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{172} (2022), 627--654.
 \bibitem{williams1977} K.\ S.\ Williams, \emph{Note on Burde's rational biquadratic reciprocity law}, Canad.\ Math.\ Bull.\ \textbf{20} (1977), no.\ 1, 145--146.
 \end{thebibliography}
 

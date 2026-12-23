@@ -7,33 +7,15 @@ import Mathlib.Algebra.CharP.Frobenius
 Clean-room `0`-`zorn`, `0`-`AlgebraicClosure`, `0`-`Ultrafilter` `Lean 4.34.1` formalization of
 `CHARLIE`'s Ulam-benchmark Frobenius descent analysis on top of `ShtarkiCarrierAndLocalPrimeAlgebra`:
 
-1. **Universal Frobenius Matrix-Twist Sufficiency from Subspace Descent (`frob_matrix_image_equiv_of_invariant`):**
-   Over any commutative ring `R` equipped with a ring automorphism `σ : R ≃+* R` (such as
-   `p`-Frobenius `x ↦ x^p` on any finite field `𝔽_{p^k}`), if `V : Set (Fin n → R)` is
-   `σ`-invariant (`∀ v, mapVec σ v ∈ V ↔ v ∈ V`, i.e., `V` descends to `R^σ`), then for **every**
-   `m × n` matrix `A`, twisting `A` entrywise by `σ` produces an isomorphic image
-   `w ∈ matVec A '' V ↔ mapVec σ w ∈ matVec (mapMat σ A) '' V`.
-2. **Exact 2D Converse Over Any Field (`two_dim_line_frob_twist_iff_invariant`):**
-   For a 1D graph line `L_α = {(z, α * z) | z ∈ K}` in `K^2` over any field `K` with ring
-   endomorphism `σ : K →+* K`:
-   - `L_α` is closed under `mapVec σ` **if and only if** `σ α = α` (`α ∈ K^σ`);
-   - Whenever `σ α ≠ α`, the `1 × 2` row `A = (-α, 1)` annihilates `L_α` identically (`image = {0}`),
-     whereas its `σ`-twisted row `A^σ = (-σ α, 1)` maps `L_α` **surjectively onto `K`** (rank jump `0 → 1`).
-3. **`CHARLIE`'s Inert `p = 7` (`𝔽_{49}`) & General `p ≡ 3 (mod 4)` Obstruction
-   (`inert_mod4_eq_3_single_line_breaks_frobenius_twist`, `inert_p7_single_line_breaks_frobenius_twist`):**
-   For **every** inert prime `p ≡ 3 (mod 4)`, `p`-Frobenius swaps `L_+ ↔ L_-` (`(1, i) ↦ (1, -i)`),
-   `A = (-i, 1)` annihilates `L_+` identically, and `A^(p) = (+i, 1)` maps `(1, i) ∈ L_+` to
-   `2i ≠ 0` and maps `L_+` surjectively onto `GaussianMod p ≅ 𝔽_{p^2}`.
-4. **Split Prime Single-Line Survival vs. All-Prime Integral `{0, ±1}` `J`-Operator Descent
-   (`split_mod4_eq_1_oriented_lines_frob_invariant`, `integral_J_block_frob_descent_and_sheet_recovery`):**
-   At split primes `p ≡ 1 (mod 4)`, both `𝔽_p`-rational oriented lines `L_±` are fixed by
-   `p`-Frobenius. Across **all** primes (split, inert, and ramified `p = 2`), the `{0, ±1}` integral
-   operators `J(x, y) = (-y, x)` (`J^2 = -I_2`) and `J_ω(x, y) = (-y, x - y)` (`J_ω^2 + J_ω + I_2 = 0`)
-   commute identically with `p`-Frobenius, keeping the 2D `𝔽_p`-rational `{0, ±1}` descent block
-   Frobenius-invariant across every prime while recovering both disjoint mirror eigensheets `L_+`
-   (`J v = -i • v`) and `L_-` (`J v = +i • v`) uniquely inside `(GaussianMod p)^2` at every odd
-   prime `p ≠ 2` (descending individually to `𝔽_p^2` at split primes `p ≡ 1 (mod 4)` and living
-   over `𝔽_{p^2}^2` with Frobenius swap `L_+ ↔ L_-` at inert primes `p ≡ 3 (mod 4)`).
+1. `frob_matrix_image_equiv_of_invariant` transports membership in a matrix image under a
+   ring automorphism and a two-way invariant subset. Over a field, `two_dim_line_frob_twist_iff_invariant`
+   identifies the condition on a graph line with invariance of its slope.
+2. At an inert prime, twisting the row while keeping the oriented line fixed changes its
+   image from zero to all of `GaussianMod p`. At 7 the test vector `(1,i)` gives `2i`.
+   At a split prime the prime-field calculation takes a supplied root of minus one.
+3. Both integral blocks `J` and `J_ω` satisfy their polynomial identities and commute
+   with Frobenius on `(GaussianMod p)²` for every prime. The eigensheet decomposition
+   concerns `J` at `p ≠ 2`. The eigenvalues on `L_+` and `L_-` are `-i` and `+i` respectively.
 -/
 
 set_option autoImplicit false

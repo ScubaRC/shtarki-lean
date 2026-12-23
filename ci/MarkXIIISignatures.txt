@@ -1,0 +1,722 @@
+BEGIN MARK XIII SIGNATURES
+ShtarkiFrobeniusDescent.frob_matrix_image_equiv_of_invariant : ∀ {R : Type u_1} [inst : CommRing R] {m n : ℕ}
+  (σ : R ≃+* R) (V : Set (Fin n → R)),
+  (∀ (v : Fin n → R), ShtarkiFrobeniusDescent.mapVec (⇑σ) v ∈ V ↔ v ∈ V) →
+    ∀ (A : Fin m → Fin n → R) (w : Fin m → R),
+      ShtarkiFrobeniusDescent.mapVec (⇑σ) w ∈
+          ShtarkiFrobeniusDescent.matVec (ShtarkiFrobeniusDescent.mapMat (⇑σ) A) '' V ↔
+        w ∈ ShtarkiFrobeniusDescent.matVec A '' V
+ShtarkiFrobeniusDescent.two_dim_line_frob_twist_iff_invariant : ∀ {K : Type u_1} [inst : Field K] (σ : K →+* K) (α : K),
+  have L := {v | v 1 = α * v 0};
+  have row := fun r0 r1 v => r0 * v 0 + r1 * v 1;
+  ((∀ v ∈ L, ShtarkiFrobeniusDescent.mapVec (⇑σ) v ∈ L) ↔ σ α = α) ∧
+    (σ α ≠ α → (∀ v ∈ L, row (-α) 1 v = 0) ∧ ∀ (y : K), ∃ v ∈ L, row (σ (-α)) (σ 1) v = y)
+ShtarkiFrobeniusDescent.inert_mod4_eq_3_single_line_breaks_frobenius_twist : ∀ {p : ℕ} [Fact (Nat.Prime p)],
+  p % 4 = 3 →
+    have A := (-ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod.iUnit p, 1);
+    have Ap := ShtarkiFrobeniusDescent.frobVec2 p A;
+    (∀ v ∈ ShtarkiFrobeniusDescent.orientedLinePos p,
+        ShtarkiFrobeniusDescent.frobVec2 p v ∈ ShtarkiFrobeniusDescent.orientedLineNeg p) ∧
+      ((1, ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod.iUnit p) ∈ ShtarkiFrobeniusDescent.orientedLinePos p ∧
+          ShtarkiFrobeniusDescent.frobVec2 p (1, ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod.iUnit p) ∉
+            ShtarkiFrobeniusDescent.orientedLinePos p) ∧
+        (∀ v ∈ ShtarkiFrobeniusDescent.orientedLinePos p, ShtarkiFrobeniusDescent.evalRow2 A v = 0) ∧
+          ShtarkiFrobeniusDescent.evalRow2 Ap (1, ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod.iUnit p) ≠ 0 ∧
+            ∀ (y : ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod p),
+              ∃ v ∈ ShtarkiFrobeniusDescent.orientedLinePos p, ShtarkiFrobeniusDescent.evalRow2 Ap v = y
+ShtarkiFrobeniusDescent.inert_p7_single_line_breaks_frobenius_twist : have A :=
+  (-ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod.iUnit 7, 1);
+have A7 := ShtarkiFrobeniusDescent.frobVec2 7 A;
+(∀ v ∈ ShtarkiFrobeniusDescent.orientedLinePos 7, ShtarkiFrobeniusDescent.evalRow2 A v = 0) ∧
+  ShtarkiFrobeniusDescent.evalRow2 A7 (1, ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod.iUnit 7) =
+      { re := 0, im := 2 } ∧
+    { re := 0, im := 2 } ≠ 0 ∧
+      ∀ (y : ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod 7),
+        ∃ v ∈ ShtarkiFrobeniusDescent.orientedLinePos 7, ShtarkiFrobeniusDescent.evalRow2 A7 v = y
+ShtarkiFrobeniusDescent.split_mod4_eq_1_oriented_lines_frob_invariant : ∀ {p : ℕ} [inst : Fact (Nat.Prime p)]
+  {t : ZMod p},
+  t ^ 2 = -1 →
+    have Lpos := {v | v.2 = t * v.1};
+    have Lneg := {v | v.2 = -t * v.1};
+    (∀ v ∈ Lpos, (v.1 ^ p, v.2 ^ p) ∈ Lpos) ∧ ∀ v ∈ Lneg, (v.1 ^ p, v.2 ^ p) ∈ Lneg
+ShtarkiFrobeniusDescent.integral_J_block_frob_descent_and_sheet_recovery : ∀ {p : ℕ} [Fact (Nat.Prime p)],
+  (∀ (v : ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod p × ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod p),
+      ShtarkiFrobeniusDescent.opJ (ShtarkiFrobeniusDescent.opJ v) = (-v.1, -v.2)) ∧
+    (∀ (v : ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod p × ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod p),
+        have j1 := ShtarkiFrobeniusDescent.opJOmega v;
+        have j2 := ShtarkiFrobeniusDescent.opJOmega j1;
+        (j2.1 + j1.1 + v.1, j2.2 + j1.2 + v.2) = (0, 0)) ∧
+      (∀ (v : ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod p × ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod p),
+          ShtarkiFrobeniusDescent.frobVec2 p (ShtarkiFrobeniusDescent.opJ v) =
+              ShtarkiFrobeniusDescent.opJ (ShtarkiFrobeniusDescent.frobVec2 p v) ∧
+            ShtarkiFrobeniusDescent.frobVec2 p (ShtarkiFrobeniusDescent.opJOmega v) =
+              ShtarkiFrobeniusDescent.opJOmega (ShtarkiFrobeniusDescent.frobVec2 p v)) ∧
+        (p ≠ 2 →
+          (∀ (v : ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod p × ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod p),
+              (ShtarkiFrobeniusDescent.opJ v =
+                    (-ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod.iUnit p * v.1,
+                      -ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod.iUnit p * v.2) ↔
+                  v ∈ ShtarkiFrobeniusDescent.orientedLinePos p) ∧
+                (ShtarkiFrobeniusDescent.opJ v =
+                    (ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod.iUnit p * v.1,
+                      ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod.iUnit p * v.2) ↔
+                  v ∈ ShtarkiFrobeniusDescent.orientedLineNeg p)) ∧
+            (∀ v ∈ ShtarkiFrobeniusDescent.orientedLinePos p,
+                v ∈ ShtarkiFrobeniusDescent.orientedLineNeg p → v = (0, 0)) ∧
+              ∀
+                (v :
+                  ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod p × ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod p),
+                ∃ vp vn,
+                  vp ∈ ShtarkiFrobeniusDescent.orientedLinePos p ∧
+                    vn ∈ ShtarkiFrobeniusDescent.orientedLineNeg p ∧ (vp.1 + vn.1, vp.2 + vn.2) = v)
+ShtarkiEisensteinCubicHolonomy.abstract_signed_cycle_regroup : ∀ {V : Type u_1} {n : ℕ} (P : ZMod (n + 1) → V)
+  (m ε : V → V → ℤ),
+  (∀ (i : ZMod (n + 1)), m (P i) (P (i + 1)) = -(ε (P i) (P (i + 1)) * ε (P (i + 1)) (P i))) →
+    ∏ i, m (P i) (P (i + 1)) = ∏ i, -(ε (P i) (P (i - 1)) * ε (P i) (P (i + 1)))
+ShtarkiEisensteinCubicHolonomy.gaussian_universal_pair_chi4_eq : ∀ {p q : ℕ} [inst : Fact (Nat.Prime p)]
+  [inst_1 : Fact (Nat.Prime q)],
+  p % 4 = 1 →
+    q % 4 = 1 →
+      p ≠ q →
+        ∀ {a b : MarkXI.Orientation.G},
+          a.re ^ 2 + a.im ^ 2 = ↑p →
+            a.im % 2 = 0 →
+              b.re ^ 2 + b.im ^ 2 = ↑q →
+                b.im % 2 = 0 →
+                  ShtarkiQuarticTriangleHolonomy.chi4G p a ↑q * ShtarkiQuarticTriangleHolonomy.chi4G q b ↑p =
+                    ↑(ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+                        (MarkXI.Orientation.value a (MarkXI.Orientation.root q b)))
+ShtarkiEisensteinCubicHolonomy.gaussian_all_cycle_score_product : ∀ {n : ℕ} (P : ZMod (n + 1) → ℕ)
+  [inst : ∀ (i : ZMod (n + 1)), Fact (Nat.Prime (P i))] (gen : ZMod (n + 1) → MarkXI.Orientation.G),
+  (∀ (i : ZMod (n + 1)), P i % 4 = 1) →
+    (∀ (i : ZMod (n + 1)), P i ≠ P (i + 1)) →
+      (∀ (i : ZMod (n + 1)), (gen i).re ^ 2 + (gen i).im ^ 2 = ↑(P i)) →
+        (∀ (i : ZMod (n + 1)), (gen i).im % 2 = 0) →
+          ↑(∏ i,
+                ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+                  (MarkXI.Orientation.value (gen i) (MarkXI.Orientation.root (P (i + 1)) (gen (i + 1))))) =
+            ∏ i, ShtarkiQuarticTriangleHolonomy.chi4G (P i) (gen i) ↑(P (i - 1) * P (i + 1))
+ShtarkiEisensteinCubicHolonomy.gaussian_score_conj_laws : ∀ {p q : ℕ} [inst : Fact (Nat.Prime p)]
+  [inst_1 : Fact (Nat.Prime q)],
+  p % 4 = 1 →
+    q % 4 = 1 →
+      p ≠ q →
+        ∀ {a b : MarkXI.Orientation.G},
+          a.re ^ 2 + a.im ^ 2 = ↑p →
+            a.im % 2 = 0 →
+              b.re ^ 2 + b.im ^ 2 = ↑q →
+                b.im % 2 = 0 →
+                  ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+                        (MarkXI.Orientation.value (star a) (MarkXI.Orientation.root q b)) =
+                      ShtarkiGaussianQuadraticReciprocity.unitSignZMod ↑p *
+                        ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+                          (MarkXI.Orientation.value a (MarkXI.Orientation.root q b)) ∧
+                    ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+                          (MarkXI.Orientation.value a (MarkXI.Orientation.root q (star b))) =
+                        ShtarkiGaussianQuadraticReciprocity.unitSignZMod ↑p *
+                          ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+                            (MarkXI.Orientation.value a (MarkXI.Orientation.root q b)) ∧
+                      ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+                            (MarkXI.Orientation.value (star a) (MarkXI.Orientation.root q (star b))) =
+                          ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+                            (MarkXI.Orientation.value a (MarkXI.Orientation.root q b)) ∧
+                        ∀ (x : ZMod p),
+                          ShtarkiQuarticTriangleHolonomy.chi4G p (star a) x =
+                            star (ShtarkiQuarticTriangleHolonomy.chi4G p a x)
+ShtarkiEisensteinCubicHolonomy.repeated_walk_5_13_5_41_5_invariant : have genBase :=
+  ![ShtarkiTwoLegExtensions.g5, ShtarkiTwoLegExtensions.g13, ShtarkiTwoLegExtensions.g5,
+    ShtarkiGaussianQuadraticReciprocity.g41];
+have genConj5 :=
+  ![star ShtarkiTwoLegExtensions.g5, ShtarkiTwoLegExtensions.g13, star ShtarkiTwoLegExtensions.g5,
+    ShtarkiGaussianQuadraticReciprocity.g41];
+have genFlipOneVisit :=
+  ![star ShtarkiTwoLegExtensions.g5, ShtarkiTwoLegExtensions.g13, ShtarkiTwoLegExtensions.g5,
+    ShtarkiGaussianQuadraticReciprocity.g41];
+(5 ^ 6 = -1 ∧ 5 ^ 20 = 1) ∧
+  ∏ i,
+        ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+          (MarkXI.Orientation.value (genBase i)
+            (MarkXI.Orientation.root (ShtarkiEisensteinCubicHolonomy.walk5_13_5_41 (i + 1)) (genBase (i + 1)))) =
+      1 ∧
+    ∏ i,
+          ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+            (MarkXI.Orientation.value (genConj5 i)
+              (MarkXI.Orientation.root (ShtarkiEisensteinCubicHolonomy.walk5_13_5_41 (i + 1)) (genConj5 (i + 1)))) =
+        1 ∧
+      ∏ i,
+          ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+            (MarkXI.Orientation.value (genFlipOneVisit i)
+              (MarkXI.Orientation.root (ShtarkiEisensteinCubicHolonomy.walk5_13_5_41 (i + 1))
+                (genFlipOneVisit (i + 1)))) =
+        -1
+ShtarkiEisensteinCubicHolonomy.omegaE_sq_add_omegaE_add_one : ShtarkiEisensteinCubicHolonomy.omegaE ^ 2 +
+      ShtarkiEisensteinCubicHolonomy.omegaE +
+    1 =
+  0
+ShtarkiEisensteinCubicHolonomy.omegaE_cube : ShtarkiEisensteinCubicHolonomy.omegaE ^ 3 = 1
+ShtarkiEisensteinCubicHolonomy.normE_mul : ∀ (z w : ShtarkiEisensteinCubicHolonomy.EisensteinInt),
+  ShtarkiEisensteinCubicHolonomy.normE (z * w) =
+    ShtarkiEisensteinCubicHolonomy.normE z * ShtarkiEisensteinCubicHolonomy.normE w
+ShtarkiEisensteinCubicHolonomy.isPrimaryE_conjE_iff : ∀ (z : ShtarkiEisensteinCubicHolonomy.EisensteinInt),
+  ShtarkiEisensteinCubicHolonomy.IsPrimaryE (ShtarkiEisensteinCubicHolonomy.conjE z) ↔
+    ShtarkiEisensteinCubicHolonomy.IsPrimaryE z
+ShtarkiEisensteinCubicHolonomy.wRoot_spec : ∀ {p : ℕ} [inst : Fact (Nat.Prime p)],
+  p % 3 = 1 →
+    ∀ {π : ShtarkiEisensteinCubicHolonomy.EisensteinInt},
+      ShtarkiEisensteinCubicHolonomy.normE π = ↑p →
+        ↑π.b ≠ 0 ∧
+          ShtarkiEisensteinCubicHolonomy.wRoot p π ^ 2 + ShtarkiEisensteinCubicHolonomy.wRoot p π + 1 = 0 ∧
+            ShtarkiEisensteinCubicHolonomy.wRoot p π ^ 3 = 1 ∧
+              ShtarkiEisensteinCubicHolonomy.wRoot p π ≠ 1 ∧
+                ShtarkiEisensteinCubicHolonomy.valueE π (ShtarkiEisensteinCubicHolonomy.wRoot p π) = 0
+ShtarkiEisensteinCubicHolonomy.evalE_chi3E : ∀ {p : ℕ} [inst : Fact (Nat.Prime p)] (hp3 : p % 3 = 1)
+  {π : ShtarkiEisensteinCubicHolonomy.EisensteinInt} (hnorm : ShtarkiEisensteinCubicHolonomy.normE π = ↑p) (x : ZMod p),
+  (ShtarkiEisensteinCubicHolonomy.evalE ⋯) (ShtarkiEisensteinCubicHolonomy.chi3E p π x) = x ^ ((p - 1) / 3)
+ShtarkiEisensteinCubicHolonomy.chi3E_mul : ∀ {p : ℕ} [inst : Fact (Nat.Prime p)],
+  p % 3 = 1 →
+    ∀ {π : ShtarkiEisensteinCubicHolonomy.EisensteinInt},
+      ShtarkiEisensteinCubicHolonomy.normE π = ↑p →
+        ∀ (x y : ZMod p),
+          ShtarkiEisensteinCubicHolonomy.chi3E p π (x * y) =
+            ShtarkiEisensteinCubicHolonomy.chi3E p π x * ShtarkiEisensteinCubicHolonomy.chi3E p π y
+ShtarkiEisensteinCubicHolonomy.jacobi3E_eq_gen : ∀ {p : ℕ} [inst : Fact (Nat.Prime p)],
+  p % 3 = 1 →
+    ∀ {π : ShtarkiEisensteinCubicHolonomy.EisensteinInt},
+      ShtarkiEisensteinCubicHolonomy.normE π = ↑p →
+        ShtarkiEisensteinCubicHolonomy.IsPrimaryE π → ShtarkiEisensteinCubicHolonomy.jacobi3E p π = π
+ShtarkiEisensteinCubicHolonomy.eisenstein_universal_cubic_pair_law : ∀ {p q : ℕ} [inst : Fact (Nat.Prime p)]
+  [inst_1 : Fact (Nat.Prime q)],
+  p % 3 = 1 →
+    ∀ (hq3 : q % 3 = 1),
+      p ≠ q →
+        ∀ {π_p π_q : ShtarkiEisensteinCubicHolonomy.EisensteinInt},
+          ShtarkiEisensteinCubicHolonomy.normE π_p = ↑p →
+            ShtarkiEisensteinCubicHolonomy.IsPrimaryE π_p →
+              ∀ (hq_norm : ShtarkiEisensteinCubicHolonomy.normE π_q = ↑q),
+                ShtarkiEisensteinCubicHolonomy.chi3E p π_p ↑q * ShtarkiEisensteinCubicHolonomy.chi3E q π_q ↑p *
+                    ShtarkiEisensteinCubicHolonomy.chi3E q π_q ((ShtarkiEisensteinCubicHolonomy.evalE ⋯) π_p) =
+                  1
+ShtarkiEisensteinCubicHolonomy.eisenstein_cubic_reciprocity : ∀ {p q : ℕ} [inst : Fact (Nat.Prime p)]
+  [inst_1 : Fact (Nat.Prime q)] (hp3 : p % 3 = 1) (hq3 : q % 3 = 1),
+  p ≠ q →
+    ∀ {π_p π_q : ShtarkiEisensteinCubicHolonomy.EisensteinInt}
+      (hp_norm : ShtarkiEisensteinCubicHolonomy.normE π_p = ↑p),
+      ShtarkiEisensteinCubicHolonomy.IsPrimaryE π_p →
+        ∀ (hq_norm : ShtarkiEisensteinCubicHolonomy.normE π_q = ↑q),
+          ShtarkiEisensteinCubicHolonomy.IsPrimaryE π_q →
+            ShtarkiEisensteinCubicHolonomy.chi3E q π_q ((ShtarkiEisensteinCubicHolonomy.evalE ⋯) π_p) =
+              ShtarkiEisensteinCubicHolonomy.chi3E p π_p ((ShtarkiEisensteinCubicHolonomy.evalE ⋯) π_q)
+ShtarkiEisensteinCubicHolonomy.eisenstein_mutual_cubic_nonresidue_iff_reversible_match : ∀ {p q : ℕ}
+  [inst : Fact (Nat.Prime p)] [inst_1 : Fact (Nat.Prime q)] (hp3 : p % 3 = 1) (hq3 : q % 3 = 1),
+  p ≠ q →
+    ∀ {π_p π_q : ShtarkiEisensteinCubicHolonomy.EisensteinInt}
+      (hp_norm : ShtarkiEisensteinCubicHolonomy.normE π_p = ↑p),
+      ShtarkiEisensteinCubicHolonomy.IsPrimaryE π_p →
+        ∀ (hq_norm : ShtarkiEisensteinCubicHolonomy.normE π_q = ↑q),
+          ShtarkiEisensteinCubicHolonomy.IsPrimaryE π_q →
+            have hw_q := ⋯;
+            have hw_q_bar := ⋯;
+            have hw_p := ⋯;
+            have hw_p_bar := ⋯;
+            have u_pq := ShtarkiEisensteinCubicHolonomy.chi3E q π_q ((ShtarkiEisensteinCubicHolonomy.evalE hw_q) π_p);
+            have u_pq_bar :=
+              ShtarkiEisensteinCubicHolonomy.chi3E q (ShtarkiEisensteinCubicHolonomy.conjE π_q)
+                ((ShtarkiEisensteinCubicHolonomy.evalE hw_q_bar) π_p);
+            have u_qp := ShtarkiEisensteinCubicHolonomy.chi3E p π_p ((ShtarkiEisensteinCubicHolonomy.evalE hw_p) π_q);
+            have u_qp_bar :=
+              ShtarkiEisensteinCubicHolonomy.chi3E p (ShtarkiEisensteinCubicHolonomy.conjE π_p)
+                ((ShtarkiEisensteinCubicHolonomy.evalE hw_p_bar) π_q);
+            (u_pq = 1 ∧ u_pq_bar ≠ 1 ∨ u_pq ≠ 1 ∧ u_pq_bar = 1 ↔ ↑p ^ ((q - 1) / 3) ≠ 1 ∧ ↑q ^ ((p - 1) / 3) ≠ 1) ∧
+              (u_qp = 1 ∧ u_qp_bar ≠ 1 ∨ u_qp ≠ 1 ∧ u_qp_bar = 1 ↔ ↑p ^ ((q - 1) / 3) ≠ 1 ∧ ↑q ^ ((p - 1) / 3) ≠ 1)
+ShtarkiEisensteinCubicHolonomy.eisenstein_pair_sign_factorization : ∀ {p q : ℕ} [inst : Fact (Nat.Prime p)]
+  [inst_1 : Fact (Nat.Prime q)],
+  p % 3 = 1 →
+    q % 3 = 1 →
+      p ≠ q →
+        ∀ {π_p π_q : ShtarkiEisensteinCubicHolonomy.EisensteinInt},
+          ShtarkiEisensteinCubicHolonomy.normE π_p = ↑p →
+            ShtarkiEisensteinCubicHolonomy.IsPrimaryE π_p →
+              ShtarkiEisensteinCubicHolonomy.normE π_q = ↑q →
+                ShtarkiEisensteinCubicHolonomy.IsPrimaryE π_q →
+                  ↑p ^ ((q - 1) / 3) ≠ 1 →
+                    ↑q ^ ((p - 1) / 3) ≠ 1 →
+                      (ShtarkiEisensteinCubicHolonomy.m3 q π_p π_q = 1 ∨
+                          ShtarkiEisensteinCubicHolonomy.m3 q π_p π_q = -1) ∧
+                        ShtarkiEisensteinCubicHolonomy.m3 q π_p π_q = ShtarkiEisensteinCubicHolonomy.m3 p π_q π_p ∧
+                          ShtarkiEisensteinCubicHolonomy.m3 q (ShtarkiEisensteinCubicHolonomy.conjE π_p) π_q =
+                              -ShtarkiEisensteinCubicHolonomy.m3 q π_p π_q ∧
+                            ShtarkiEisensteinCubicHolonomy.m3 q π_p (ShtarkiEisensteinCubicHolonomy.conjE π_q) =
+                                -ShtarkiEisensteinCubicHolonomy.m3 q π_p π_q ∧
+                              ShtarkiEisensteinCubicHolonomy.m3 q π_p π_q =
+                                -(ShtarkiEisensteinCubicHolonomy.cubicRootSign p π_p q *
+                                    ShtarkiEisensteinCubicHolonomy.cubicRootSign q π_q p)
+ShtarkiEisensteinCubicHolonomy.eisenstein_arbitrary_cycle_rational_cubic_holonomy : ∀ {n : ℕ} (P : ZMod (n + 1) → ℕ)
+  [inst : ∀ (i : ZMod (n + 1)), Fact (Nat.Prime (P i))]
+  (gen : ZMod (n + 1) → ShtarkiEisensteinCubicHolonomy.EisensteinInt),
+  (∀ (i : ZMod (n + 1)), P i % 3 = 1) →
+    (∀ (i : ZMod (n + 1)), P i ≠ P (i + 1)) →
+      (∀ (i : ZMod (n + 1)), ShtarkiEisensteinCubicHolonomy.normE (gen i) = ↑(P i)) →
+        (∀ (i : ZMod (n + 1)), ShtarkiEisensteinCubicHolonomy.IsPrimaryE (gen i)) →
+          (∀ (i : ZMod (n + 1)), ↑(P i) ^ ((P (i + 1) - 1) / 3) ≠ 1 ∧ ↑(P (i + 1)) ^ ((P i - 1) / 3) ≠ 1) →
+            ∏ i, ShtarkiEisensteinCubicHolonomy.m3 (P (i + 1)) (gen i) (gen (i + 1)) =
+              ∏ i, ShtarkiEisensteinCubicHolonomy.rho3Rat (↑(P (i - 1) * P (i + 1))) (P i)
+ShtarkiEisensteinCubicHolonomy.eisenstein_triangle_rational_cubic_holonomy : ∀ {p q r : ℕ} [inst : Fact (Nat.Prime p)]
+  [inst_1 : Fact (Nat.Prime q)] [inst_2 : Fact (Nat.Prime r)],
+  p % 3 = 1 →
+    q % 3 = 1 →
+      r % 3 = 1 →
+        p ≠ q →
+          q ≠ r →
+            p ≠ r →
+              ∀ {π_p π_q π_r : ShtarkiEisensteinCubicHolonomy.EisensteinInt},
+                ShtarkiEisensteinCubicHolonomy.normE π_p = ↑p →
+                  ShtarkiEisensteinCubicHolonomy.IsPrimaryE π_p →
+                    ShtarkiEisensteinCubicHolonomy.normE π_q = ↑q →
+                      ShtarkiEisensteinCubicHolonomy.IsPrimaryE π_q →
+                        ShtarkiEisensteinCubicHolonomy.normE π_r = ↑r →
+                          ShtarkiEisensteinCubicHolonomy.IsPrimaryE π_r →
+                            ↑p ^ ((q - 1) / 3) ≠ 1 ∧ ↑q ^ ((p - 1) / 3) ≠ 1 →
+                              ↑q ^ ((r - 1) / 3) ≠ 1 ∧ ↑r ^ ((q - 1) / 3) ≠ 1 →
+                                ↑r ^ ((p - 1) / 3) ≠ 1 ∧ ↑p ^ ((r - 1) / 3) ≠ 1 →
+                                  ShtarkiEisensteinCubicHolonomy.m3 q π_p π_q *
+                                        ShtarkiEisensteinCubicHolonomy.m3 r π_q π_r *
+                                      ShtarkiEisensteinCubicHolonomy.m3 r π_p π_r =
+                                    ShtarkiEisensteinCubicHolonomy.rho3Rat (↑(p * q)) r *
+                                        ShtarkiEisensteinCubicHolonomy.rho3Rat (↑(q * r)) p *
+                                      ShtarkiEisensteinCubicHolonomy.rho3Rat (↑(p * r)) q
+ShtarkiEisensteinCubicHolonomy.eisenstein_minimal_witnesses_13_19_43_and_7_37_13_61 : (ShtarkiEisensteinCubicHolonomy.normE
+        ShtarkiEisensteinCubicHolonomy.πE7 =
+      7 ∧
+    ShtarkiEisensteinCubicHolonomy.IsPrimaryE ShtarkiEisensteinCubicHolonomy.πE7 ∧
+      ShtarkiEisensteinCubicHolonomy.normE ShtarkiEisensteinCubicHolonomy.πE13 = 13 ∧
+        ShtarkiEisensteinCubicHolonomy.IsPrimaryE ShtarkiEisensteinCubicHolonomy.πE13 ∧
+          ShtarkiEisensteinCubicHolonomy.normE ShtarkiEisensteinCubicHolonomy.πE19 = 19 ∧
+            ShtarkiEisensteinCubicHolonomy.IsPrimaryE ShtarkiEisensteinCubicHolonomy.πE19 ∧
+              ShtarkiEisensteinCubicHolonomy.normE ShtarkiEisensteinCubicHolonomy.πE37 = 37 ∧
+                ShtarkiEisensteinCubicHolonomy.IsPrimaryE ShtarkiEisensteinCubicHolonomy.πE37 ∧
+                  ShtarkiEisensteinCubicHolonomy.normE ShtarkiEisensteinCubicHolonomy.πE43 = 43 ∧
+                    ShtarkiEisensteinCubicHolonomy.IsPrimaryE ShtarkiEisensteinCubicHolonomy.πE43 ∧
+                      ShtarkiEisensteinCubicHolonomy.normE ShtarkiEisensteinCubicHolonomy.πE61 = 61 ∧
+                        ShtarkiEisensteinCubicHolonomy.IsPrimaryE ShtarkiEisensteinCubicHolonomy.πE61) ∧
+  ((13 ^ 6 ≠ 1 ∧ 19 ^ 4 ≠ 1) ∧
+      (19 ^ 14 ≠ 1 ∧ 43 ^ 6 ≠ 1) ∧
+        (43 ^ 4 ≠ 1 ∧ 13 ^ 14 ≠ 1) ∧
+          ShtarkiEisensteinCubicHolonomy.rho3Rat (19 * 43) 13 = -1 ∧
+            ShtarkiEisensteinCubicHolonomy.rho3Rat (13 * 43) 19 = 1 ∧
+              ShtarkiEisensteinCubicHolonomy.rho3Rat (13 * 19) 43 = 1 ∧
+                ShtarkiEisensteinCubicHolonomy.rho3Rat (19 * 43) 13 *
+                        ShtarkiEisensteinCubicHolonomy.rho3Rat (13 * 43) 19 *
+                      ShtarkiEisensteinCubicHolonomy.rho3Rat (13 * 19) 43 =
+                    -1 ∧
+                  ShtarkiEisensteinCubicHolonomy.m3 19 ShtarkiEisensteinCubicHolonomy.πE13
+                          ShtarkiEisensteinCubicHolonomy.πE19 *
+                        ShtarkiEisensteinCubicHolonomy.m3 43 ShtarkiEisensteinCubicHolonomy.πE19
+                          ShtarkiEisensteinCubicHolonomy.πE43 *
+                      ShtarkiEisensteinCubicHolonomy.m3 43 ShtarkiEisensteinCubicHolonomy.πE13
+                        ShtarkiEisensteinCubicHolonomy.πE43 =
+                    -1) ∧
+    (7 ^ 12 ≠ 1 ∧ 37 ^ 2 ≠ 1) ∧
+      (37 ^ 4 ≠ 1 ∧ 13 ^ 12 ≠ 1) ∧
+        (13 ^ 20 ≠ 1 ∧ 61 ^ 4 ≠ 1) ∧
+          (61 ^ 2 ≠ 1 ∧ 7 ^ 20 ≠ 1) ∧
+            (13 ^ 2 = 1 ∧ 37 ^ 20 = 1) ∧
+              ShtarkiEisensteinCubicHolonomy.rho3Rat (61 * 37) 7 = -1 ∧
+                ShtarkiEisensteinCubicHolonomy.rho3Rat (7 * 13) 37 = -1 ∧
+                  ShtarkiEisensteinCubicHolonomy.rho3Rat (37 * 61) 13 = 1 ∧
+                    ShtarkiEisensteinCubicHolonomy.rho3Rat (13 * 7) 61 = -1 ∧
+                      ShtarkiEisensteinCubicHolonomy.rho3Rat (61 * 37) 7 *
+                                ShtarkiEisensteinCubicHolonomy.rho3Rat (7 * 13) 37 *
+                              ShtarkiEisensteinCubicHolonomy.rho3Rat (37 * 61) 13 *
+                            ShtarkiEisensteinCubicHolonomy.rho3Rat (13 * 7) 61 =
+                          -1 ∧
+                        ShtarkiEisensteinCubicHolonomy.m3 37 ShtarkiEisensteinCubicHolonomy.πE7
+                                  ShtarkiEisensteinCubicHolonomy.πE37 *
+                                ShtarkiEisensteinCubicHolonomy.m3 13 ShtarkiEisensteinCubicHolonomy.πE37
+                                  ShtarkiEisensteinCubicHolonomy.πE13 *
+                              ShtarkiEisensteinCubicHolonomy.m3 61 ShtarkiEisensteinCubicHolonomy.πE13
+                                ShtarkiEisensteinCubicHolonomy.πE61 *
+                            ShtarkiEisensteinCubicHolonomy.m3 7 ShtarkiEisensteinCubicHolonomy.πE61
+                              ShtarkiEisensteinCubicHolonomy.πE7 =
+                          -1
+ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap_id : ∀ (ps : List ℕ)
+  [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps] (R : Type) [inst_1 : CommRing R],
+  ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap ps (RingHom.id R) =
+    RingHom.id (ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps R)
+ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap_comp : ∀ (ps : List ℕ)
+  [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps] {R S T : Type} [inst_1 : CommRing R] [inst_2 : CommRing S]
+  [inst_3 : CommRing T] (φ : R →+* S) (ψ : S →+* T),
+  ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap ps (ψ.comp φ) =
+    (ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap ps ψ).comp
+      (ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap ps φ)
+ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWitt_map : ∀ (ps : List ℕ)
+  [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps] {R S T : Type} [inst_1 : CommRing R] [inst_2 : CommRing S]
+  [inst_3 : CommRing T] (φ : R →+* S) (ψ : S →+* T),
+  ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap ps (RingHom.id R) =
+      RingHom.id (ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps R) ∧
+    ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap ps (ψ.comp φ) =
+      (ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap ps ψ).comp
+        (ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap ps φ)
+ShtarkiMultiLegLambdaAndMonodromy.multiGhost_map : ∀ (ps : List ℕ)
+  [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps] {R S : Type} [inst_1 : CommRing R] [inst_2 : CommRing S]
+  (φ : R →+* S) (x : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps R) (sel : Fin ps.length → Bool),
+  ShtarkiMultiLegLambdaAndMonodromy.multiGhost ps ((ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap ps φ) x) sel =
+    φ (ShtarkiMultiLegLambdaAndMonodromy.multiGhost ps x sel)
+ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWitt_ghostTuple : ∀ {R S : Type} [inst : CommRing R] [inst_1 : CommRing S]
+  (φ : R →+* S),
+  (∀ (ps : List ℕ) [inst_2 : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps]
+      (x y : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps R),
+      (ShtarkiMultiLegLambdaAndMonodromy.multiGhostHom ps) (x + y) =
+          (ShtarkiMultiLegLambdaAndMonodromy.multiGhostHom ps) x +
+            (ShtarkiMultiLegLambdaAndMonodromy.multiGhostHom ps) y ∧
+        (ShtarkiMultiLegLambdaAndMonodromy.multiGhostHom ps) (x * y) =
+          (ShtarkiMultiLegLambdaAndMonodromy.multiGhostHom ps) x *
+            (ShtarkiMultiLegLambdaAndMonodromy.multiGhostHom ps) y) ∧
+    (∀ (p : ℕ) (rest : List ℕ) [inst_2 : Fact (Nat.Prime p)] [inst_3 : ShtarkiMultiLegLambdaAndMonodromy.PrimeList rest]
+        (x : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt (p :: rest) R) (sel : Fin (rest.length + 1) → Bool),
+        (sel 0 = false →
+            ShtarkiMultiLegLambdaAndMonodromy.multiGhost (p :: rest) x sel =
+              ShtarkiMultiLegLambdaAndMonodromy.multiGhost rest ((ShtarkiMultiLegLambdaAndMonodromy.resHead p rest) x)
+                fun i => sel i.succ) ∧
+          (sel 0 = true →
+            ShtarkiMultiLegLambdaAndMonodromy.multiGhost (p :: rest) x sel =
+              ShtarkiMultiLegLambdaAndMonodromy.multiGhost rest ((ShtarkiMultiLegLambdaAndMonodromy.frobHead p rest) x)
+                fun i => sel i.succ)) ∧
+      ∀ (ps : List ℕ) [inst_2 : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps]
+        (x : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps R) (sel : Fin ps.length → Bool),
+        ShtarkiMultiLegLambdaAndMonodromy.multiGhost ps ((ShtarkiMultiLegLambdaAndMonodromy.multiPrimeWittMap ps φ) x)
+            sel =
+          φ (ShtarkiMultiLegLambdaAndMonodromy.multiGhost ps x sel)
+ShtarkiMultiLegLambdaAndMonodromy.multi_leg_frobenius_commute : ∀ (p q r : ℕ) (rest : List ℕ)
+  [inst : Fact (Nat.Prime p)] [inst_1 : Fact (Nat.Prime q)] [inst_2 : ShtarkiMultiLegLambdaAndMonodromy.PrimeList rest]
+  (R : Type) [inst_3 : CommRing R],
+  (ShtarkiMultiLegLambdaAndMonodromy.frobHead p rest).comp (ShtarkiMultiLegLambdaAndMonodromy.frobSecond p q rest) =
+      (ShtarkiMultiLegLambdaAndMonodromy.frobHead q rest).comp
+        (ShtarkiMultiLegLambdaAndMonodromy.frobHead p (q :: rest)) ∧
+    (∀ (x : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt (p :: q :: rest) R),
+        (ShtarkiMultiLegLambdaAndMonodromy.frobHead p rest)
+            ((ShtarkiMultiLegLambdaAndMonodromy.frobSecond p q rest) x) =
+          (ShtarkiMultiLegLambdaAndMonodromy.frobHead q rest)
+            ((ShtarkiMultiLegLambdaAndMonodromy.frobHead p (q :: rest)) x)) ∧
+      ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt [r, q, p] R = ShtarkiThreePrimeBigWittCube.ThreePrimeWitt R p q r
+ShtarkiMultiLegLambdaAndMonodromy.fourLeg_ghost_slots_card : Fintype.card (Fin 4 → Bool) = 16
+ShtarkiMultiLegLambdaAndMonodromy.coprime_s_pqr_iff_ne : ∀ {p q r s : ℕ} [Fact (Nat.Prime p)] [Fact (Nat.Prime q)]
+  [Fact (Nat.Prime r)] [Fact (Nat.Prime s)], s.Coprime (p * q * r) ↔ p ≠ s ∧ q ≠ s ∧ r ≠ s
+ShtarkiMultiLegLambdaAndMonodromy.topHypercubeShift_spec : ∀ {R : Type} [inst : CommRing R] {p q r s : ℕ}
+  [inst_1 : Fact (Nat.Prime p)] [inst_2 : Fact (Nat.Prime q)] [inst_3 : Fact (Nat.Prime r)]
+  [inst_4 : Fact (Nat.Prime s)] (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hps : p ≠ s) (hqs : q ≠ s) (hrs : r ≠ s)
+  (u0 u1 u2 u3 u4 u5 u6 u7 v0 v1 v2 v3 v4 v5 v6 : R),
+  have wps := v1 + ShtarkiBiPrimeBigWitt.shift p s u0 u1;
+  have wqs := v2 + ShtarkiBiPrimeBigWitt.shift q s u0 u2;
+  have wrs := v3 + ShtarkiBiPrimeBigWitt.shift r s u0 u3;
+  have wpqs :=
+    v4 +
+      ShtarkiThreePrimeBigWittCube.topCubeShift p q s hpq hps hqs
+        (ShtarkiThreePrimeBigWittCube.vec7 u0 u1 u2 u4 v0 v1 v2);
+  have wprs :=
+    v5 +
+      ShtarkiThreePrimeBigWittCube.topCubeShift p r s hpr hps hrs
+        (ShtarkiThreePrimeBigWittCube.vec7 u0 u1 u3 u5 v0 v1 v3);
+  have wqrs :=
+    v6 +
+      ShtarkiThreePrimeBigWittCube.topCubeShift q r s hqr hqs hrs
+        (ShtarkiThreePrimeBigWittCube.vec7 u0 u2 u3 u6 v0 v2 v3);
+  (u0 ^ (p * q * r) + ↑p * u1 ^ (q * r) + ↑q * u2 ^ (p * r) + ↑r * u3 ^ (p * q) + ↑p * ↑q * u4 ^ r + ↑p * ↑r * u5 ^ q +
+            ↑q * ↑r * u6 ^ p +
+          ↑p * ↑q * ↑r * u7) ^
+        s +
+      ↑s *
+        (v0 ^ (p * q * r) + ↑p * v1 ^ (q * r) + ↑q * v2 ^ (p * r) + ↑r * v3 ^ (p * q) + ↑p * ↑q * v4 ^ r +
+            ↑p * ↑r * v5 ^ q +
+          ↑q * ↑r * v6 ^ p) =
+    u0 ^ (p * q * r * s) + ↑p * u1 ^ (q * r * s) + ↑q * u2 ^ (p * r * s) + ↑r * u3 ^ (p * q * s) +
+                            ↑s * v0 ^ (p * q * r) +
+                          ↑p * ↑q * u4 ^ (r * s) +
+                        ↑p * ↑r * u5 ^ (q * s) +
+                      ↑p * ↑s * wps ^ (q * r) +
+                    ↑q * ↑r * u6 ^ (p * s) +
+                  ↑q * ↑s * wqs ^ (p * r) +
+                ↑r * ↑s * wrs ^ (p * q) +
+              ↑p * ↑q * ↑r * u7 ^ s +
+            ↑p * ↑q * ↑s * wpqs ^ r +
+          ↑p * ↑r * ↑s * wprs ^ q +
+        ↑q * ↑r * ↑s * wqrs ^ p +
+      ↑p * ↑q * ↑r * ↑s *
+        ShtarkiMultiLegLambdaAndMonodromy.topHypercubeShift p q r s hpq hpr hqr hps hqs hrs
+          (ShtarkiMultiLegLambdaAndMonodromy.vec15 u0 u1 u2 u3 u4 u5 u6 u7 v0 v1 v2 v3 v4 v5 v6)
+ShtarkiMultiLegLambdaAndMonodromy.ghostFourPrime_spec : ∀ {R : Type} [inst : CommRing R] {p q r s : ℕ}
+  [inst_1 : Fact (Nat.Prime p)] [inst_2 : Fact (Nat.Prime q)] [inst_3 : Fact (Nat.Prime r)]
+  [inst_4 : Fact (Nat.Prime s)] (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hps : p ≠ s) (hqs : q ≠ s) (hrs : r ≠ s)
+  (x : ShtarkiMultiLegLambdaAndMonodromy.FourPrimeWitt R p q r s),
+  (ShtarkiMultiLegLambdaAndMonodromy.ghostFourPrime p q r s) x =
+    ShtarkiMultiLegLambdaAndMonodromy.standardFourPrimeGhosts p q r s
+      ((ShtarkiMultiLegLambdaAndMonodromy.fourPrimeCoordinates p q r s hpq hpr hqr hps hqs hrs R) x)
+ShtarkiMultiLegLambdaAndMonodromy.multiGhost_eq_ghostFourPrime : ∀ {R : Type} [inst : CommRing R] {p q r s : ℕ}
+  [inst_1 : Fact (Nat.Prime p)] [inst_2 : Fact (Nat.Prime q)] [inst_3 : Fact (Nat.Prime r)]
+  [inst_4 : Fact (Nat.Prime s)] (x : ShtarkiMultiLegLambdaAndMonodromy.FourPrimeWitt R p q r s) (i : Fin 16),
+  ShtarkiMultiLegLambdaAndMonodromy.multiGhost [s, r, q, p] x (ShtarkiMultiLegLambdaAndMonodromy.fourSlotSel i) =
+    (ShtarkiMultiLegLambdaAndMonodromy.ghostFourPrime p q r s) x i
+ShtarkiMultiLegLambdaAndMonodromy.fourLegHypercube_equiv_and_ghosts : ∀ {R : Type} [inst : CommRing R] {p q r s : ℕ}
+  [inst_1 : Fact (Nat.Prime p)] [inst_2 : Fact (Nat.Prime q)] [inst_3 : Fact (Nat.Prime r)]
+  [inst_4 : Fact (Nat.Prime s)] (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) (hcop : s.Coprime (p * q * r)),
+  have hps := ⋯;
+  have hqs := ⋯;
+  have hrs := ⋯;
+  have coords := ShtarkiMultiLegLambdaAndMonodromy.fourPrimeCoordinates p q r s hpq hpr hqr hps hqs hrs R;
+  Fintype.card (Fin 4 → Bool) = 16 ∧
+    Function.Bijective ⇑coords ∧
+      (∀ (x : ShtarkiMultiLegLambdaAndMonodromy.FourPrimeWitt R p q r s),
+          (ShtarkiMultiLegLambdaAndMonodromy.ghostFourPrime p q r s) x =
+            ShtarkiMultiLegLambdaAndMonodromy.standardFourPrimeGhosts p q r s (coords x)) ∧
+        ∀ (x : ShtarkiMultiLegLambdaAndMonodromy.FourPrimeWitt R p q r s) (i : Fin 16),
+          ShtarkiMultiLegLambdaAndMonodromy.multiGhost [s, r, q, p] x
+              (ShtarkiMultiLegLambdaAndMonodromy.fourSlotSel i) =
+            ShtarkiMultiLegLambdaAndMonodromy.standardFourPrimeGhosts p q r s (coords x) i
+ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj_involutive : ∀ (ps : List ℕ)
+  [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps]
+  (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps MarkXI.Orientation.G),
+  (ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj ps) ((ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj ps) w) = w
+ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj_commutes_with_frobenius : (∀ (ps : List ℕ)
+    [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps]
+    (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps MarkXI.Orientation.G),
+    (ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj ps) ((ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj ps) w) =
+      w) ∧
+  (∀ (p : ℕ) (rest : List ℕ) [inst : Fact (Nat.Prime p)] [inst_1 : ShtarkiMultiLegLambdaAndMonodromy.PrimeList rest]
+      (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt (p :: rest) MarkXI.Orientation.G),
+      (ShtarkiMultiLegLambdaAndMonodromy.resHead p rest)
+            ((ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj (p :: rest)) w) =
+          (ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj rest)
+            ((ShtarkiMultiLegLambdaAndMonodromy.resHead p rest) w) ∧
+        (ShtarkiMultiLegLambdaAndMonodromy.frobHead p rest)
+            ((ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj (p :: rest)) w) =
+          (ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj rest)
+            ((ShtarkiMultiLegLambdaAndMonodromy.frobHead p rest) w)) ∧
+    (∀ (p q : ℕ) (rest : List ℕ) [inst : Fact (Nat.Prime p)] [inst_1 : Fact (Nat.Prime q)]
+        [inst_2 : ShtarkiMultiLegLambdaAndMonodromy.PrimeList rest]
+        (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt (p :: q :: rest) MarkXI.Orientation.G),
+        (ShtarkiMultiLegLambdaAndMonodromy.frobSecond p q rest)
+            ((ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj (p :: q :: rest)) w) =
+          (ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj (p :: rest))
+            ((ShtarkiMultiLegLambdaAndMonodromy.frobSecond p q rest) w)) ∧
+      (∀ (pre : List ℕ) (p : ℕ) (rest : List ℕ) [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList pre]
+          [inst_1 : Fact (Nat.Prime p)] [inst_2 : ShtarkiMultiLegLambdaAndMonodromy.PrimeList rest]
+          (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt (pre ++ p :: rest) MarkXI.Orientation.G),
+          (ShtarkiMultiLegLambdaAndMonodromy.frobAfter pre p rest)
+              ((ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj (pre ++ p :: rest)) w) =
+            (ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj (pre ++ rest))
+              ((ShtarkiMultiLegLambdaAndMonodromy.frobAfter pre p rest) w)) ∧
+        ∀ (ps : List ℕ) [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps]
+          (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps MarkXI.Orientation.G) (sel : Fin ps.length → Bool),
+          ShtarkiMultiLegLambdaAndMonodromy.multiGhost ps ((ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj ps) w)
+              sel =
+            star (ShtarkiMultiLegLambdaAndMonodromy.multiGhost ps w sel)
+ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport_functorial_and_frob_equivariant : ∀ {V : Type u_1},
+  (∀ (ps : List ℕ) [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps] (m : V → V → ℤ) (u₀ : V) (L : List V)
+      (sheet : Bool) (w₁ w₂ : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps MarkXI.Orientation.G),
+      (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ L sheet (w₁ + w₂)).2 =
+          (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ L sheet w₁).2 +
+            (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ L sheet w₂).2 ∧
+        (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ L sheet (w₁ * w₂)).2 =
+            (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ L sheet w₁).2 *
+              (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ L sheet w₂).2 ∧
+          (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ L sheet 1).2 = 1 ∧
+            (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ L sheet 0).2 = 0) ∧
+    (∀ (ps : List ℕ) [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps] (m : V → V → ℤ) (u₀ : V) (L₁ L₂ : List V)
+        (sheet : Bool) (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps MarkXI.Orientation.G),
+        have s1 := ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ L₁ sheet w;
+        ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m (L₁.getLastD u₀) L₂ s1.1 s1.2 =
+          ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ (L₁ ++ L₂) sheet w) ∧
+      ∀ (pre : List ℕ) (p : ℕ) (rest : List ℕ) [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList pre]
+        [inst_1 : Fact (Nat.Prime p)] [inst_2 : ShtarkiMultiLegLambdaAndMonodromy.PrimeList rest] (m : V → V → ℤ)
+        (u₀ : V) (L : List V) (sheet : Bool)
+        (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt (pre ++ p :: rest) MarkXI.Orientation.G),
+        ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport (pre ++ rest) m u₀ L sheet
+            ((ShtarkiMultiLegLambdaAndMonodromy.frobAfter pre p rest) w) =
+          ((ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport (pre ++ p :: rest) m u₀ L sheet w).1,
+            (ShtarkiMultiLegLambdaAndMonodromy.frobAfter pre p rest)
+              (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport (pre ++ p :: rest) m u₀ L sheet w).2)
+ShtarkiMultiLegLambdaAndMonodromy.four_leg_continuous_balance_independent_of_holonomy : ∀ {p q r s : ℕ},
+  2 ≤ p →
+    2 ≤ q →
+      2 ≤ r →
+        2 ≤ s →
+          have L := min (Real.log ↑p) (min (Real.log ↑q) (min (Real.log ↑r) (Real.log ↑s)));
+          have wp := L / Real.log ↑p;
+          have wq := L / Real.log ↑q;
+          have wr := L / Real.log ↑r;
+          have ws := L / Real.log ↑s;
+          0 ≤ wp ∧
+            wp ≤ 1 ∧
+              0 ≤ wq ∧
+                wq ≤ 1 ∧
+                  0 ≤ wr ∧
+                    wr ≤ 1 ∧
+                      0 ≤ ws ∧
+                        ws ≤ 1 ∧
+                          wp * Real.log ↑p = L ∧ wq * Real.log ↑q = L ∧ wr * Real.log ↑r = L ∧ ws * Real.log ↑s = L
+ShtarkiMultiLegLambdaAndMonodromy.chordless_four_leg_hypercube_monodromy_5_13_41_17 : have L4 :=
+  min (Real.log 5) (min (Real.log 13) (min (Real.log 41) (Real.log 17)));
+have w5 := L4 / Real.log 5;
+have w13 := L4 / Real.log 13;
+have w41 := L4 / Real.log 41;
+have w17 := L4 / Real.log 17;
+(ShtarkiQuarticTriangleHolonomy.walkInGraph ShtarkiMultiLegLambdaAndMonodromy.nonsquareEdge4 0
+      ShtarkiMultiLegLambdaAndMonodromy.loop4 ∧
+    (∀ (i j : Fin 4),
+        i ≠ j →
+          ShtarkiMultiLegLambdaAndMonodromy.matching4 i j =
+            ShtarkiGaussianQuadraticReciprocity.unitSignZMod
+              (MarkXI.Orientation.value (ShtarkiMultiLegLambdaAndMonodromy.gen4 i)
+                (MarkXI.Orientation.root (ShtarkiMultiLegLambdaAndMonodromy.prime4 j)
+                  (ShtarkiMultiLegLambdaAndMonodromy.gen4 j)))) ∧
+      ShtarkiQuarticTriangleHolonomy.walkSign ShtarkiMultiLegLambdaAndMonodromy.matching4 0
+            ShtarkiMultiLegLambdaAndMonodromy.loop4 =
+          -1 ∧
+        (¬∃ i j k,
+              ShtarkiMultiLegLambdaAndMonodromy.nonsquareEdge4 i j ∧
+                ShtarkiMultiLegLambdaAndMonodromy.nonsquareEdge4 j k ∧
+                  ShtarkiMultiLegLambdaAndMonodromy.nonsquareEdge4 k i) ∧
+          ¬∃ σ,
+              ∀ (a b : Fin 4),
+                ShtarkiMultiLegLambdaAndMonodromy.nonsquareEdge4 a b →
+                  ShtarkiMultiLegLambdaAndMonodromy.matching4 a b =
+                    ShtarkiQuarticTriangleHolonomy.boolSign (σ a) * ShtarkiQuarticTriangleHolonomy.boolSign (σ b)) ∧
+  ((∀ (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ShtarkiMultiLegLambdaAndMonodromy.ps4 MarkXI.Orientation.G),
+        ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ShtarkiMultiLegLambdaAndMonodromy.ps4
+            ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true w =
+          (false, (ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj ShtarkiMultiLegLambdaAndMonodromy.ps4) w)) ∧
+      ShtarkiMultiLegLambdaAndMonodromy.multiGhost ShtarkiMultiLegLambdaAndMonodromy.ps4
+            ShtarkiMultiLegLambdaAndMonodromy.w0_base_1_plus_i (ShtarkiMultiLegLambdaAndMonodromy.fourSlotSel 0) =
+          { re := 1, im := 1 } ∧
+        ShtarkiMultiLegLambdaAndMonodromy.multiGhost ShtarkiMultiLegLambdaAndMonodromy.ps4
+              (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ShtarkiMultiLegLambdaAndMonodromy.ps4
+                  ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true
+                  ShtarkiMultiLegLambdaAndMonodromy.w0_base_1_plus_i).2
+              (ShtarkiMultiLegLambdaAndMonodromy.fourSlotSel 0) =
+            { re := 1, im := -1 } ∧
+          { re := 1, im := -1 } ≠ { re := 1, im := 1 } ∧
+            (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ShtarkiMultiLegLambdaAndMonodromy.ps4
+                    ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true
+                    ShtarkiMultiLegLambdaAndMonodromy.w0_base_1_plus_i).2 ≠
+                ShtarkiMultiLegLambdaAndMonodromy.w0_base_1_plus_i ∧
+              ∀
+                (w :
+                  ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ShtarkiMultiLegLambdaAndMonodromy.ps4
+                    MarkXI.Orientation.G),
+                ShtarkiMultiLegLambdaAndMonodromy.F5_four
+                      (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ShtarkiMultiLegLambdaAndMonodromy.ps4
+                          ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true
+                          w).2 =
+                    (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport [17, 41, 13]
+                        ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true
+                        (ShtarkiMultiLegLambdaAndMonodromy.F5_four w)).2 ∧
+                  ShtarkiMultiLegLambdaAndMonodromy.F13_four
+                        (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ShtarkiMultiLegLambdaAndMonodromy.ps4
+                            ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true
+                            w).2 =
+                      (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport [17, 41, 5]
+                          ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true
+                          (ShtarkiMultiLegLambdaAndMonodromy.F13_four w)).2 ∧
+                    ShtarkiMultiLegLambdaAndMonodromy.F41_four
+                          (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ShtarkiMultiLegLambdaAndMonodromy.ps4
+                              ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true
+                              w).2 =
+                        (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport [17, 13, 5]
+                            ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true
+                            (ShtarkiMultiLegLambdaAndMonodromy.F41_four w)).2 ∧
+                      ShtarkiMultiLegLambdaAndMonodromy.F17_four
+                          (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ShtarkiMultiLegLambdaAndMonodromy.ps4
+                              ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true
+                              w).2 =
+                        (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport [41, 13, 5]
+                            ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true
+                            (ShtarkiMultiLegLambdaAndMonodromy.F17_four w)).2) ∧
+    (∀
+        (w :
+          ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ShtarkiMultiLegLambdaAndMonodromy.ps4 MarkXI.Orientation.G),
+        ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ShtarkiMultiLegLambdaAndMonodromy.ps4
+            ShtarkiMultiLegLambdaAndMonodromy.matching4 0
+            (ShtarkiMultiLegLambdaAndMonodromy.loop4 ++ ShtarkiMultiLegLambdaAndMonodromy.loop4) true w =
+          (true, w)) ∧
+      (0 ≤ w5 ∧
+          w5 ≤ 1 ∧
+            0 ≤ w13 ∧
+              w13 ≤ 1 ∧
+                0 ≤ w41 ∧
+                  w41 ≤ 1 ∧
+                    0 ≤ w17 ∧
+                      w17 ≤ 1 ∧
+                        w5 * Real.log 5 = L4 ∧
+                          w13 * Real.log 13 = L4 ∧ w41 * Real.log 41 = L4 ∧ w17 * Real.log 17 = L4) ∧
+        ∀ (ℓ : ℕ) [Fact (Nat.Prime ℓ)],
+          (∀ (v : ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod ℓ × ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod ℓ),
+              ShtarkiFrobeniusDescent.opJ (ShtarkiFrobeniusDescent.opJ v) = (-v.1, -v.2) ∧
+                ShtarkiFrobeniusDescent.frobVec2 ℓ (ShtarkiFrobeniusDescent.opJ v) =
+                  ShtarkiFrobeniusDescent.opJ (ShtarkiFrobeniusDescent.frobVec2 ℓ v)) ∧
+            (ℓ ≠ 2 →
+              ∀
+                (v :
+                  ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod ℓ × ShtarkiCarrierAndLocalPrimeAlgebra.GaussianMod ℓ),
+                ∃ vp vn,
+                  vp ∈ ShtarkiFrobeniusDescent.orientedLinePos ℓ ∧
+                    vn ∈ ShtarkiFrobeniusDescent.orientedLineNeg ℓ ∧ (vp.1 + vn.1, vp.2 + vn.2) = v)
+ShtarkiMultiLegLambdaAndMonodromy.multiGhost_injective_gaussian : ∀ (ps : List ℕ)
+  [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps],
+  Function.Injective (ShtarkiMultiLegLambdaAndMonodromy.multiGhost ps)
+ShtarkiMultiLegLambdaAndMonodromy.intToMultiPrimeWitt_injective : ∀ (ps : List ℕ)
+  [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps],
+  Function.Injective ⇑(ShtarkiMultiLegLambdaAndMonodromy.intToMultiPrimeWitt ps)
+ShtarkiMultiLegLambdaAndMonodromy.moebius_galois_descent_multiPrimeWitt : ∀ (ps : List ℕ)
+  [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps] {V : Type u_1} (m : V → V → ℤ) (u₀ : V),
+  (∀ (L : List V) (sheet : Bool),
+      ShtarkiQuarticTriangleHolonomy.relayWalk m u₀ L sheet = !sheet →
+        ∀ (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps MarkXI.Orientation.G),
+          ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ L sheet w ≠ (sheet, w) ∧
+            ((ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ L sheet w).2 = w ↔
+                (ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj ps) w = w) ∧
+              ((ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj ps) w = w ↔
+                  ∃! wℤ, (ShtarkiMultiLegLambdaAndMonodromy.intToMultiPrimeWitt ps) wℤ = w) ∧
+                ((ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj ps) w = w ↔
+                  ∀ (sel : Fin ps.length → Bool), (ShtarkiMultiLegLambdaAndMonodromy.multiGhost ps w sel).im = 0)) ∧
+    ∀ (Lpos : List V) (sheet : Bool),
+      ShtarkiQuarticTriangleHolonomy.relayWalk m u₀ Lpos sheet = sheet →
+        ∀ (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps MarkXI.Orientation.G),
+          ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ps m u₀ Lpos sheet w = (sheet, w)
+ShtarkiMultiLegLambdaAndMonodromy.fourLeg_moebius_descent_and_non_flattening_5_13_41_17 : have coordsG :=
+  ShtarkiMultiLegLambdaAndMonodromy.fourPrimeCoordinates 5 13 41 17 ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ MarkXI.Orientation.G;
+(∀ (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ShtarkiMultiLegLambdaAndMonodromy.ps4 MarkXI.Orientation.G),
+    ((ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ShtarkiMultiLegLambdaAndMonodromy.ps4
+              ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true w).2 =
+          w ↔
+        ∃! wℤ, (ShtarkiMultiLegLambdaAndMonodromy.intToMultiPrimeWitt ShtarkiMultiLegLambdaAndMonodromy.ps4) wℤ = w) ∧
+      ((∃! wℤ, (ShtarkiMultiLegLambdaAndMonodromy.intToMultiPrimeWitt ShtarkiMultiLegLambdaAndMonodromy.ps4) wℤ = w) ↔
+          ∀ (j : Fin 16), (coordsG w j).im = 0) ∧
+        ((∀ (j : Fin 16), (coordsG w j).im = 0) ↔
+          ∀ (j : Fin 16), ((ShtarkiMultiLegLambdaAndMonodromy.ghostFourPrime 5 13 41 17) w j).im = 0)) ∧
+  ((¬∃ wℤ,
+          (ShtarkiMultiLegLambdaAndMonodromy.intToMultiPrimeWitt ShtarkiMultiLegLambdaAndMonodromy.ps4) wℤ =
+            ShtarkiMultiLegLambdaAndMonodromy.w0_base_1_plus_i) ∧
+      have wTrace :=
+        ShtarkiMultiLegLambdaAndMonodromy.w0_base_1_plus_i +
+          (ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj ShtarkiMultiLegLambdaAndMonodromy.ps4)
+            ShtarkiMultiLegLambdaAndMonodromy.w0_base_1_plus_i;
+      (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ShtarkiMultiLegLambdaAndMonodromy.ps4
+              ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true wTrace).2 =
+          wTrace ∧
+        ∃! wℤ,
+          (ShtarkiMultiLegLambdaAndMonodromy.intToMultiPrimeWitt ShtarkiMultiLegLambdaAndMonodromy.ps4) wℤ = wTrace) ∧
+    (∀ (ps : List ℕ) [inst : ShtarkiMultiLegLambdaAndMonodromy.PrimeList ps]
+        (Φ :
+          Fin 4 →
+            ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps MarkXI.Orientation.G ≃+*
+              ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps MarkXI.Orientation.G)
+        (w : ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ps MarkXI.Orientation.G),
+        (Φ 0).symm ((Φ 3) ((Φ 3).symm ((Φ 2) ((Φ 2).symm ((Φ 1) ((Φ 1).symm ((Φ 0) w))))))) = w) ∧
+      ¬∃ Φ,
+          ∀
+            (w :
+              ShtarkiMultiLegLambdaAndMonodromy.MultiPrimeWitt ShtarkiMultiLegLambdaAndMonodromy.ps4
+                MarkXI.Orientation.G),
+            (Φ 0).symm ((Φ 3) ((Φ 3).symm ((Φ 2) ((Φ 2).symm ((Φ 1) ((Φ 1).symm ((Φ 0) w))))))) =
+              (ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport ShtarkiMultiLegLambdaAndMonodromy.ps4
+                  ShtarkiMultiLegLambdaAndMonodromy.matching4 0 ShtarkiMultiLegLambdaAndMonodromy.loop4 true w).2
+END MARK XIII SIGNATURES

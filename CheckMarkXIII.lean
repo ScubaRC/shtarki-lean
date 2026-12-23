@@ -9,14 +9,31 @@ import ShtarkiMultiLegLambdaAndMonodromy
 import BridgeClient
 import TwoLegAudit
 
-/-! Certify that all 19 mathematical modules across `Mark XI`, `Mark XII`, and `Mark XIII`
-    (`ShtarkiFrobeniusDescent`, `ShtarkiEisensteinCubicHolonomy`, and
-    `ShtarkiMultiLegLambdaAndMonodromy`) compile under `Lean 4.34.1` with
-    `-DwarningAsError=true`, expose all 43 named `Mark XIII` & Eisenstein theorems,
-    and satisfy `sorryAx=0`, `Ultrafilter=0`, `AlgebraicClosure=0`, and `zorn=0` across
-    all 1,954 root declarations and 30,384 reachable kernel declarations. -/
+/-!
+Check the 47 Mark XIII endpoints and their owning modules. CI compares the signatures
+against the reviewed snapshot. The full 19-module sweep includes private declarations
+and proof bodies (RC3 baseline 1,994 roots and 30,425 reachable declarations).
+-/
 
 open Lean Elab Command
+
+/-- Begin at the proof value, then follow all referenced kernel declarations.
+    Keep these checks separate from the all-roots audit. -/
+private def checkPath (root : Name) (required : List Name) : CommandElabM Unit := do
+  let ker := (← getEnv).checked.get
+  let some (.thmInfo info) := ker.find? root | throwError "Missing proof {root}"
+  let mut pending := info.value.getUsedConstants.toList
+  let mut visited : NameSet := {}
+  while let n :: rest := pending do
+    pending := rest
+    if visited.contains n then continue
+    visited := visited.insert n
+    let some c := ker.find? n | throwError "Missing kernel declaration {n}"
+    for child in c.getUsedConstantsAsSet do
+      unless visited.contains child do pending := child :: pending
+  for n in required do
+    unless visited.contains n do throwError "Proof of {root} no longer reaches {n}"
+  logInfo m!"WIRING PASS {root} reaches {required}"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -73,11 +90,38 @@ run_cmd do
     `ShtarkiMultiLegLambdaAndMonodromy.moebius_galois_descent_multiPrimeWitt,
     `ShtarkiMultiLegLambdaAndMonodromy.fourLeg_moebius_descent_and_non_flattening_5_13_41_17
   ]
-  let ker := (← getEnv).checked.get
-  for n in (reqFrob ++ reqEisen ++ reqMark13) do
-    unless ker.find? n matches some (.thmInfo _) do
-      throwError "Missing Mark XIII theorem {n}"
-  logInfo m!"PASS {(reqFrob ++ reqEisen ++ reqMark13).size} Mark XIII theorems present across 3 new modules"
+  let env ← getEnv
+  let ker := env.checked.get
+  let mut seen : NameSet := {}
+  logInfo "BEGIN MARK XIII SIGNATURES"
+  for (owner, count, names) in #[
+      (`ShtarkiFrobeniusDescent, 6, reqFrob),
+      (`ShtarkiEisensteinCubicHolonomy, 20, reqEisen),
+      (`ShtarkiMultiLegLambdaAndMonodromy, 21, reqMark13)] do
+    unless names.size == count do throwError "Expected {count} endpoints in {owner}"
+    for n in names do
+      if seen.contains n then throwError "Duplicate Mark XIII theorem {n}"
+      seen := seen.insert n
+      let some (.thmInfo info) := ker.find? n | throwError "Missing Mark XIII theorem {n}"
+      let some idx := env.getModuleIdxFor? n | throwError "No owning module for {n}"
+      let actual := env.header.moduleNames[idx.toNat]!
+      unless actual == owner do throwError "Expected {n} in {owner}, found it in {actual}"
+      logInfo m!"{n} : {info.type}"
+  logInfo "END MARK XIII SIGNATURES"
+  logInfo "PASS 47 distinct Mark XIII theorems in their expected modules (6 + 20 + 21)"
+  checkPath `ShtarkiEisensteinCubicHolonomy.gaussian_all_cycle_score_product
+    [`ShtarkiEisensteinCubicHolonomy.gaussian_universal_pair_chi4_eq]
+  checkPath `ShtarkiEisensteinCubicHolonomy.eisenstein_arbitrary_cycle_rational_cubic_holonomy
+    [`ShtarkiEisensteinCubicHolonomy.abstract_signed_cycle_regroup,
+     `ShtarkiEisensteinCubicHolonomy.eisenstein_pair_sign_factorization,
+     `ShtarkiEisensteinCubicHolonomy.eisenstein_cubic_reciprocity,
+     `ShtarkiEisensteinCubicHolonomy.jacobi3E_eq_gen]
+  checkPath `ShtarkiMultiLegLambdaAndMonodromy.fourLeg_moebius_descent_and_non_flattening_5_13_41_17
+    [`ShtarkiMultiLegLambdaAndMonodromy.moebius_galois_descent_multiPrimeWitt,
+     `ShtarkiMultiLegLambdaAndMonodromy.multiGhost_injective_gaussian,
+     `ShtarkiMultiLegLambdaAndMonodromy.intToMultiPrimeWitt_injective,
+     `ShtarkiMultiLegLambdaAndMonodromy.chordless_four_leg_hypercube_monodromy_5_13_41_17,
+     `ShtarkiMultiLegLambdaAndMonodromy.ghostFourPrime_spec]
   let mark11 :=
     ((TwoLegAudit.expected ++ TwoLegAudit.bridges).push `BridgeClient).push
       `ShtarkiTwoLegExtensions
@@ -92,3 +136,23 @@ run_cmd do
     `ShtarkiMultiLegLambdaAndMonodromy
   ]
   TwoLegAudit.check (mark11 ++ mark12_13)
+
+-- The two Euler inequalities alone admit repeated adjacent primes. At 7, alternating
+-- conjugates give two positive directed signs and the zero extension of rho gives 0.
+open ShtarkiEisensteinCubicHolonomy
+local instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+
+example :
+    (7 : ZMod 7) ^ 2 ≠ 1 ∧
+    normE πE7 = 7 ∧ IsPrimaryE πE7 ∧
+    normE (conjE πE7) = 7 ∧ IsPrimaryE (conjE πE7) ∧
+    m3 7 πE7 (conjE πE7) = 1 ∧ m3 7 (conjE πE7) πE7 = 1 ∧ rho3Rat (7 * 7) 7 = 0 := by
+  have h : wRoot 7 πE7 = 4 := by
+    rw [wRoot, div_eq_iff (by decide : (πE7.b : ZMod 7) ≠ 0)]
+    decide
+  have hc : wRoot 7 (conjE πE7) = 2 := by
+    rw [wRoot, div_eq_iff (by decide : ((conjE πE7).b : ZMod 7) ≠ 0)]
+    decide
+  unfold m3
+  rw [h, hc]
+  decide

@@ -18,9 +18,11 @@ Let `p` and `q` be distinct primes congruent to `1` modulo `4`, with Gaussian in
 `2 ∣ a.im`, `2 ∣ b.im`. Reduction modulo the Gaussian prime `b` identifies `ℤ[i] / (b) ≃+* ZMod q`
 by sending `i ↦ b.splitRoot q = -(b.re : ZMod q) / (b.im : ZMod q)`.
 
-Using Mathlib's `jacobiSym` and `quadraticChar` together with a cyclotomic-free finite group
-convolution algebra `GaussianInt.QuarticConvAlg p R` on `ZMod p → R` (avoiding cyclotomic fields
-and algebraic closures), this file proves:
+The Gauss-sum calculation uses finite convolution in `GaussianInt.QuarticConvAlg p R`
+on `ZMod p → R`. This describes the direct construction. Mathlib's reciprocity theorems
+reach algebraic closures, cyclotomic constructions and Zorn's lemma transitively.
+
+The main results are
 
 1. **Gaussian quadratic reciprocity for even-imaginary-part generators**
    (`GaussianInt.quadratic_reciprocity_of_even_im`): the quadratic characters of `a` modulo `b`
@@ -41,9 +43,9 @@ and algebraic closures), this file proves:
    (`Nat.Prime.nonsquare_cycle_quartic_holonomy`,
    `Nat.Prime.nonsquare_triangle_quartic_holonomy`): around any closed cycle
    `P : ZMod (n + 1) → ℕ` of primes `≡ 1 (mod 4)` whose cyclic edges are quadratic nonresidues
-   `(P i : ZMod (P (i + 1))) ^ ((P (i + 1) - 1) / 2) = -1` (the pairwise-nonresidue regime
-   complementary to Rédei's trilinear symbol), the cyclic product of the quadratic place-matching
-   signs is independent of the generator orientations and equals the product of rational vertex
+   `(P i : ZMod (P (i + 1))) ^ ((P (i + 1) - 1) / 2) = -1`, the cyclic product of the
+   quadratic place-matching signs is independent of the generator orientations and equals
+   the product of rational vertex
    quartic symbols `∏ i, quarticSign ((P (i - 1) * P (i + 1) : ℕ) : ℤ) (P i)`.
 
 ## Main definitions
@@ -52,7 +54,8 @@ and algebraic closures), this file proves:
   attached to a split Gaussian prime generator `b` of norm `q`.
 * `GaussianInt.evalMod`: evaluation `(z.re : ZMod q) + t * (z.im : ZMod q)` of `z : GaussianInt` at
   `t : ZMod q` (agreeing with the ring homomorphism `GaussianInt.liftMod` when `t ^ 2 = -1`).
-* `quarticSign`: the rational quartic residue sign `(x / r)₄ ∈ {-1, 0, 1}` modulo `r`.
+* `quarticSign`: a total test, interpreted as the rational quartic sign on nonzero squares
+  at split primes.
 
 ## Main statements
 

@@ -5,30 +5,18 @@ import ShtarkiQuarticTriangleHolonomy
 
 Clean-room `0`-sorry, `0`-`AlgebraicClosure`, `0`-`Ultrafilter` `Lean 4.34.1` formalization of:
 
-1. **Shared Abstract Binary Signed-Transport Regrouping (`abstract_signed_cycle_regroup`):**
-   Universal cyclic regrouping identity factoring `∏ i, -(ε(P_i, P_{i+1}) * ε(P_{i+1}, P_i))`
-   into the vertex product `∏ i, -(ε(P_i, P_{i-1}) * ε(P_i, P_{i+1}))`.
-2. **`ℤ[i]` All-Cycle Master Score-Product Identity & Conjugation-Multiplicity Rule
-   (`gaussian_universal_pair_chi4_eq`, `gaussian_all_cycle_score_product`,
-   `gaussian_score_conj_laws`, `repeated_walk_5_13_5_41_5_invariant`):**
-   Proves `chi4G p a q * chi4G q b p = (unitSignZMod (value a (root q b)) : ℤ[i])` across **every**
-   distinct split-prime pair `p ≠ q` (`p % 4 = 1`, `q % 4 = 1`) without square/nonsquare
-   restrictions, deduces the all-cycle score-product identity
-   `((∏ i, m_2(π_i, π_{i+1})) : ℤ[i]) = ∏ i, χ_4(P_{i-1} P_{i+1}; π_i)` mixing square and
-   nonsquare edges freely, proves endpoint conjugation laws, and certifies prime-multiplicity
-   invariance on the mixed repeated-vertex closed walk `5 → 13 → 5 → 41 → 5`.
-3. **Full Eisenstein `ℤ[ω]` Cubic Reciprocity & Arbitrary-Cycle Rational Cubic Holonomy
-   (`EisensteinInt`, `jacobi3E_eq_gen`, `eisenstein_universal_cubic_pair_law`,
-   `eisenstein_cubic_reciprocity`, `eisenstein_mutual_cubic_nonresidue_iff_reversible_match`,
-   `eisenstein_pair_sign_factorization`, `eisenstein_arbitrary_cycle_rational_cubic_holonomy`,
-   `eisenstein_triangle_rational_cubic_holonomy`,
-   `eisenstein_minimal_witnesses_13_19_43_and_7_37_13_61`):**
-   Builds `EisensteinInt` (`ℤ[ω]`, `ω^2 + ω + 1 = 0`), proves `jacobi3E p π = π` in
-   `ConvAlg p EisensteinInt` without cyclotomic fields, derives Eisenstein cubic reciprocity,
-   proves that reversible `ℤ/2ℤ` cubic place-matching holds iff `p` and `q` are mutually cubic
-   nonresidues, proves the closed-form rational cubic cycle holonomy law
-   `∏ i, m_3(π_i, π_{i+1}) = ∏ i, ρ_3(P_{i-1} P_{i+1}; P_i)`, and certifies the minimal negative
-   triangle `{13, 19, 43}` and minimal chordless negative `4`-cycle `7 → 37 → 13 → 61 → 7`.
+1. `abstract_signed_cycle_regroup` reindexes a product of factored integer edge values.
+   The cubic cycle proof invokes it. The Gaussian score product reindexes directly in `ℤ[i]`.
+2. `gaussian_all_cycle_score_product` accepts distinct adjacent split primes, including
+   walks with repeated visits. It covers tied scores and genuine nonsquare transport.
+   `gaussian_score_conj_laws` gives the endpoint multipliers. The general parity criterion
+   is deduced in the note. `repeated_walk_5_13_5_41_5_invariant` checks the two flip
+   conventions on one walk.
+3. For supplied primary generators of distinct split prime norms, `jacobi3E_eq_gen`
+   fixes the positive sign using convolution and reduction modulo 3. We derive cubic
+   reciprocity, the mutual nonresidue criterion in both directions, the signed pair
+   factorization, and the rational cycle formula. The last theorem certifies two explicit
+   witnesses. Probe 18 searches for smaller ones.
 -/
 
 set_option autoImplicit false
@@ -2047,7 +2035,7 @@ theorem eisenstein_triangle_rational_cubic_holonomy {p q r : ℕ}
     rho3Rat ((p * q : ℕ) : ℤ) r * rho3Rat ((q * r : ℕ) : ℤ) p *
       rho3Rat ((p * r : ℕ) : ℤ) q by ring]
 
-/-! ## Section 5: Concrete Minimal Witnesses in `ℤ[ω]` (`{13, 19, 43}` & Chordless `7 → 37 → 13 → 61 → 7`) -/
+/-! ## Section 5: Concrete Witnesses in `ℤ[ω]` (`{13, 19, 43}` & Chordless `7 → 37 → 13 → 61 → 7`) -/
 
 def πE7 : EisensteinInt := ⟨2, 3⟩
 def πE13 : EisensteinInt := ⟨-1, 3⟩
@@ -2067,14 +2055,13 @@ private theorem wRoot_eq_of_mul {p : ℕ} [Fact p.Prime] {π : EisensteinInt} {w
     wRoot p π = w := by
   rw [wRoot, div_eq_iff hb, heq]
 
-/-- **Minimal Negative Eisenstein Triangle `{13, 19, 43}` & Minimal Chordless Negative 4-Cycle
-    `7 → 37 → 13 → 61 → 7` (`eisenstein_minimal_witnesses_13_19_43_and_7_37_13_61`):**
+/-- **Negative Eisenstein triangle and chordless four-cycle.**
+    The historical name records the minima checked separately by Probe 18. This theorem
+    establishes the following properties of the displayed witnesses.
     1. Primary Eisenstein prime certification for `πE7, πE13, πE19, πE37, πE43, πE61`;
-    2. `{13, 19, 43}` (minimal negative cubic-matching triangle by both largest prime and sum):
-       all 3 edges are mutual cubic nonresidues, `[ρ_3(19·43; 13), ρ_3(13·43; 19), ρ_3(13·19; 43)]
+    2. `{13, 19, 43}` is a negative triangle.\n       all 3 edges are mutual cubic nonresidues, `[ρ_3(19·43; 13), ρ_3(13·43; 19), ρ_3(13·19; 43)]
        = [-1, +1, +1]`, and `m3 19 πE13 πE19 * m3 43 πE19 πE43 * m3 43 πE13 πE43 = -1`;
-    3. `7 → 37 → 13 → 61 → 7` (minimal chordless negative 4-cycle by largest prime `61`):
-       all 4 cycle edges `(7, 37)`, `(37, 13)`, `(13, 61)`, `(61, 7)` are mutual cubic nonresidues,
+    3. `7 → 37 → 13 → 61 → 7` is chordless and negative.\n       all 4 cycle edges `(7, 37)`, `(37, 13)`, `(13, 61)`, `(61, 7)` are mutual cubic nonresidues,
        **both** diagonals fail mutual cubic nonresiduacity (`13^2 ≡ 1 (mod 7)` and
        `37^20 ≡ 1 (mod 61)`, so the induced subgraph on `{7, 37, 13, 61}` contains **zero**
        triangles), `[ρ_3(61·37; 7), ρ_3(7·13; 37), ρ_3(37·61; 13), ρ_3(13·7; 61)] = [-1, -1, +1, -1]`,

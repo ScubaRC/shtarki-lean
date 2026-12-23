@@ -1,30 +1,139 @@
-# Mark XIII (`v4.0.0-rc` · RC2 Self-Referee Hardened) · Eisenstein $\mathbb{Z}[\omega]$ Cubic Cycle Holonomy, Arbitrary-Prime-List Big-Witt $\Lambda$-Hypercube, Frobenius Descent, & Möbius Galois Descent in Lean 4.34.1
+# Mark XIII RC3 · Cycle holonomy, Frobenius and Witt descent
 
-[Module 30: Frobenius Descent & Inert Mirror](ShtarkiFrobeniusDescent.lean) · [Module 31: Eisenstein `ℤ[ω]` Cubic Reciprocity & Cycle Holonomy](ShtarkiEisensteinCubicHolonomy.lean) · [Module 32: Multi-Leg `2^n` Big-Witt Hypercube & Möbius Galois Descent](ShtarkiMultiLegLambdaAndMonodromy.lean) · [Mark XIII Audit](CheckMarkXIII.lean) · [Probe 18](probes/mark13_two_field_cycle_holonomy_probe.py) · [Two-Field Note (`.tex`)](paper/two_field_cycle_holonomy_note.tex) · [Two-Field Note (`.pdf`)](paper/two_field_cycle_holonomy_note.pdf) · [Standalone `Mathlib4` PR Module](mathlib4_pr/RationalQuarticReciprocityAndHolonomy.lean) · [AI Verification Paper (`.pdf`)](paper/adversarial_multi_agent_math_verification.pdf)
+[Two-field note](paper/two_field_cycle_holonomy_note.pdf) ·
+[Verification case study](paper/adversarial_multi_agent_math_verification.pdf) ·
+[Probe 18](probes/mark13_two_field_cycle_holonomy_probe.py) ·
+[Lean audit](CheckMarkXIII.lean) · [Mathlib staging guide](mathlib4_pr/MATHLIB4_PR_GUIDE.md)
 
-`Mark XIII` (`v4.0.0-rc`) extends the frozen `v3.0.0` (`Mark XII`, Zenodo DOI `10.5281/zenodo.25555458`) release **additively** (zero lines modified across all `36` frozen `Mark X + Mark XI + Mark XII` library modules) with three new `Lean 4.34.1` library modules (`4,609` lines, `571` owned kernel declarations / `384` theorems), one unified 19-module transitive audit ([`CheckMarkXIII.lean`](CheckMarkXIII.lean), `47` required endpoint theorems), one standalone zero-`Shtarki`-import `Mathlib4` upstream PR module ([`mathlib4_pr/RationalQuarticReciprocityAndHolonomy.lean`](mathlib4_pr/RationalQuarticReciprocityAndHolonomy.lean), `1,762` lines), one two-field Python falsification & verification probe ([`probes/mark13_two_field_cycle_holonomy_probe.py`](probes/mark13_two_field_cycle_holonomy_probe.py)), and two companion manuscripts (`paper/`).
+The `v4.0.0-rc` branch adds three Lean 4.34.1 modules to the
+[frozen v3.0.0 library](https://doi.org/10.5281/zenodo.25555458).
+The [base check](scripts/check_mark_xiii_base.py) verifies the tag and ancestry at
+`d849ddf05286239f4d570c4a509b8aac2e1ae602`, the list of 36 old and three new roots,
+and the bytes of all 36 old modules, `lean-toolchain` and `lake-manifest.json`.
 
-Across the entire `19`-module `Mark XI + Mark XII + Mark XIII` mathematical closure, `CheckMarkXIII.lean` certifies **`1,994` owned root declarations** (`1,399` theorems) and **`30,425` reachable kernel declarations** at **`sorryAx = 0`, `Ultrafilter = 0`, `AlgebraicClosure = 0`, and `zorn = 0`**, using only `[propext, Classical.choice, Quot.sound]`.
+| New module | Declarations | Theorems | Checked signatures |
+| --- | ---: | ---: | ---: |
+| [30 · Frobenius descent](ShtarkiFrobeniusDescent.lean) | 27 | 17 | 6 |
+| [31 · Gaussian and Eisenstein walks](ShtarkiEisensteinCubicHolonomy.lean) | 279 | 206 | 20 |
+| [32 · Witt coordinates and monodromy](ShtarkiMultiLegLambdaAndMonodromy.lean) | 265 | 161 | 21 |
+| **Total** | **571** | **384** | **47** |
 
-> **Explicit Scope & Coupling Direction (`One-Way Sheet-Driven Twist + Möbius Galois Descent — Not Multi-Prime Flattening or an Absolute Shtuka`):**  
-> 1. **One-Way Coupling vs. Multi-Leg Non-Flattening:** In `twistedWittTransport`, the quadratic residue walk `relayWalk` drives the Galois involution `wittGaloisConj` ($i \mapsto -i$) across all $2^{|ps|}$ Witt slots while commuting with every prime Frobenius projection $F_p$. **The commuting Witt coordinates do not predict, generate, or flatten `m(p,q)` holonomy**: any closed vertex coboundary on `MultiPrimeWitt ps ℤ[i]` telescopes to the identity regardless of how many $2^{|ps|}$ Witt slots are added (`fourLeg_moebius_descent_and_non_flattening_5_13_41_17`).  
-> 2. **Reverse Algebraic Effect — Möbius Galois Descent ($W_S(\mathbb{Z}[i])^{\text{mon}} = W_S(\mathbb{Z})$):** While positive-holonomy (`+1`) closed walks preserve the entire Gaussian Witt ring `MultiPrimeWitt ps ℤ[i]`, negative-holonomy (`-1`) closed walks (such as the triangle-free chordless 4-cycle `5 → 13 → 41 → 17 → 5`) admit **zero** single-sheet total-space fixed points and filter the Witt fiber by exact **Galois descent**: a 16-slot Witt vector `w : MultiPrimeWitt [17, 41, 13, 5] ℤ[i]` has 1-loop invariant fiber **if and only if** `w` descends uniquely to the rational big-Witt subring `MultiPrimeWitt [17, 41, 13, 5] ℤ`, **if and only if** all 16 division-free Witt coordinates have `.im = 0`, **if and only if** all 16 divisor ghosts have `.im = 0` (`moebius_galois_descent_multiPrimeWitt`, `fourLeg_moebius_descent_and_non_flattening_5_13_41_17`).  
-> 3. **Finite-Prime Scope:** `MultiPrimeWitt ps R` realizes Hesselholt's divisor-set truncated big-Witt ring whenever `ps` consists of pairwise distinct primes (`ps.Nodup`); this repository remains finite-prime algebraic infrastructure and does **not** claim an infinite-prime or archimedean-compactified "absolute shtuka" over $\overline{\operatorname{Spec}\mathbb{Z}}$.
+## What the theorems say
 
----
+### Frobenius on lines and integral blocks
 
-## 1. Summary of New Modules & Honest Scope Boundaries
+The matrix image theorem assumes a ring automorphism and a subset invariant in both
+directions. The line criterion uses a field endomorphism. At an inert prime, keeping
+the line fixed and twisting the row changes the image from zero to the entire field.
+At 7 a witness gives `2i`. The split calculation takes a root in the prime field.
 
-| Module | Lines | Owned Decls (`thmInfo`) | Formalized Mathematics & Explicit Prior-Art / Scope Boundaries |
-| :--- | ---: | ---: | :--- |
-| **[`ShtarkiFrobeniusDescent.lean`](ShtarkiFrobeniusDescent.lean)** *(Module 30)* | `400` | `27` (`17`) | **Frobenius Descent vs. Inert Mirror Rank-Jump (`0`-`zorn`):** Proves `frob_matrix_image_equiv_of_invariant` and `two_dim_line_frob_twist_iff_invariant`. Formalizes why a single 1D oriented line $L_+ = \{(z, iz)\}$ fails Frobenius descent at inert primes $p \equiv 3 \pmod 4$ (`inert_mod4_eq_3_single_line_breaks_frobenius_twist`, plus explicit $p = 7$ $\mathbb{F}_{49}$ `0 → 1` rank-jump witness `inert_p7_single_line_breaks_frobenius_twist`), whereas the 2D integral $\{0, \pm 1\}$ block operators `opJ` ($\mathbb{Z}[i]$) and `opJOmega` ($\mathbb{Z}[\omega]$) descend to $(\mathbb{Z}/p\mathbb{Z})^2$ and commute with $p$-Frobenius at **every** rational prime $p$, recovering disjoint mirror eigensheets $L_+ \oplus L_-$ inside $(\mathbb{Z}[i]/(p))^2$ for all odd $p \neq 2$ (descending individually to $\mathbb{F}_p^2$ at split primes $p \equiv 1 \pmod 4$ and living over $\mathbb{F}_{p^2}^2$ with Frobenius swap $L_+ \leftrightarrow L_-$ at inert primes $p \equiv 3 \pmod 4$; `integral_J_block_frob_descent_and_sheet_recovery`). |
-| **[`ShtarkiEisensteinCubicHolonomy.lean`](ShtarkiEisensteinCubicHolonomy.lean)** *(Module 31)* | `2,116` | `279` (`206`) | **Cyclotomic-Free Eisenstein Cubic Reciprocity, Mutual Cubic-Nonresidue Criterion, & Arbitrary-Cycle Rational Cubic Holonomy:** Proves shared abstract binary signed-cycle regrouping `abstract_signed_cycle_regroup`, the $\mathbb{Z}[i]$ all-cycle score-product identity `gaussian_all_cycle_score_product` (labeled a *score-product identity* on general cycles and *transport holonomy* only on nonsquare cycles) + conjugation-multiplicity walk witness `repeated_walk_5_13_5_41_5_invariant`. Constructs `EisensteinInt` ($\mathbb{Z}[\omega]$), proves the exact cubic Jacobi-sum identity `jacobi3E_eq_gen` ($J(\chi_3,\chi_3) = +\pi_p$ for primary $\pi_p = a + b\omega$, $3 \mid b$, $a \equiv 2 \pmod 3$, via mod-3 Frobenius in `ConvAlg p EisensteinMod3`, zero cyclotomic fields), and discharges classical **Eisenstein cubic reciprocity** (`eisenstein_cubic_reciprocity`; **Ireland–Rosen**, **Lemmermeyer**). Proves that native cubic character evaluation defines a symmetric reversible place bijection **iff** adjacent primes $p, q \equiv 1 \pmod 3$ are *mutually* cubic nonresidues ($p^{(q-1)/3} \not\equiv 1 \pmod q$ and $q^{(p-1)/3} \not\equiv 1 \pmod p$; `eisenstein_mutual_cubic_nonresidue_iff_reversible_match`), factors $m_3(\pi_p, \pi_q) = -\mu_p(q)\mu_q(p)$ (`eisenstein_pair_sign_factorization`), proves the **closed-form arbitrary-cycle rational cubic holonomy formula** $\prod_i m_3(\pi_i, \pi_{i+1}) = \prod_i \rho_3(P_{i-1}P_{i+1}; P_i)$ (`eisenstein_arbitrary_cycle_rational_cubic_holonomy`, `eisenstein_triangle_rational_cubic_holonomy`; "no prior statement found"), and certifies minimal witnesses `{13, 19, 43}` and chordless `7 → 37 → 13 → 61 → 7` (`eisenstein_minimal_witnesses_13_19_43_and_7_37_13_61`). Scope note: among imaginary quadratic fields only $\mathbb{Q}(i)$ and $\mathbb{Q}(\omega)$ carry extra global roots of unity required by this primary-generator mechanism; two-variable asymptotic pair density (`16,483 / 36,585 = 45.05%` vs. fixed-prime `4/9`) is empirical, not a Lean theorem. |
-| **[`ShtarkiMultiLegLambdaAndMonodromy.lean`](ShtarkiMultiLegLambdaAndMonodromy.lean)** *(Module 32)* | `2,093` | `265` (`161`) | **Arbitrary-Prime-List $2^n$-Slot Big-Witt $\Lambda$-Hypercube, 16-Slot 4-Leg Coordinates, Galois-Twisted Monodromy, & Möbius Galois Descent:** Formalizes structurally recursive `MultiPrimeWitt ps R` for any finite prime list `ps : List ℕ` (realizing **Hesselholt**'s divisor-set truncated big-Witt ring / **Borger**'s finite-prime $\Lambda$-ring fragment when `ps.Nodup`) with functoriality (`multiPrimeWitt_map`), $2^n$-slot ghost homomorphism `multiGhostHom` (`multiPrimeWitt_ghostTuple`), torsion-free ghost injectivity `multiGhost_injective_gaussian`, and arbitrary multi-leg Frobenius commutation `multi_leg_frobenius_commute`. Proves division-free 16-slot 4-prime coordinates and all 16 ghost identities (`fourPrimeCoordinates`, `topHypercubeShift_spec`, `fourLegHypercube_equiv_and_ghosts`). Constructs one-way sheet-driven Galois-twisted Witt transport `twistedWittTransport` via `wittGaloisConj` (`wittGaloisConj_commutes_with_frobenius`, `twistedWittTransport_functorial_and_frob_equivariant`), welds the chordless 4-cycle **`5 → 13 → 41 → 17 → 5`** (`chordless_four_leg_hypercube_monodromy_5_13_41_17`), and proves **Möbius Galois Descent & Multi-Leg Non-Flattening** (`intToMultiPrimeWitt_injective`, `moebius_galois_descent_multiPrimeWitt`, `fourLeg_moebius_descent_and_non_flattening_5_13_41_17`): negative-holonomy loops admit no single-sheet fixed point, cut the 1-loop invariant Witt fiber from $W_{ps}(\mathbb{Z}[i])$ down to $W_{ps}(\mathbb{Z})$ (`↔` all 16 coordinates `.im = 0` `↔` all 16 ghosts `.im = 0`, annihilating `1 + i` while preserving its Galois trace), and cannot be flattened by any vertex coboundary regardless of how many Witt slots are added. |
-| **[`mathlib4_pr/RationalQuarticReciprocityAndHolonomy.lean`](mathlib4_pr/RationalQuarticReciprocityAndHolonomy.lean)** *(Standalone `Mathlib4` PR)* | `1,762` | Standalone (`0` `Shtarki*` imports) | **Pure `Mathlib4` Upstream Module (`≤ 100` cols, `--wfail`):** Proves `GaussianInt.quadratic_reciprocity_of_even_im`, `GaussianInt.universal_quartic_pair_law`, `Nat.Prime.burde_rational_quartic_reciprocity`, and `Nat.Prime.nonsquare_cycle_quartic_holonomy` directly against Mathlib's `jacobiSym`. |
+On `GaussianMod p × GaussianMod p` both integral blocks commute with coordinatewise
+Frobenius at every prime and satisfy `J² = −I` and `Jω² + Jω + I = 0`. The eigensheet
+decomposition concerns Gaussian `J` for `p ≠ 2`. Its positive oriented line has
+eigenvalue `−i`. There is no general splitting assertion here for the companion block.
 
----
+### Two kinds of closed walk
 
-## 2. Transitive Kernel Audit Ladder (`CheckRelease` → `CheckMarkXII` → `CheckMarkXIII`)
+**Adjacent primes must be distinct, including the closing edge.** Generators may
+depend on the visit. Nonadjacent repetitions are allowed.
+
+* In the Gaussian case, `gaussian_all_cycle_score_product` regroups factors directly in
+  `ℤ[i]`. On square edges the two places tie. On nonsquare edges the matching is
+  reversible, and the frozen Mark XII theorem gives the rational quartic product.
+  The endpoint laws and `repeated_walk_5_13_5_41_5_invariant` are formal.
+  The note deduces that conjugating every visit to one prime multiplies the product
+  by `(−1)^d`, counting nonsquare incidences with multiplicity. On simple cycles,
+  invariance under all prime flips forces constant edge labels. Flipping one visit
+  can differ from flipping all visits to that prime.
+* For supplied primary Eisenstein generators of distinct split prime norms,
+  `jacobi3E_eq_gen` fixes the sign `J = +π` by convolution and reduction modulo 3.
+  Cubic reciprocity yields the matching criterion in both directions. On mutual
+  cubic nonresidue edges the sign is `−μₚ(q)μ_q(p)`. The cycle proof invokes
+  `abstract_signed_cycle_regroup`, an integer product identity. A vertex contributes
+  `+1` exactly when the product of its neighbors is a cube. The character tests here
+  apply to units. The checker includes the adjacent-7 counterexample to omitting
+  distinctness.
+* Lean certifies the witnesses `(13,19,43)` and `7 → 37 → 13 → 61 → 7`.
+  Probe 18 establishes minimality by finite search. The negative triangle uniquely
+  minimizes maximum and sum. The negative chordless quadrilateral uniquely minimizes
+  maximum, up to rotation and reversal.
+
+### Witt coordinates and the direction of transport
+
+`MultiPrimeWitt ps R` iterates `Short` for any finite prime list. Its ghosts use
+Boolean selections. For `[p,p]` there are four selections but three divisors of `p²`.
+The divisor-set interpretation requires `ps.Nodup`. An all-length comparison with a
+separate divisor-set functor and order independence remain outside the proof.
+
+`multi_leg_frobenius_commute` commutes the first two projections over an arbitrary
+tail. `frobAfter_map` gives naturality at a specified position.
+`fourLegHypercube_equiv_and_ghosts` assumes pairwise distinct `p,q,r` and `s`
+coprime to `pqr`. For the order `[s,r,q,p]` it gives a type equivalence and all 16
+ghost formulas over any commutative ring. Coordinate operations need not be
+pointwise. The top shift evaluates a classically chosen integral polynomial without
+division in the base ring. Ghost injectivity is proved for Gaussian integers.
+
+`relayWalk` determines whether `twistedWittTransport` applies identity or conjugation.
+The transport theorem gives composition and Frobenius equivariance. Restriction
+compatibility follows separately from `resAfter_map`. No prediction of the edge sign
+from Witt carries is needed or ruled out in general.
+
+`moebius_galois_descent_multiPrimeWitt` assumes the relay outcome. The walk may be
+open and its vertices need have no relation to the prime list. A preserved sheet fixes
+the full Gaussian fiber. A flip has no fixed pair `(sheet,w)`. The fiber alone fixes
+exactly the vectors with a unique integral preimage, equivalently those whose ghosts
+all have zero imaginary part.
+
+For `5 → 13 → 41 → 17 → 5` the computed edges give a flip, and the fixed fiber is
+also characterized by the 16 Witt coordinates having zero imaginary part. One lap
+moves a base ghost from `1+i` to `1−i`. The trace is fixed and two laps restore the
+vector. A four-step vertex coboundary telescopes on any prime list. The concrete
+one-lap map differs from every such coboundary on `ps4 = [17,41,13,5]`.
+
+## Reproducing the papers
+
+Run `python3 probes/mark13_two_field_cycle_holonomy_probe.py`. The standard-library
+probe evaluates the two directions separately, checks 542 cubic Jacobi sums, exercises
+repeated visits and enumerates simple cycles of lengths 3 through 7 up to rotation
+and reversal. It checks every row in Table 1 of the [note](paper/two_field_cycle_holonomy_note.tex).
+
+| Sample | Negative | Total |
+| --- | ---: | ---: |
+| Nonsquare triangles through 4,000 | 208,865 | 417,239 |
+| Nonsquare simple cycles through 97 | 1,599 | 3,267 |
+| Mutual cubic triangles through 4,000 | 148,638 | 298,544 |
+| Mutual cubic simple cycles through 103 | 1,315 | 2,614 |
+
+The observed mutual cubic fraction is 16,483 of 36,585 pairs. The note's `4/9`
+density argument fixes one split prime. The two-variable asymptotic remains open.
+Opposite signs with the same residues modulo 8 disprove determination by those residues.
+
+The controls specify edge conditions, generator choices, candidate functions and both
+directions. Reversible quadratic matching occurs in the Eisenstein sample.
+The Gaussian quartic control changes sign on reversal for 2,895 of 5,453 triangles.
+RC3 replaces the undocumented 208-triangle relative sample with a deterministic
+minimum-height lift search for all 129 primes congruent to 1 modulo 8 through 4,000.
+It yields 43,543 triangles, with 16,266 sign changes under reversal.
+
+The [retrospective case study](paper/adversarial_multi_agent_math_verification.tex)
+distinguishes source evidence from the author's account of the review. Probe 18
+recounts the carry predicates and the bounded carrier search with and without the
+fixed place. It also reproduces the quadratic control at both prime bounds, 600
+and 4,000.
+
+Build the PDFs with `bash scripts/build_mark_xiii_papers.sh`. Use `--check` for a
+byte comparison on the same TeX distribution and fonts (pdfTeX 1.40.26, TeX Live
+2025/dev on Debian, Latin Modern and microtype). Each paper builds in three passes.
+
+## Transitive kernel audits
+
+[CI](.github/workflows/verify.yml) checks 47 distinct theorem names, their module
+owners and the [signature snapshot](ci/MarkXIIISignatures.txt). It follows proof
+dependencies from the Gaussian score product, the cubic cycle formula and the
+four-prime descent theorem. The full audit separately follows declaration types
+and values, including private proofs. Allowed axioms are `Quot.sound`,
+`Classical.choice` and `propext`. The four tests below match reachable names
+case-insensitively. They cannot detect an equivalent argument under other names.
 
 | Transitive Kernel Audit | Audited Modules | Owned Roots (`thmInfo`) | Reachable Kernel Decls | `sorryAx` / `Ultrafilter` / `AlgebraicClosure` / `zorn` |
 | :--- | ---: | ---: | ---: | :---: |
@@ -32,3 +141,23 @@ Across the entire `19`-module `Mark XI + Mark XII + Mark XIII` mathematical clos
 | `CheckExtensions.lean` (`+ ShtarkiTwoLegExtensions`) | `11` | `828` (`586`) | `27,778` | `0 / 0 / 0 / 0` |
 | `CheckMarkXII.lean` (`+ 5 Mark XII modules`, `42` checks) | `16` | `1,423` (`1,015`) | `29,807` | `0 / 0 / 0 / 0` |
 | **`CheckMarkXIII.lean` (`+ 3 Mark XIII modules`, `47` new checks)** | **`19`** | **`1,994` (`1,399`)** | **`30,425`** | **`0 / 0 / 0 / 0`** |
+
+The [standalone proof](mathlib4_pr/RationalQuarticReciprocityAndHolonomy.lean)
+and its three staged modules compile in isolation from Shtarki. The direct
+convolution argument uses finite rings. Standard Mathlib reciprocity dependencies
+reach algebraic closures, cyclotomic constructions and Zorn's lemma. These
+standalone roots are outside the table.
+
+To reproduce the RC3 checks with full Git history, tags, Python 3.11+ and the pinned
+Lean dependencies, run the following from the repository root.
+
+```bash
+set -euo pipefail
+python3 scripts/check_mark_xiii_base.py
+lake build ShtarkiMaster --wfail
+lake env lean -DwarningAsError=true CheckMarkXIII.lean | tee CheckMarkXIII.log
+sed -n '/^BEGIN MARK XIII SIGNATURES$/,/^END MARK XIII SIGNATURES$/p' CheckMarkXIII.log |
+  diff -u ci/MarkXIIISignatures.txt -
+lake env python3 mathlib4_pr/check_standalone.py
+python3 probes/mark13_two_field_cycle_holonomy_probe.py
+```

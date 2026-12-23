@@ -10,47 +10,25 @@ Clean-room `0`-`sorryAx`, `0`-`Ultrafilter`, `0`-`AlgebraicClosure` `Lean 4.34.1
 monodromy bridge on top of `ShtarkiThreePrimeBigWittCube`, `ShtarkiQuarticTriangleHolonomy`, and
 `ShtarkiFrobeniusDescent`:
 
-1. **General Finite-Prime-List $2^n$-Coordinate Iterated Big-Witt $\Lambda$-Hypercube
-   (`MultiPrimeWitt`, `multiPrimeWitt_map`, `multiPrimeWitt_ghostTuple`,
-   `multi_leg_frobenius_commute`, `fourLegHypercube_equiv_and_ghosts`):**
-   - Defines `MultiPrimeWitt ps R` inductively over any prime list `ps : List ℕ` via iterated
-     length-2 truncations `Short p` (realizing Hesselholt's divisor-set truncated big-Witt ring
-     $W_{D(\prod_{p \in ps} p)}(R)$ whenever the primes in `ps` are pairwise distinct, `ps.Nodup`,
-     as enforced in `fourLegHypercube_equiv_and_ghosts`), equipping `MultiPrimeWitt ps R` with a
-     `CommRing` structure over every `CommRing R` without divisions in `R`;
-   - Builds functorial ring homomorphisms `multiPrimeWittMap ps φ`, recursive $2^{|ps|}$-slot
-     ghost ring homomorphisms `multiGhostHom ps`, and arbitrary-depth Frobenius leg maps
-     `frobAfter pre p rest` (`frobHead`, `frobSecond`), proving universal Frobenius commutativity
-     (`multi_leg_frobenius_commute`) and definitional 3-prime cube face recovery;
-   - Constructs division-free 16-slot integral polynomial coordinates
-     `fourPrimeCoordinates : FourPrimeWitt R p q r s ≃ (Fin 16 → R)` reproducing all 16 divisor
-     ghost polynomials `{1, p, q, r, s, pq, pr, ps, qr, qs, rs, pqr, pqs, prs, qrs, pqrs}` on top
-     of `cubeCoordinates` without duplicating 3-prime faces.
-2. **Galois-Twisted Multi-Leg Witt Monodromy on the 16-Slot Chordless 4-Cycle `5 → 13 → 41 → 17 → 5`
-   (`wittGaloisConj`, `wittGaloisConj_commutes_with_frobenius`, `twistedWittTransport`,
-   `chordless_four_leg_hypercube_monodromy_5_13_41_17`):**
-   - Lifts `galoisConjG = starRingEnd G` on `G = ℤ[i]` functorially to a strict ring involution
-     `wittGaloisConj ps` on `MultiPrimeWitt ps G` that commutes identically with all restriction
-     maps, all Frobenius leg operators, and `star` on all $2^{|ps|}$ ghost components;
-   - Defines the one-way sheet-driven `ℤ/2ℤ` Galois-twisted transport `twistedWittTransport`
-     along signed graph walks via `relayWalk` (explicit scope boundary: `relayWalk` drives
-     `wittGaloisConj` on negative-holonomy loops — the commuting Witt coordinates do **not**
-     predict or flatten `m(p,q)` holonomy), proving walk-concatenation functoriality,
-     ring-structure preservation, and Frobenius equivariance at every hop;
-   - Proves **Möbius Galois Descent & Multi-Leg Non-Flattening**
-     (`multiGhost_injective_gaussian`, `intToMultiPrimeWitt_injective`,
-     `moebius_galois_descent_multiPrimeWitt`,
-     `fourLeg_moebius_descent_and_non_flattening_5_13_41_17`): around any negative-holonomy closed
-     walk (such as `5 → 13 → 41 → 17 → 5`), no total-space single-sheet fixed point exists, a
-     Witt fiber `w : MultiPrimeWitt ps ℤ[i]` is 1-loop monodromy-invariant **if and only if** it
-     descends uniquely to the rational big-Witt subring `MultiPrimeWitt ps ℤ` (equivalently, all
-     16 division-free Witt coordinates and all 16 divisor ghosts have `.im = 0`), and no vertex
-     coboundary on any $2^{|ps|}$-slot Witt hypercube can flatten negative-loop monodromy;
-   - Instantiates on `CHARLIE`'s chordless 4-cycle `5 → 13 → 41 → 17 → 5` (`ps = [17, 41, 13, 5]`,
-     16 ghost slots, zero induced nonsquare triangles, holonomy `-1`), certifying nontrivial 1-loop
-     `wittGaloisConj` sheet-flip monodromy (`1 + i ↦ 1 - i ≠ 1 + i` on the base ghost while
-     commuting with `F_5, F_13, F_41, F_17`), exact 2-loop identity restoration, 4-leg `[0, 1]`
-     continuous scalar balance, and all-prime `{0, ±1}` `J`-block Frobenius descent.
+1. `MultiPrimeWitt ps R` iterates `Short p` on a finite list of primes. The construction,
+   functorial maps and Boolean-indexed ghost homomorphism allow repeated primes. The usual
+   interpretation by divisors of the product needs `ps.Nodup`. The all-length comparison
+   with a separately defined divisor-set Witt functor lies outside these theorems.
+   `multi_leg_frobenius_commute` compares the first two projections over an arbitrary tail.
+   `frobAfter` operates at any specified position. For four distinct primes the triangular
+   coordinate bijection gives all sixteen divisor ghost formulas. Its top shift evaluates
+   a chosen integral polynomial without dividing in `R`.
+2. For `G = ℤ[i]`, `relayWalk` computes the sheet change from the signed walk. This is the
+   input to the fiber action, which is either identity or `wittGaloisConj`. Transport composes
+   under concatenation, preserves ring operations and commutes with `frobAfter`. No criterion
+   for predicting signs from arbitrary additional data is asserted.
+3. `moebius_galois_descent_multiPrimeWitt` treats every prime list. A sheet flip precludes a
+   fixed pair. The fixed vectors in the fiber are exactly the unique images of integral
+   vectors, equivalently those with real ghosts. A preserved sheet fixes the whole fiber.
+   On the chordless route `5 → 13 → 41 → 17 → 5` we also test all sixteen Witt coordinates.
+   One lap sends the witness's base ghost `1 + i` to `1 - i`, and two laps restore it.
+   The four-step vertex coboundary telescopes on any prime list. On `ps4` this rules out
+   equality with the actual one-lap fiber map.
 -/
 
 set_option autoImplicit false
@@ -1349,8 +1327,8 @@ def twistedWittTransportHom (ps : List ℕ) [PrimeList ps] {V : Type*}
   sheetTwistHom ps (relayWalk m u₀ L sheet != sheet)
 
 /-- `twistedWittTransport` preserves Witt ring structure (`0, 1, +, *`), composes functorially
-    along concatenated walks (`L₁ ++ L₂`), and commutes with every restriction and Frobenius leg
-    operator at every hop and along every walk. -/
+    along concatenated walks (`L₁ ++ L₂`), and commutes with Frobenius at each position.
+    For restrictions the corresponding naturality statement is `resAfter_map`. -/
 theorem twistedWittTransport_functorial_and_frob_equivariant {V : Type*} :
     (∀ (ps : List ℕ) [PrimeList ps] (m : V → V → ℤ)
         (u₀ : V) (L : List V) (sheet : Bool) (w₁ w₂ : MultiPrimeWitt ps G),
@@ -1823,24 +1801,11 @@ private theorem wittGaloisConj_eq_self_iff_mem_int :
         ⟨wℤ'.b, rfl⟩
       exact Short.ext ha hb
 
-/-- **Möbius Galois Descent Theorem on `MultiPrimeWitt ps ℤ[i]`
-    (`moebius_galois_descent_multiPrimeWitt`):**
-    Separates flat (`+1`) vs. negative-holonomy (`-1`) walks on any $2^{|ps|}$-slot multi-prime
-    big-Witt hypercube:
-    1. **Total-Space Möbius No-Fixed-Point on Negative Walks (`relayWalk m u₀ L sheet = !sheet`):**
-       No pair `(sheet, w) ∈ Bool × MultiPrimeWitt ps ℤ[i]` returns to the same total state after
-       one traversal;
-    2. **4-Way Exact Fiber Monodromy Galois Descent (`↔`):** On any negative-holonomy walk, the
-       following four conditions on `w : MultiPrimeWitt ps ℤ[i]` are **equivalent**:
-       - `(a)` 1-loop fiber monodromy invariance `(twistedWittTransport ps m u₀ L sheet w).2 = w`;
-       - `(b)` Galois involution invariance `wittGaloisConj ps w = w`;
-       - `(c)` unique descent `∃! wℤ : MultiPrimeWitt ps ℤ, intToMultiPrimeWitt ps wℤ = w` to the
-         rational big-Witt subring $W_{ps}(\mathbb{Z})$;
-       - `(d)` purely rational ghost readings `(multiGhost ps w sel).im = 0` across all $2^{|ps|}$
-         divisor slots;
-    3. **Positive-Holonomy Contrast (`relayWalk m u₀ Lpos sheet = sheet`):**
-       On any flat (`+1`) walk, `twistedWittTransport ps m u₀ Lpos sheet w = (sheet, w)` fixes
-       the **entire** Gaussian Witt ring `MultiPrimeWitt ps ℤ[i]`. -/
+/-- Descent for a walk on any vertex type and any list of primes.
+    A sheet flip rules out fixed pairs `(sheet, w)`. The fiber value is unchanged exactly
+    when `w` is fixed by conjugation, equivalently when `w` has a unique integral preimage
+    or every Boolean-indexed ghost has zero imaginary part. If the sheet is preserved,
+    every fiber value is fixed. The walk need not be closed. -/
 theorem moebius_galois_descent_multiPrimeWitt (ps : List ℕ) [PrimeList ps] {V : Type*}
     (m : V → V → ℤ) (u₀ : V) :
     (∀ (L : List V) (sheet : Bool),
@@ -1934,14 +1899,14 @@ private theorem map_standardFourPrimeGhosts {R₁ R₂ : Type} [CommRing R₁] [
        chordless 4-cycle `5 → 13 → 41 → 17 → 5` **if and only if** `w` descends uniquely to
        `MultiPrimeWitt ps4 ℤ`, **if and only if** all 16 division-free Witt coordinates have
        `.im = 0`, **if and only if** all 16 divisor ghosts `{1, 5, ..., 5·13·41·17}` have `.im = 0`;
-    2. **Non-Rational Annihilation vs. Galois-Trace Descent Witness:** `w0_base_1_plus_i` has no
+    2. **Moved vector and invariant Galois trace.** `w0_base_1_plus_i` has no
        preimage in `MultiPrimeWitt ps4 ℤ`, whereas its Galois trace
        `w0_base_1_plus_i + wittGaloisConj ps4 w0_base_1_plus_i` is 1-loop monodromy-invariant and
        descends uniquely to `MultiPrimeWitt ps4 ℤ`;
     3. **Multi-Leg Vertex-Coboundary Non-Flattening Boundary:** For **any** prime list `ps`, any
        4-step closed vertex coboundary `(Φ 0)⁻¹ ∘ (Φ 3) ∘ (Φ 3)⁻¹ ∘ (Φ 2) ∘ (Φ 2)⁻¹ ∘ (Φ 1) ∘ (Φ 1)⁻¹ ∘ (Φ 0)`
-       telescopes to the identity on `MultiPrimeWitt ps ℤ[i]`, so adding Witt carry slots alone
-       can **never** realize or flatten the nontrivial 1-loop monodromy of `5 → 13 → 41 → 17 → 5`. -/
+       telescopes to the identity on `MultiPrimeWitt ps ℤ[i]`. At `ps4` such a coboundary
+       cannot equal the nontrivial one-loop monodromy of `5 → 13 → 41 → 17 → 5`. -/
 theorem fourLeg_moebius_descent_and_non_flattening_5_13_41_17 :
     let coordsG := fourPrimeCoordinates 5 13 41 17
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) G

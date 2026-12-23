@@ -6,7 +6,7 @@ verification & falsification suite for Shtarki Mark XII (`v3.0.0`):
 1. Universal Euclidean dot-product Gaussian quadratic reciprocity:
    `m(p, q) = ((ac + bd)/q) = ((ac + bd)/p) = m(q, p)` across all 36,046 unordered
    split-prime pairs `p < q <= 4,000` (72,092 directed checks).
-2. Unconditional nonsquare pair law `m(p, q) = -lambda_p(q) * lambda_q(p)` across all
+2. Closed-form nonsquare pair law `m(p, q) = -lambda_p(q) * lambda_q(p)` across all
    18,295 nonsquare edges `<= 4,000` + Burde (1969) rational quartic reciprocity
    `(p/q)_4 * (q/p)_4 = m(p, q)` across all 17,751 square edges `<= 4,000`.
 3. Arbitrary closed-cycle rational quartic holonomy law
@@ -241,6 +241,55 @@ def main() -> None:
             opt_masks.append(mask)
     assert min_mis == 7 and opt_masks == [635]
 
+    # Deterministic greedy edge-disjoint negative-triangle packing on 269-prime nonsquare graph
+    avail_mask = [0] * len(split4)
+    pos_mask = [0] * len(split4)
+    for i, p in enumerate(split4):
+        am = 0
+        pm = 0
+        for j in range(i + 1, len(split4)):
+            q = split4[j]
+            if (p, q) in edge_sign:
+                bit = 1 << j
+                am |= bit
+                if edge_sign[(p, q)] == 1:
+                    pm |= bit
+        avail_mask[i] = am
+        pos_mask[i] = pm
+
+    packed_neg_tris: list[tuple[int, int, int]] = []
+    for i in range(len(split4)):
+        rem_j = avail_mask[i]
+        while rem_j:
+            lsb_j = rem_j & -rem_j
+            rem_j ^= lsb_j
+            j = lsb_j.bit_length() - 1
+            if not (avail_mask[i] & lsb_j):
+                continue
+            common_k = avail_mask[i] & avail_mask[j]
+            if not common_k:
+                continue
+            xor_ij = pos_mask[i] ^ pos_mask[j]
+            if pos_mask[i] & lsb_j:
+                neg_k = common_k & xor_ij
+            else:
+                neg_k = common_k & ~xor_ij
+            if neg_k:
+                lsb_k = neg_k & -neg_k
+                k = lsb_k.bit_length() - 1
+                avail_mask[i] ^= lsb_j | lsb_k
+                avail_mask[j] ^= lsb_k
+                packed_neg_tris.append((split4[i], split4[j], split4[k]))
+
+    used_edges_check: set[tuple[int, int]] = set()
+    for p, q, r in packed_neg_tris:
+        assert p < q < r
+        assert edge_sign[(p, q)] * edge_sign[(q, r)] * edge_sign[(p, r)] == -1
+        for u, v in ((p, q), (q, r), (p, r)):
+            assert (u, v) in edge_sign and (u, v) not in used_edges_check
+            used_edges_check.add((u, v))
+    assert len(packed_neg_tris) == 5273
+
     # 5. DELTA Eisenstein Z[omega] (p = 1 mod 12) negative control (4 = 2*2 vs 6 = 2*3)
     p12 = [p for p in split4 if p % 3 == 1 and p <= 600]
     egens = {p: primary_eisenstein(p) for p in p12}
@@ -359,24 +408,33 @@ def main() -> None:
             q4_adj[q][p] = s_qp
     assert q4_pairs == 4324 and q4_sym == 3164
 
-    # 8. CHARLIE Module 33: Bounded global-carrier height-34 uniqueness & held-out q=17 prediction
-    cands = []
+    # 8. CHARLIE Module 33: Labeled vs. unlabeled height-34 carrier recovery & encoded q=17 readout
+    cands_labeled = []
+    cands_unlabeled_3 = []
+    cands_unlabeled_4 = []
     for a in range(-34, 35):
         for b in range(-34, 35):
-            if a * a + b * b <= 34 * 34:
+            if a * a + b * b <= 34 * 34 and (a + 3 * b) % 5 == 0:
+                if (a + 5 * b) % 13 == 11 and (a + 22 * b) % 97 == 15:
+                    cands_labeled.append((a, b))
                 if (
-                    (a + 3 * b) % 5 == 0
-                    and (a + 5 * b) % 13 == 11
-                    and (a + 22 * b) % 97 == 15
+                    ((a + 5 * b) % 13 == 11 or (a - 5 * b) % 13 == 11)
+                    and ((a + 22 * b) % 97 == 15 or (a - 22 * b) % 97 == 15)
                 ):
-                    cands.append((a, b))
-    assert cands == [(12, 31)]
+                    cands_unlabeled_3.append((a, b))
+                    if (a + 12 * b) % 29 == 7 or (a - 12 * b) % 29 == 7:
+                        cands_unlabeled_4.append((a, b))
+    assert cands_labeled == [(12, 31)]
+    assert cands_unlabeled_3 == [(-7, -1), (12, 31)]
+    assert cands_unlabeled_4 == [(12, 31)]
     assert [(12 + t * 31) % 17 for t in (4, 13)] == [0, 7]
 
     print(
-        "PROBE 17 PASS: 36046/36046 QR & pair laws, 3267/3267 cycles (len 3..7), "
-        "7/32 frustration optimum, Z[omega] & quartic-level controls (4324 pairs, 3164 sym), "
-        "height-34 carrier recovery (12+31i -> 17), 2549->5 depth-3, 1015/1543 carry-power."
+        f"PROBE 17 PASS: 36046/36046 QR & pair laws, 3267/3267 cycles (len 3..7), "
+        f"7/32 frustration optimum ({len(packed_neg_tris)} greedy disjoint neg triangles <= 4000), "
+        f"Z[omega] & quartic-level controls (4324 pairs, 3164 sym), "
+        f"height-34 labeled/unlabeled carrier recovery (12+31i & -7-i -> 29 singleton), "
+        f"2549->5 depth-3, 1015/1543 carry-power."
     )
 
 

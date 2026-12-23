@@ -36,7 +36,7 @@ run_cmd do
     `ShtarkiWittDepthAndSelection.depth2_blind_2549_5,
     `ShtarkiWittDepthAndSelection.depth3_2549_5_resolved,
     `ShtarkiWittDepthAndSelection.separation_not_synchronization_5_13_17,
-    -- Module 27: Unconditional quartic pair law, arbitrary-cycle holonomy, double cover & frustration
+    -- Module 27: Closed-form quartic pair law, arbitrary-cycle holonomy, double cover & frustration
     `ShtarkiQuarticTriangleHolonomy.charlie_quartic_reciprocity_cancellation,
     `ShtarkiQuarticTriangleHolonomy.jacobi4G_sq_eq_gen_sq,
     `ShtarkiQuarticTriangleHolonomy.universal_quartic_pair_law,

@@ -11,7 +11,7 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{A Rational Quartic Cycle-Holonomy Formula for Pairwise-Nonresidue Primes $\equiv 1 \pmod{4}$}
+\title{A Rational Quartic Holonomy Formula for Closed Nonsquare Cycles of Primes Congruent to $1 \pmod{4}$}
 \author{Timothy E.\ Herbin\\
 \small Scuba Research Collective (ScubaRC) \quad \texttt{ORCID: 0009-0003-3707-1216}}
 \date{December 2026}
@@ -49,7 +49,7 @@ In particular, for a pairwise-nonresidue triangle $(p, q, r)$,
 $c(p, q, r) = m(p, q) m(q, r) m(p, r) = (p q / r)_4 (q r / p)_4 (p r / q)_4$.
 \end{theorem}
 
-Replacing $\pi_j$ by $\overline{\pi}_j$ negates both incident edge signs $m(p_{j-1}, p_j)$ and $m(p_j, p_{j+1})$, leaving the cycle product $C(p_0, \dots, p_{k-1})$ invariant. Classical trilinear symbols such as Rédei's symbol $[p_1, p_2, p_3]$ (\cite{stevenhagen2021}) and Morishita's Milnor triple link invariants require pairwise Legendre symbols to equal $+1$ (pairwise unlinked primes); Theorem~\ref{thm:cycle} addresses the pairwise-nonresidue case via a purely local product of rational quartic symbols. (No prior statement of \eqref{eq:cycle} was found by the author, though the deduction from Gaussian quartic reciprocity is elementary and we welcome pointers to earlier appearances in the reciprocity literature.)
+Replacing $\pi_j$ by $\overline{\pi}_j$ negates both incident edge signs $m(p_{j-1}, p_j)$ and $m(p_j, p_{j+1})$, leaving the cycle product $C(p_0, \dots, p_{k-1})$ invariant. Classical trilinear symbols such as Rédei's symbol $[p_1, p_2, p_3]$ (\cite{stevenhagen2021}) and Morishita's Milnor triple link invariants require pairwise Legendre symbols to equal $+1$ (pairwise unlinked primes), while the rational quartic reciprocity and multi-prime residuacity literature of Fr\"ohlich, Burde, Leonard--Williams, and Evans (\cite{frohlich1959,burde1969,leonardwilliams1979,evans1989}) treats rational quartic symbols on square edges $(p/q) = +1$; Theorem~\ref{thm:cycle} evaluates the closed-cycle product in the complementary adjacent-nonsquare regime $(p_j / p_{j+1}) = -1$ via one rational quartic symbol per vertex. (No prior statement of \eqref{eq:cycle} was found by the author, though the deduction from Gaussian quartic reciprocity is elementary and we welcome pointers to earlier appearances in the reciprocity literature.)
 
 \section{Short Proof and Concrete Examples}
 
@@ -66,7 +66,7 @@ Let $\alpha, \beta \in \mathbb{Z}[i]$ be primary associates in $\{\pm \pi_p\}$ a
   \chi_4(p; \beta)\,\chi_4(q; \alpha) \;=\; (A B)(C D) \;=\; (\varepsilon^2 C \overline{D})(C D) \;=\; C^2 \;=\; A^2 \;=\; m(p, q).
 \]
 On a nonsquare edge, $\chi_4(q;\alpha) = \lambda_p(q) i$ and $\chi_4(p;\beta) = \lambda_q(p) i$, so $m(p, q) = (\lambda_q(p) i)(\lambda_p(q) i) = -\lambda_p(q)\lambda_q(p)$.
-(In our Lean formalization, we bypass cyclotomic Gauss sums by working directly in the finite convolution ring $\mathbb{Z}[i][\mathbb{Z}/p\mathbb{Z}]$: the quartic Jacobi sum satisfies $J^2 = \pi_p^2$ by mod-$2$ parity, giving $g_1^{\star q} = (p \pi_p^2)^{(q-1)/4} g_1$ and proving $\chi_{\pi_p}(q)_{t_q} \cdot p^{(q-1)/4} \cdot m(p, q) = 1$ in $\mathbb{F}_q$ unconditionally for all $p \neq q$; on square edges $(p/q) = +1$, the same identity recovers the rational biquadratic reciprocity laws of Fr\"ohlich and Burde, $(p/q)_4 (q/p)_4 = ((a c + b d)/q)$ \cite{frohlich1959,burde1969,lemmermeyer2000}.)
+(In our Lean formalization, we bypass cyclotomic Gauss sums by working directly in the finite convolution ring $\mathbb{Z}[i][\mathbb{Z}/p\mathbb{Z}]$: the quartic Jacobi sum satisfies $J^2 = \pi_p^2$ by mod-$2$ parity, giving $g_1^{\star q} = (p \pi_p^2)^{(q-1)/4} g_1$ and proving $\chi_{\pi_p}(q)_{t_q} \cdot p^{(q-1)/4} \cdot m(p, q) = 1$ in $\mathbb{F}_q$ in closed form for all $p \neq q$; on square edges $(p/q) = +1$, the same identity recovers the rational biquadratic reciprocity laws of Fr\"ohlich and Burde, $(p/q)_4 (q/p)_4 = ((a c + b d)/q)$ \cite{frohlich1959,burde1969,leonardwilliams1979,evans1989,lemmermeyer2000}.)
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:cycle}]
@@ -92,28 +92,30 @@ Modulo $p_j$, $(p_{j-1} p_{j+1})^{(p_j - 1)/4} \equiv (\lambda_{p_j}(p_{j-1}) t_
 \small
 \begin{tabular}{@{}lrrl@{}}
 \toprule
-Regime tested & Sample size & Negative rate & Closed rational cycle law? \\
+Regime tested & Sample size & Negative rate & Tested rational cycle formulas \\
 \midrule
-$\mathbb{Z}[i]$ quadratic matching, $k = 3$ ($\le 4{,}000$) & $417{,}239$ triangles & $50.06\%$ & \textbf{Yes:} $(pq/r)_4(qr/p)_4(pr/q)_4$ ($100\%$) \\
-$\mathbb{Z}[i]$ quadratic matching, $k = 3\dots 7$ ($\le 97$) & $3{,}267$ simple cycles & $49.0\%$ & \textbf{Yes:} $\prod (p_{j-1}p_{j+1}/p_j)_4$ ($100\%$) \\
-$\mathbb{Z}[\omega]$ quadratic matching ($p \equiv 1 \bmod 12$) & $45{,}657$ triangles & $49.76\%$ & \textbf{No:} $\approx 50.0\%$ vs.\ quartic/cubic candidates \\
-$\mathbb{Z}[i]$ quartic-level matching ($(p/q)_4 = -1$) & $5{,}453$ triangles & $50.3\%$ & \textbf{No:} $\approx 49.7\%\text{--}52.8\%$ vs.\ quartic/octic \\
+$\mathbb{Z}[i]$ quadratic matching, $k = 3$ ($\le 4{,}000$) & $417{,}239$ triangles & $50.06\%$ & \textbf{Exact:} $(pq/r)_4(qr/p)_4(pr/q)_4$ ($100\%$) \\
+$\mathbb{Z}[i]$ quadratic matching, $k = 3\dots 7$ ($\le 97$) & $3{,}267$ simple cycles & $49.0\%$ & \textbf{Exact:} $\prod (p_{j-1}p_{j+1}/p_j)_4$ ($100\%$) \\
+$\mathbb{Z}[\omega]$ quadratic matching ($p \equiv 1 \bmod 12$) & $45{,}657$ triangles & $49.76\%$ & Tested quartic/cubic candidates fail ($\approx 50.0\%$) \\
+$\mathbb{Z}[i]$ quartic-level matching ($(p/q)_4 = -1$) & $5{,}453$ triangles & $50.3\%$ & Tested quartic/octic candidates fail ($\approx 49.7\%\text{--}52.8\%$) \\
 \bottomrule
 \end{tabular}
 \caption{Empirical verification and boundary negative controls.}
 \end{table}
 
-\paragraph{Why the Law Is Specific to Quadratic Matching over $\mathbb{Q}(i)$.}
-Lemma~\ref{lem:pair} relies on a residue symbol in $\mathcal{O}_K$ whose \emph{square} is the quadratic matching character ($\chi_4^2 = \chi_2$). Among imaginary quadratic fields $K = \mathbb{Q}(\sqrt{-d})$, $|\mu(\mathcal{O}_K)| \in \{2, 4, 6\}$, and $u^6 = 1 \implies u^2 \neq -1$: only $\mathbb{Q}(i)$ ($|\mu| = 4 = 2 \cdot 2$) possesses fourth roots of unity. In $\mathbb{Z}[\omega]$ ($|\mu| = 6$), the square of the sextic character is cubic rather than quadratic, and numerical tests across $45{,}657$ triangles ($p \equiv 1 \pmod{12}$) show $\approx 50\%$ uncorrelated agreement with rational quartic and cubic candidates. Likewise, moving one level up in $\mathbb{Z}[i]$ to quartic matching on $(p/q) = +1$, $m(p,q) = +1$, $(p/q)_4 = -1$ edges exhibits twisted pairwise reciprocity $\sigma(p,q)\sigma(q,p) = (-1)^{\frac{p-1}{4}\frac{q-1}{4}}$ across $4{,}324$ pairs ($p, q \le 4{,}000$) and no rational triangle law, because $\mathbb{Z}[i]$ lacks eighth roots of unity. On the $11$ split primes $\le 97$ ($32$ nonsquare edges), exhaustive kernel search over all $2^{11} = 2{,}048$ orientations shows that every global single-sheet orientation violates at least $7$ edges, with the minimizer unique up to global conjugation ($2$ of $2{,}048$ orientations). In a connected signed graph, transport becomes independent of route exactly when all fundamental cycles have trivial holonomy; otherwise lifting transport to a two-sheeted $\mathbb{Z}/2\mathbb{Z}$ orientation cover retains the orientation information along the route (whereas separately recovering a bounded global carrier $H \in \mathbb{Z}[i]$ from sufficient labeled local observations, or a certified singleton across unlabeled conjugate branches, defines a distinct carrier protocol and does not make the original signed transport flat).
+\paragraph{Boundary of the Cancellation Mechanism and Graph Transport Scope.}
+Lemma~\ref{lem:pair} relies on a residue symbol in $\mathcal{O}_K$ whose \emph{square} is the quadratic matching character ($\chi_4^2 = \chi_2$). Among imaginary quadratic fields $K = \mathbb{Q}(\sqrt{-d})$, $|\mu(\mathcal{O}_K)| \in \{2, 4, 6\}$, and $u^6 = 1 \implies u^2 \neq -1$: only $\mathbb{Q}(i)$ ($|\mu| = 4 = 2 \cdot 2$) possesses fourth roots of unity. This fourth-root dichotomy (proved in Lean) bars \emph{this specific $\chi_4^2 = \chi_2$ cancellation mechanism} outside $\mathbb{Q}(i)$, without excluding every conceivable alternative reciprocity formula; numerically, in $\mathbb{Z}[\omega]$ ($|\mu| = 6$, where the square of the sextic character is cubic rather than quadratic), the tested rational quartic and cubic candidate formulas fail across $45{,}657$ triangles ($p \equiv 1 \pmod{12}$, $\approx 50\%$ uncorrelated agreement). Likewise, moving one level up in $\mathbb{Z}[i]$ to quartic matching on $(p/q) = +1$, $m(p,q) = +1$, $(p/q)_4 = -1$ edges exhibits twisted pairwise reciprocity $\sigma(p,q)\sigma(q,p) = (-1)^{\frac{p-1}{4}\frac{q-1}{4}}$ across $4{,}324$ pairs ($p, q \le 4{,}000$), and the tested rational quartic and octic triangle candidate formulas fail across $5{,}453$ triangles ($\approx 49.7\%\text{--}52.8\%$ agreement; $\mathbb{Z}[i]$ lacks eighth roots of unity). On the $11$ split primes $\le 97$ ($32$ nonsquare edges, kernel-derived directly from the $11$ primary generators), exhaustive kernel search over all $2^{11} = 2{,}048$ orientations shows that every global single-sheet orientation violates at least $7$ edges, with the minimizer unique up to global conjugation ($2$ of $2{,}048$ orientations). On any sparse signed graph, Lean formalizes that any closed walk of negative holonomy refutes a global single-sheet section on the graph's edges, that any consistent global section on a connected graph is unique up to global conjugation, and that lifting transport to a two-sheeted $\mathbb{Z}/2\mathbb{Z}$ orientation cover tracks loop flips and restores orientation on double traversal (by classical graph cycle-space theory, route independence on a connected finite graph reduces to trivial holonomy on the $|E| - |V| + 1$ fundamental cycles of a spanning tree; separately, recovering a bounded global carrier $H \in \mathbb{Z}[i]$ from sufficient labeled local observations, or from a certified singleton across unlabeled conjugate branches, defines a distinct carrier protocol and does not make the original signed transport flat).
 
 \paragraph{Lean 4.34.1 Formalization and Disclosure.}
 Theorem~\ref{thm:cycle}, Lemma~\ref{lem:pair}, Burde's square-edge corollary, the chordless $4$-cycle witness, the $7/32$ frustration optimum, and the root-of-unity dichotomy are formalized in Lean~4.34.1 (Mathlib4 \texttt{d13f23b7\dots}) in \texttt{ShtarkiQuarticTriangleHolonomy.lean} (\url{https://github.com/ScubaRC/shtarki-lean}), audited transitively across the kernel declaration graph to use only \texttt{[propext, Classical.choice, Quot.sound]} with zero occurrences of \texttt{sorryAx}, \texttt{zorn}, \texttt{Ultrafilter}, or \texttt{AlgebraicClosure}. \emph{AI disclosure:} developed using an AI-assisted formalization and multi-model adversarial refereeing workflow (Gemini, GPT, and Claude lanes).
 
 \begin{thebibliography}{9}
 \bibitem{burde1969} K.\ Burde, \emph{Ein rationales biquadratisches Reziprozit\"atsgesetz}, J.\ Reine Angew.\ Math.\ \textbf{235} (1969), 175--184.
+\bibitem{evans1989} R.\ J.\ Evans, \emph{Residuacity of primes}, Rocky Mountain J.\ Math.\ \textbf{19} (1989), no.\ 4, 1069--1081.
 \bibitem{frohlich1959} A.\ Fr\"ohlich, \emph{The restricted biquadratic residue symbol}, Proc.\ London Math.\ Soc.\ (3) \textbf{9} (1959), 189--207.
 \bibitem{ireland1990} K.\ Ireland and M.\ Rosen, \emph{A Classical Introduction to Modern Number Theory}, 2nd ed., GTM 84, Springer, 1990.
 \bibitem{lemmermeyer2000} F.\ Lemmermeyer, \emph{Reciprocity Laws: From Euler to Eisenstein}, Springer, 2000.
+\bibitem{leonardwilliams1979} P.\ A.\ Leonard and K.\ S.\ Williams, \emph{The quadratic and quartic character of certain quadratic units.\ II}, Rocky Mountain J.\ Math.\ \textbf{9} (1979), no.\ 4, 683--692.
 \bibitem{stevenhagen2021} P.\ Stevenhagen, \emph{R\'edei reciprocity, governing fields and negative Pell}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{172} (2022), 627--654.
 \end{thebibliography}
 

@@ -6,17 +6,16 @@ import ShtarkiGaussianQuadraticReciprocity
 Clean-room `0`-`zorn`, `0`-`AlgebraicClosure`, `0`-`Ultrafilter` `Lean 4.34.1` formalization of
 `CHARLIE`'s two forward-looking architectural layers (Modules 33 & 34):
 
-1. **Bounded Global-Carrier Height-CRT Uniqueness & Held-Out Destination Prediction (`CHARLIE` §33):**
+1. **Labeled vs. Unlabeled Height-CRT Reconstruction of a Global Orientation Datum (`CHARLIE` §33):**
    - **`bounded_carrier_height_uniqueness`**: If `H, H' ∈ ℤ[i]` satisfy `normSq H ≤ R²` and
-     `normSq H' ≤ R²`, and agree (`value H t_p = value H' t_p`) at oriented places above pairwise
-     distinct rational primes `ps : List ℕ` whose product `M = ps.prod` satisfies `4 * R² < M`,
-     then `M ∣ normSq (H - H') ≤ 4 * R² < M`, forcing `H = H'` uniquely.
-   - **`carrier_12_31i_heldout_17_resolved`**: Certifies `CHARLIE`'s synthetic height-34 experiment
-     (`R = 34`, `4 * 34² = 4,624 < 5 * 13 * 97 = 6,305`): the three departure readings
-     `(5, root=3) ↦ 0`, `(13, root=5) ↦ 11`, `(97, root=22) ↦ 15` uniquely determine
-     `H = 12 + 31i` among all `H' ∈ ℤ[i]` with `normSq H' ≤ 1,156`, and evaluating `H` at the
-     held-out prime `q = 17` predicts `(0, 7)` at roots `(4, 13)`, feeding
-     `ShtarkiTwoLegMaster.unlabeled_master` to select `g17 = 1 + 4i` without pre-labeling `17`.
+     `normSq H' ≤ R²`, and agree (`value H t_p = value H' t_p`) at the **same labeled** places above
+     distinct primes `ps : List ℕ` with `4 * R² < ps.prod`, then `H = H'` uniquely.
+   - **`carrier_12_31i_heldout_17_resolved`**: For the global datum `H = 12 + 31i` (`N(H) = 1105 =
+     5 · 13 · 17 ≤ 34²`), proves labeled uniqueness over `(5, 13, 97)` (eliminating the `(5, 13)`
+     ghost `10i`), universally quantifies over **all** `normSq H' ≤ 34²` under **unlabeled** `(13, 97)`
+     readings (departure `3 : ZMod 5` fixed) to prove `H' ∈ {12 + 31i, -7 - i}` and `H' = 12 + 31i`
+     once unlabeled `29` is added, and reads off the encoded `17 ∣ N(H)` factor `(0, 7)` (a separate
+     carrier protocol that does not make the signed `B1` quadratic transport flat).
 
 2. **Unified All-Prime Local Reduction Trichotomy of `ℤ[i] / (p)` (`CHARLIE` §34):**
    Constructs `GaussianMod p ≅ (ZMod p)[i]` and proves the exact three-regime dichotomy across
@@ -38,7 +37,7 @@ namespace ShtarkiCarrierAndLocalPrimeAlgebra
 
 open MarkXI.Orientation ShtarkiTwoLegMaster
 
-/-! ## Section 1: Bounded Global-Carrier Height-CRT Uniqueness & Held-Out Prediction -/
+/-! ## Section 1: Labeled vs. Unlabeled Bounded Global-Carrier Height-CRT Uniqueness -/
 
 theorem normSq_sub_le_four_mul {H H' : O} {R2 : ℤ}
     (hH : normSq H ≤ R2) (hH' : normSq H' ≤ R2) :
@@ -145,7 +144,22 @@ def carrier33 : O := ⟨12, 31⟩
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
 local instance : Fact (Nat.Prime 13) := ⟨by decide⟩
 local instance : Fact (Nat.Prime 17) := ⟨by decide⟩
+local instance : Fact (Nat.Prime 29) := ⟨by decide⟩
 local instance : Fact (Nat.Prime 97) := ⟨by decide⟩
+
+private def unlabeledCheck34 (a b : ℤ) : Bool :=
+  if a * a + b * b > 1156 then true
+  else if decide (value (⟨a, b⟩ : O) (3 : ZMod 5) ≠ 0) then true
+  else if !(decide (value (⟨a, b⟩ : O) (5 : ZMod 13) = 11) ||
+            decide (value (⟨a, b⟩ : O) (-(5 : ZMod 13)) = 11)) then true
+  else if !(decide (value (⟨a, b⟩ : O) (22 : ZMod 97) = 15) ||
+            decide (value (⟨a, b⟩ : O) (-(22 : ZMod 97)) = 15)) then true
+  else decide ((⟨a, b⟩ : O) = carrier33 ∨ (⟨a, b⟩ : O) = ⟨-7, -1⟩)
+
+private def unlabeledGrid34 : Bool :=
+  (List.range 69).all fun ia =>
+    (List.range 69).all fun ib =>
+      unlabeledCheck34 ((ia : ℤ) - 34) ((ib : ℤ) - 34)
 
 /-- **`CHARLIE` Module 33 & `DELTA` Non-Circularity Scope — Labeled vs. Unlabeled Height-CRT
     Reconstruction of a Global Orientation Datum `H = 12 + 31i` (`N(H) = 1105 = 5 · 13 · 17`):**
@@ -156,11 +170,14 @@ local instance : Fact (Nat.Prime 97) := ⟨by decide⟩
        places `(5, 3) ↦ 0` and `(13, 5) ↦ 11`, `(5, 13)` alone admits the height-10 ghost `⟨0, 10⟩`,
        whereas adding labeled `(97, 22) ↦ 15` reconstructs `H = ⟨12, 31⟩` uniquely among all
        `normSq H' ≤ 34^2`;
-    3. **Unlabeled Cross-Branch Survivor `⟨-7, -1⟩` Eliminated at `29` (`CHARLIE` Scope Note):**
-       If the three observations `(0, 11, 15)` above `(5, 13, 97)` are **unlabeled** across conjugate
-       roots `±t_p`, `H' = ⟨-7, -1⟩` (`normSq = 50 ≤ 34^2`) also produces `(0, 11, 15)` along the
-       branch `(3, -5, -22) = (3, 8, 75)` despite `5 * 13 * 97 > 4 * 34^2`, and is eliminated by the
-       fourth unlabeled reading at `29` (`{10, 5}` vs. `{7, 17}`);
+    3. **Universal Radius-34 Unlabeled Branch Pruning & Singleton Certification (`CHARLIE` RC2):**
+       With departure root `3 : ZMod 5` fixed, if the observations `(11, 15)` above `(13, 97)` are
+       **unlabeled** across conjugate roots `±5 : ZMod 13` and `±22 : ZMod 97`, **every** candidate
+       `H' ∈ ℤ[i]` with `normSq H' ≤ 34^2` is either `carrier33 = ⟨12, 31⟩` or `⟨-7, -1⟩`
+       (`normSq = 50 ≤ 34^2`, surviving along `(3, -5, -22) = (3, 8, 75)` despite `5 * 13 * 97 > 4 * 34^2`),
+       and adding the fourth unlabeled reading at `29` (`±12 : ZMod 29`, where `-12 = 17` and
+       `⟨-7, -1⟩` gives `{10, 5}` vs. `{7, 17}`) uniquely forces `H' = carrier33` across **all**
+       `normSq H' ≤ 34^2`;
     4. **Reading Out Encoded `17` Does Not Flatten `B1` Transport:** Evaluating `H` at `17` reads off
        the encoded factor `g17 = 1 + 4i ∣ H` (`(0, 7)` at `(4, 13)`, feeding `Resolved`), while at
        unencoded `29 ∤ 1,105` `H` gives nonzero `(7, 17)` — a separate carrier-selection protocol
@@ -187,6 +204,17 @@ theorem carrier_12_31i_heldout_17_resolved :
       value H' (5 : ZMod 13) = 11 →
       value H' (22 : ZMod 97) = 15 →
       H' = carrier33) ∧
+    (∀ H' : O, normSq H' ≤ 34 ^ 2 →
+      value H' (3 : ZMod 5) = 0 →
+      (value H' (5 : ZMod 13) = 11 ∨ value H' (-5 : ZMod 13) = 11) →
+      (value H' (22 : ZMod 97) = 15 ∨ value H' (-22 : ZMod 97) = 15) →
+      H' = carrier33 ∨ H' = ⟨-7, -1⟩) ∧
+    (∀ H' : O, normSq H' ≤ 34 ^ 2 →
+      value H' (3 : ZMod 5) = 0 →
+      (value H' (5 : ZMod 13) = 11 ∨ value H' (-5 : ZMod 13) = 11) →
+      (value H' (22 : ZMod 97) = 15 ∨ value H' (-22 : ZMod 97) = 15) →
+      (value H' (12 : ZMod 29) = 7 ∨ value H' (-12 : ZMod 29) = 7) →
+      H' = carrier33) ∧
     (value carrier33 (4 : ZMod 17) = 0 ∧ value carrier33 (13 : ZMod 17) = 7 ∧
       value carrier33 (12 : ZMod 29) = 7 ∧ value carrier33 (17 : ZMod 29) = 17) ∧
     ∃ r : ℤ, Resolved 5 17
@@ -211,6 +239,52 @@ theorem carrier_12_31i_heldout_17_resolved :
     · exact ⟨3, by decide, hv5.trans k5.symm⟩
     · exact ⟨5, by decide, hv13.trans k13.symm⟩
     · exact ⟨22, by decide, hv97.trans k97.symm⟩
+  have hgrid : unlabeledGrid34 = true := by decide
+  have hunlab3 : ∀ H' : O, normSq H' ≤ 34 ^ 2 →
+      value H' (3 : ZMod 5) = 0 →
+      (value H' (5 : ZMod 13) = 11 ∨ value H' (-5 : ZMod 13) = 11) →
+      (value H' (22 : ZMod 97) = 15 ∨ value H' (-22 : ZMod 97) = 15) →
+      H' = carrier33 ∨ H' = ⟨-7, -1⟩ := by
+    intro H' hH' k5 k13 k97
+    have hnorm : H'.re * H'.re + H'.im * H'.im ≤ 1156 := by
+      unfold normSq at hH'; nlinarith
+    have hre_b : -34 ≤ H'.re ∧ H'.re ≤ 34 := by
+      constructor <;> nlinarith [sq_nonneg H'.im, sq_nonneg (H'.re + 34), sq_nonneg (34 - H'.re)]
+    have him_b : -34 ≤ H'.im ∧ H'.im ≤ 34 := by
+      constructor <;> nlinarith [sq_nonneg H'.re, sq_nonneg (H'.im + 34), sq_nonneg (34 - H'.im)]
+    let ia : ℕ := (H'.re + 34).toNat
+    let ib : ℕ := (H'.im + 34).toNat
+    have hia : ia ∈ List.range 69 := List.mem_range.mpr (by omega)
+    have hib : ib ∈ List.range 69 := List.mem_range.mpr (by omega)
+    have ha_eq : (ia : ℤ) - 34 = H'.re := by omega
+    have hb_eq : (ib : ℤ) - 34 = H'.im := by omega
+    have h1 := (List.all_eq_true.mp hgrid) ia hia
+    have h2 := (List.all_eq_true.mp h1) ib hib
+    rw [ha_eq, hb_eq] at h2
+    have hH_eta : (⟨H'.re, H'.im⟩ : O) = H' := by cases H'; rfl
+    have hnot1 : ¬ (H'.re * H'.re + H'.im * H'.im > 1156) := by omega
+    have hnot2 : decide (value H' (3 : ZMod 5) ≠ 0) = false := by simp [k5]
+    have hnot3 : (!(decide (value H' (5 : ZMod 13) = 11) ||
+                    decide (value H' (-(5 : ZMod 13)) = 11))) = false := by
+      rcases k13 with h | h <;> simp [h]
+    have hnot4 : (!(decide (value H' (22 : ZMod 97) = 15) ||
+                    decide (value H' (-(22 : ZMod 97)) = 15))) = false := by
+      rcases k97 with h | h <;> simp [h]
+    unfold unlabeledCheck34 at h2
+    simp only [hH_eta, hnot1, hnot2, hnot3, hnot4, ↓reduceIte, Bool.false_eq_true] at h2
+    exact of_decide_eq_true h2
+  have hunlab4 : ∀ H' : O, normSq H' ≤ 34 ^ 2 →
+      value H' (3 : ZMod 5) = 0 →
+      (value H' (5 : ZMod 13) = 11 ∨ value H' (-5 : ZMod 13) = 11) →
+      (value H' (22 : ZMod 97) = 15 ∨ value H' (-22 : ZMod 97) = 15) →
+      (value H' (12 : ZMod 29) = 7 ∨ value H' (-12 : ZMod 29) = 7) →
+      H' = carrier33 := by
+    intro H' hH' k5 k13 k97 k29
+    rcases hunlab3 H' hH' k5 k13 k97 with rfl | rfl
+    · rfl
+    · rcases k29 with h29 | h29
+      · exact ((by decide : value (⟨-7, -1⟩ : O) (12 : ZMod 29) ≠ 7) h29).elim
+      · exact ((by decide : value (⟨-7, -1⟩ : O) (-12 : ZMod 29) ≠ 7) h29).elim
   have ha5 : Generator 5 ShtarkiTwoLegExtensions.g5 := by
     refine ⟨by decide, ?_, by decide⟩; rw [primary_iff]; decide
   have hb17 : Generator 17 ShtarkiTwoLegExtensions.g17 := by
@@ -239,7 +313,7 @@ theorem carrier_12_31i_heldout_17_resolved :
   exact ⟨by decide, by decide, by decide,
     ⟨by unfold normSq; norm_num, by decide, by decide, by decide⟩,
     ⟨by unfold normSq; norm_num, by decide, by decide, by decide, by decide, by decide⟩,
-    ⟨hv5, hv13, hv97⟩, huniq,
+    ⟨hv5, hv13, hv97⟩, huniq, hunlab3, hunlab4,
     ⟨by decide, by decide, by decide, by decide⟩, r, hres⟩
 
 /-! ## Section 2: Unified All-Prime Local Reduction Trichotomy `(ZMod p)[i]` (`CHARLIE` §34) -/

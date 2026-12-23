@@ -6,8 +6,8 @@ import Mathlib.Algebra.CharP.Frobenius
 # `ShtarkiQuarticTriangleHolonomy` (Module 27 — `Mark XII` Centerpiece & Compounding Cycle Laws)
 
 Clean-room `0`-`zorn`, `0`-`AlgebraicClosure`, `0`-`Ultrafilter` `Lean 4.34.1` formalization of
-the **unconditional rational quartic cycle & triangle holonomy law**, **Burde's rational quartic
-reciprocity corollary**, **cycle-space orientation certificates**, **two-sheeted path-memory
+the **closed-form rational quartic cycle & triangle holonomy law**, **Burde's rational quartic
+reciprocity corollary**, **sparse-graph walk & orientation certificates**, **two-sheeted path-memory
 orientation relay**, and **Witt-cube commuting-Frobenius compatibility obstruction** (`CHARLIE` &
 `DELTA` specification):
 
@@ -15,10 +15,10 @@ orientation relay**, and **Witt-cube commuting-Frobenius compatibility obstructi
    Proves in `ℤ[i]` that for fourth-root symbols `A, B, C, D ∈ {1, -1, i, -i}` satisfying
    `A = ε * C` and `B = ε * star D` (`ε ∈ {1, -1}`), `(A * B) * (C * D) = C^2 = A^2`, yielding
    `A^2 = -(λ_p * λ_q)` whenever `A * B = λ_q * i` and `C * D = λ_p * i`.
-2. **Unconditional Root-of-Unity-Free Finite Convolution Gauss–Jacobi Sum Proof (`universal_quartic_pair_law`):**
+2. **Root-of-Unity-Free Finite Convolution Gauss–Jacobi Sum Proof (`universal_quartic_pair_law`):**
    Builds the finite convolution algebra `ConvAlg p R` on `ZMod p → R` without cyclotomic fields,
    roots of unity, or `AlgebraicClosure`, proves `(jacobi4G p a)^2 = a^2` and
-   `g₁^q = ((p : ℤ[i]) * a^2)^((q-1)/4) • g₁`, and discharges **unconditionally** for **all**
+   `g₁^q = ((p : ℤ[i]) * a^2)^((q-1)/4) • g₁`, and proves in closed form for **all**
    distinct split primes `p ≠ q` (`p % 4 = 1`, `q % 4 = 1`):
    - **Nonsquare Pair Identity (`nonsquare_burde_pair_law`):**
      `unitSignZMod (value a (root q b)) = -(quarticRootSign p a q * quarticRootSign q b p)`
@@ -28,9 +28,9 @@ orientation relay**, and **Witt-cube commuting-Frobenius compatibility obstructi
      Lemmermeyer):**
      `quarticRat p q * quarticRat q p = unitSignZMod (value a (root q b)) = legendreInt q (dotInt a b)`
      when `(p : ZMod q)^((q - 1) / 2) = 1`.
-3. **Unconditional Arbitrary `k`-Cycle & Triangle Rational Quartic Holonomy (`CHARLIE` Module 29 &
+3. **Closed-Form Arbitrary `k`-Cycle & Triangle Rational Quartic Holonomy (`CHARLIE` Module 29 &
    `DELTA` Hub C — `arbitrary_cycle_rational_quartic_holonomy`, `triangle_rational_quartic_holonomy`):**
-   Proves unconditionally for **every** closed nonsquare cycle `P : ZMod (n + 1) → ℕ` of split
+   Proves for **every** closed nonsquare cycle `P : ZMod (n + 1) → ℕ` of split
    primes (where classical Rédei / Milnor triple link invariants are undefined because pairwise
    Legendre symbols are `-1` rather than `+1`; no prior statement found for the nonsquare cycle
    formula):
@@ -43,7 +43,7 @@ orientation relay**, and **Witt-cube commuting-Frobenius compatibility obstructi
    rule specifically; archimedean rules such as `sign(Im)` have trivial holonomy using `i ∈ ℂ`.)*
 4. **Compounding Orientation Certificate, Two-Sheeted Relay, & Witt-Cube Comparison (`CHARLIE`
    Modules 30–32):**
-   - **Global Orientation Uniqueness & Cycle Obstruction (`global_orientation_unique_up_to_conjugation`,
+   - **Sparse-Graph Walk Obstruction & Global Orientation Uniqueness (`global_orientation_unique_up_to_conjugation`,
      `closed_walk_neg_holonomy_refutes_global_section`, `anchor_coboundary_alters_matching_5_13_37`)**;
    - **Two-Sheeted Orientation Relay (`two_sheeted_relay_loop_flip_and_double_restore`)**: one loop
      around a `C = -1` cycle flips the orientation sheet (`!sheet`) and two traversals restore it;
@@ -1099,7 +1099,7 @@ theorem jacobi4G_sq_eq_gen_sq (hp4 : p % 4 = 1) {a : G}
     rw [hum1, neg_one_mul] at hJ_ua
     exact ⟨Or.inr hJ_ua, by rw [hJ_ua, neg_sq]⟩
 
-/-- **Unconditional Universal Split-Prime Quartic Pair Law (`universal_quartic_pair_law`):**
+/-- **Universal Split-Prime Quartic Pair Law (`universal_quartic_pair_law`):**
     For **all** distinct split primes `p ≠ q` (`p % 4 = 1`, `q % 4 = 1`) and even-imaginary-part
     generators `a, b ∈ ℤ[i]` (`a.re^2 + a.im^2 = p`, `b.re^2 + b.im^2 = q`):
     `atRoot htq (chi4G p a (q : ZMod p)) * (p : ZMod q)^((q - 1) / 4) * value a (root q b)^((q - 1) / 2) = 1`. -/
@@ -1222,11 +1222,10 @@ private theorem pm_one_eq_of_cast_zmod_q {ℓ : ℕ} [Fact ℓ.Prime] (hℓ2 : �
   · exfalso; apply h1m1; simpa using heq.symm
   · rfl
 
-/-- **Unconditional Nonsquare Pair Law (`nonsquare_burde_pair_law`):**
+/-- **Closed-Form Nonsquare Pair Law (`nonsquare_burde_pair_law`):**
     For **every** nonsquare pair of split primes `p ≠ q` (`p % 4 = 1`, `q % 4 = 1`,
     `(p : ZMod q)^((q - 1) / 2) = -1`) and even-imaginary-part generators `a, b ∈ ℤ[i]`,
-    `unitSignZMod (value a (root q b)) = -(quarticRootSign p a q * quarticRootSign q b p)` —
-    discharged unconditionally with zero extra hypotheses. -/
+    `unitSignZMod (value a (root q b)) = -(quarticRootSign p a q * quarticRootSign q b p)`. -/
 theorem nonsquare_burde_pair_law {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     (hp4 : p % 4 = 1) (hq4 : q % 4 = 1) (hpq : p ≠ q)
     {a b : G} (ha_norm : a.re ^ 2 + a.im ^ 2 = p) (ha_even : a.im % 2 = 0)
@@ -1318,7 +1317,7 @@ theorem quarticRat_spec_of_sq {x : ℤ} {r : ℕ} [Fact r.Prime] (hr4 : r % 4 = 
       two_ne (by omega : r ≠ 2) (by linear_combination -h)
     simp [hm1, h1m1]
 
-/-- **Unconditional Burde (1969) Rational Quartic Reciprocity on Square Edges:**
+/-- **Burde (1969) Rational Quartic Reciprocity on Square Edges:**
     Whenever `p ≠ q` (`p % 4 = 1`, `q % 4 = 1`) satisfy `(p : ZMod q)^((q - 1) / 2) = 1` and
     `a, b ∈ ℤ[i]` are even-imaginary-part generators (`a.re^2 + a.im^2 = p`, `b.re^2 + b.im^2 = q`),
     `quarticRat p q * quarticRat q p = unitSignZMod (value a (root q b)) = legendreInt q (dotInt a b)`. -/
@@ -1379,7 +1378,7 @@ theorem burde_rational_quartic_reciprocity_square_edge {p q : ℕ} [Fact p.Prime
 
 end GaussJacobiEngine
 
-/-! ## Section 3: Unconditional Arbitrary `k`-Cycle & Triangle Rational Quartic Holonomy -/
+/-! ## Section 3: Closed-Form Arbitrary `k`-Cycle & Triangle Rational Quartic Holonomy -/
 
 private theorem vertex_quartic_regroup {r p_prev p_next : ℕ} [Fact r.Prime]
     (hr4 : r % 4 = 1)
@@ -1405,7 +1404,7 @@ private theorem vertex_quartic_regroup {r p_prev p_next : ℕ} [Fact r.Prime]
   linear_combination -(quarticRootSign r c p_prev : ZMod r) *
     (quarticRootSign r c p_next : ZMod r) * htr
 
-/-- **Unconditional Arbitrary `k`-Cycle Rational Quartic Holonomy Theorem (`CHARLIE` Module 29 &
+/-- **Closed-Form Arbitrary `k`-Cycle Rational Quartic Holonomy Theorem (`CHARLIE` Module 29 &
     `DELTA` Hub C — `arbitrary_cycle_rational_quartic_holonomy`):**
     For **every** closed nonsquare cycle `P : ZMod (n + 1) → ℕ` of split primes (`P i % 4 = 1`,
     `P i ≠ P (i + 1)`, `(P i : ZMod (P (i + 1)))^((P (i + 1) - 1) / 2) = -1`) and even-`im`
@@ -1454,7 +1453,7 @@ theorem arbitrary_cycle_rational_quartic_holonomy {n : ℕ}
   rw [← hv]
   ring
 
-/-- **Unconditional `DELTA` Rational Quartic Triangle Holonomy Theorem (`triangle_rational_quartic_holonomy`):**
+/-- **Closed-Form `DELTA` Rational Quartic Triangle Holonomy Theorem (`triangle_rational_quartic_holonomy`):**
     Specializing `arbitrary_cycle_rational_quartic_holonomy` to `3`-cycles (`ZMod 3`), for **every**
     pairwise-nonsquare triple of distinct split primes `(p, q, r)` (`p % 4 = 1`, `q % 4 = 1`,
     `r % 4 = 1`) and even-`im` Gaussian generators `(a, b, c)`:
@@ -1612,34 +1611,41 @@ theorem boolSign_relayWalk {V : Type*} (m : V → V → ℤ) :
     rw [hstep]
     ring
 
-/-- **`CHARLIE` Module 30A — Closed-Walk Negative Holonomy Refutes Global Single-Sheet Section:**
-    On **any** graph (complete or incomplete, including chordless cycles with zero triangles), if
-    a closed walk from `u₀` back to `u₀` has `walkSign m u₀ L = -1`, then **no** global orientation
-    section `σ : V → Bool` satisfies `boolSign (σ u) * boolSign (σ v) = m u v` on the edges of `L`. -/
-theorem closed_walk_neg_holonomy_refutes_global_section {V : Type*} (m : V → V → ℤ)
-    (u₀ : V) (L : List V) (hclosed : L.getLastD u₀ = u₀)
+/-- Predicate asserting that the walk starting at `u` and visiting `L` traverses only edges of `E`. -/
+def walkInGraph {V : Type*} (E : V → V → Prop) : V → List V → Prop
+  | _, [] => True
+  | u, v :: rest => E u v ∧ walkInGraph E v rest
+
+/-- **`CHARLIE` Module 30A — Sparse-Graph Closed-Walk Negative Holonomy Refutes Global Single-Sheet Section:**
+    On **any** sparse or complete graph `(V, E)` (including incomplete subgraphs and chordless
+    cycles with zero triangles), if an `E`-walk `L` from `u₀` back to `u₀` (`walkInGraph E u₀ L`,
+    `L.getLastD u₀ = u₀`) has `walkSign m u₀ L = -1`, then **no** global orientation section
+    `σ : V → Bool` satisfies `m a b = boolSign (σ a) * boolSign (σ b)` across the graph edges `E a b`. -/
+theorem closed_walk_neg_holonomy_refutes_global_section {V : Type*}
+    (E : V → V → Prop) (m : V → V → ℤ)
+    (u₀ : V) (L : List V) (hwalk : walkInGraph E u₀ L) (hclosed : L.getLastD u₀ = u₀)
     (hneg : walkSign m u₀ L = -1) :
-    ¬ ∃ σ : V → Bool, ∀ (a b : V), m a b = boolSign (σ a) * boolSign (σ b) := by
+    ¬ ∃ σ : V → Bool, ∀ (a b : V), E a b → m a b = boolSign (σ a) * boolSign (σ b) := by
   rintro ⟨σ, hσ⟩
-  have htele : ∀ (W : List V) (u : V),
+  have htele : ∀ (W : List V) (u : V), walkInGraph E u W →
       walkSign m u W = boolSign (σ u) * boolSign (σ (W.getLastD u)) := by
     intro W
     induction W with
     | nil =>
-      intro u
+      intro u _
       rcases Bool.eq_false_or_eq_true (σ u) with h | h <;> simp [walkSign, boolSign, h]
     | cons v rest ih =>
-      intro u
+      intro u hw
       have hlast : (v :: rest).getLastD u = rest.getLastD v := by
         cases rest <;> rfl
       have hsq : boolSign (σ v) * boolSign (σ v) = 1 := by
         rcases Bool.eq_false_or_eq_true (σ v) with h | h <;> simp [boolSign, h]
-      simp only [walkSign, hσ u v, ih v, hlast]
+      simp only [walkSign, hσ u v hw.1, ih v hw.2, hlast]
       calc (boolSign (σ u) * boolSign (σ v)) * (boolSign (σ v) * boolSign (σ (rest.getLastD v)))
           = boolSign (σ u) * (boolSign (σ v) * boolSign (σ v)) *
               boolSign (σ (rest.getLastD v)) := by ring
         _ = boolSign (σ u) * boolSign (σ (rest.getLastD v)) := by rw [hsq, mul_one]
-  have h1 := htele L u₀
+  have h1 := htele L u₀ hwalk
   rw [hclosed, hneg] at h1
   rcases Bool.eq_false_or_eq_true (σ u₀) with h | h <;> simp [boolSign, h] at h1
 
@@ -1787,11 +1793,12 @@ theorem three_leg_continuous_balance_independent_of_holonomy {p q r : ℕ}
 /-! ## Section 6: `DELTA` Imaginary-Quadratic `4 = 2 · 2` Dichotomy & `CHARLIE` Graph Frustration Index -/
 
 /-- **`DELTA` Imaginary-Quadratic Roots-of-Unity `4 = 2 · 2` Dichotomy (`imaginary_quadratic_fourth_root_dichotomy`):**
-    Explains structurally why the quadratic-matching → quartic-holonomy law holds in `ℤ[i]`
-    (`|μ(ℚ(i))| = 4`) and has no counterpart in `ℤ[ω]` (`|μ(ℚ(√-3))| = 6`) or `d < -3`
-    (`|μ(ℚ(√d))| = 2`): in any commutative ring `R` where `(-1 : R) ≠ 1`, no element of order
-    dividing `2` (`u^2 = 1`) or `6` (`u^6 = 1`) can square to `-1` (`u^2 = -1 ⟹ u^6 = (-1)^3 = -1 ≠ 1`),
-    whereas `i ∈ ℤ[i]` satisfies `i^4 = 1` and `i^2 = -1`. -/
+    Bars **this specific `χ_4^2 = χ_2` fourth-root cancellation mechanism** outside `ℚ(i)`
+    (`|μ(ℚ(i))| = 4`) among imaginary quadratic fields (`|μ(ℚ(√-3))| = 6`, `|μ(ℚ(√d))| = 2` for
+    `d < -3`), without claiming to rule out every conceivable alternative reciprocity law: in any
+    commutative ring `R` where `(-1 : R) ≠ 1`, no element of order dividing `2` (`u^2 = 1`) or `6`
+    (`u^6 = 1`) can square to `-1` (`u^2 = -1 ⟹ u^6 = (-1)^3 = -1 ≠ 1`), whereas `i ∈ ℤ[i]`
+    satisfies `i^4 = 1` and `i^2 = -1`. -/
 theorem imaginary_quadratic_fourth_root_dichotomy :
     (∀ {R : Type*} [CommRing R], (-1 : R) ≠ 1 →
       (∀ u : R, u ^ 2 = 1 → u ^ 2 ≠ -1) ∧
@@ -1805,23 +1812,25 @@ theorem imaginary_quadratic_fourth_root_dichotomy :
       _ = -1 := by ring
   exact hne (h6.symm.trans hu6)
 
-/-- **`CHARLIE` Conjugate-Relabeling Invariance & Edge-Disjoint Negative-Cycle Frustration Bound:**
+/-- **`CHARLIE` Conjugate-Relabeling Invariance & Abstract Edge-Disjoint Negative-Walk Frustration Bound:**
     1. Relabeling conjugate orientations at any subset of primes `f : V → Bool` (`σ' v = (f v == σ v)`,
        `m' u v = boolSign (f u) * boolSign (f v) * m u v`) leaves edge satisfaction strictly invariant;
-    2. Every closed walk of negative holonomy (`walkSign m u₀ L = -1`) contains at least one
-       violated edge under **every** global orientation `σ : V → Bool`;
+    2. Every closed `E`-walk of negative holonomy (`walkInGraph E u₀ L`, `walkSign m u₀ L = -1`)
+       contains at least one violated graph edge `E a b` under **every** global orientation `σ : V → Bool`;
     3. Any `k` pairwise-disjoint violated-edge witnesses in a finite edge set `violated` force
-       `k ≤ violated.card` (certifying `CHARLIE`'s `5,273` edge-disjoint negative-triangle lower
-       bound on the `269`-prime nonsquare graph up to `4,000`). -/
+       `k ≤ violated.card` *(abstract finite-set injection principle underlying external/probe
+       edge-disjoint negative-triangle packings such as `CHARLIE`'s `5,273` packing bound on the
+       `269`-prime nonsquare graph `≤ 4,000`, which is computed externally / in `Probe 17` rather
+       than instantiated inside the Lean kernel)*. -/
 theorem frustration_relabeling_invariance_and_disjoint_cycle_lower_bound :
     (∀ {V : Type*} (m : V → V → ℤ) (f σ : V → Bool) (u v : V),
       let m' := fun a b => boolSign (f a) * boolSign (f b) * m a b
       let σ' := fun a => (f a == σ a)
       (boolSign (σ' u) * boolSign (σ' v) = m' u v ↔
         boolSign (σ u) * boolSign (σ v) = m u v)) ∧
-    (∀ {V : Type*} (m : V → V → ℤ) (σ : V → Bool) (u₀ : V) (L : List V),
-      L.getLastD u₀ = u₀ → walkSign m u₀ L = -1 →
-      ∃ a b : V, m a b ≠ boolSign (σ a) * boolSign (σ b)) ∧
+    (∀ {V : Type*} (E : V → V → Prop) (m : V → V → ℤ) (σ : V → Bool) (u₀ : V) (L : List V),
+      walkInGraph E u₀ L → L.getLastD u₀ = u₀ → walkSign m u₀ L = -1 →
+      ∃ a b : V, E a b ∧ m a b ≠ boolSign (σ a) * boolSign (σ b)) ∧
     (∀ {E : Type*} [DecidableEq E] {k : ℕ} (violated : Finset E) (witness : Fin k → E),
       (∀ i, witness i ∈ violated) → Function.Injective witness → k ≤ violated.card) := by
   refine ⟨?_, ?_, ?_⟩
@@ -1845,10 +1854,10 @@ theorem frustration_relabeling_invariance_and_disjoint_cycle_lower_bound :
         _ = m u v := by rw [hsq, hsq]; ring
     · intro h
       rw [← h]; ring
-  · intro V m σ u₀ L hclosed hneg
+  · intro V E m σ u₀ L hwalk hclosed hneg
     by_contra hnone
-    exact closed_walk_neg_holonomy_refutes_global_section m u₀ L hclosed hneg
-      ⟨σ, fun a b => Decidable.byContradiction fun hne => hnone ⟨a, b, hne⟩⟩
+    exact closed_walk_neg_holonomy_refutes_global_section E m u₀ L hwalk hclosed hneg
+      ⟨σ, fun a b hab => Decidable.byContradiction fun hne => hnone ⟨a, b, hab, hne⟩⟩
   · intro E _ k violated witness hmem hinj
     have hsub : univ.image witness ⊆ violated := by
       intro e he
@@ -1860,8 +1869,35 @@ theorem frustration_relabeling_invariance_and_disjoint_cycle_lower_bound :
 def g89 : G := ⟨5, 8⟩
 local instance : Fact (Nat.Prime 89) := ⟨by decide⟩
 
+/-- The 11 split primes `p ≤ 97` (`p % 4 = 1`). -/
+def primes11 (i : Fin 11) : ℕ :=
+  match i.val with
+  | 0 => 5 | 1 => 13 | 2 => 17 | 3 => 29 | 4 => 37 | 5 => 41
+  | 6 => 53 | 7 => 61 | 8 => 73 | 9 => 89 | _ => 97
+
+/-- Primary Gaussian generators `π_p` (`a^2 + b^2 = p`, `2 ∣ b`, `a + b ≡ 1 (mod 4)`) for `primes11`. -/
+def gens11 (i : Fin 11) : G :=
+  match i.val with
+  | 0 => ⟨-1, 2⟩ | 1 => ⟨3, 2⟩ | 2 => ⟨1, 4⟩ | 3 => ⟨-5, 2⟩ | 4 => ⟨-1, 6⟩ | 5 => ⟨5, 4⟩
+  | 6 => ⟨7, 2⟩ | 7 => ⟨-5, 6⟩ | 8 => ⟨-3, 8⟩ | 9 => ⟨5, 8⟩ | _ => ⟨9, 4⟩
+
+local instance instFactPrime11 (i : Fin 11) : Fact (primes11 i).Prime := by
+  fin_cases i <;> exact ⟨by decide⟩
+
+/-- Direct arithmetic generation of the 11-prime nonsquare edge table `(i, j, m(p_i, p_j) == +1)`
+    from `primes11` and `gens11` across all pairs `i < j` in `Fin 11` (where `legendreInt (primes11 j)
+    (dotInt (gens11 i) (gens11 j))` equals `unitSignZMod (value (gens11 i) (root (primes11 j) (gens11 j)))`
+    by `even_im_gaussian_quadratic_reciprocity`). -/
+def generatedEdges11 : List (Fin 11 × Fin 11 × Bool) :=
+  (List.finRange 11).flatMap fun i =>
+    ((List.finRange 11).filter fun j =>
+      decide (i < j) &&
+      decide (((primes11 i : ZMod (primes11 j)) ^ ((primes11 j - 1) / 2)) = -1)).map fun j =>
+      (i, j, decide (legendreInt (primes11 j) (dotInt (gens11 i) (gens11 j)) = 1))
+
 /-- The 32 undirected nonsquare edges `(i, j, m_ij == +1)` on the 11 split primes `≤ 97`:
-    `![5, 13, 17, 29, 37, 41, 53, 61, 73, 89, 97]`. -/
+    `![5, 13, 17, 29, 37, 41, 53, 61, 73, 89, 97]` (certified equal to `generatedEdges11` in
+    `eleven_prime_nonsquare_frustration_exact_seven`). -/
 def edges32_eleven_primes : List (Fin 11 × Fin 11 × Bool) :=
   [(0, 1, true), (0, 2, false), (0, 4, false), (0, 6, false), (0, 8, true), (0, 10, true),
    (1, 4, true), (1, 5, true), (1, 8, false), (1, 9, false), (1, 10, true), (2, 3, false),
@@ -1898,9 +1934,12 @@ private def optList11 : List Bool :=
   [false, false, true, false, false, false, false, true, true, false]
 
 /-- **`CHARLIE` & `DELTA` Exact 11-Prime (`p ≤ 97`) Nonsquare Frustration Optimum (`7 / 32` Edges,
-    Unique Up to Global Conjugation):**
-    1. `edges32_eleven_primes` has `32` edges (including `{5, 13, 37}` and the chordless 4-cycle
-       `5 → 13 → 41 → 17 → 5`);
+    Kernel-Certified Table Derivation & Uniqueness Up to Global Conjugation):**
+    1. **Certified Table Provenance (`CHARLIE` RC2):** `List.ofFn primes11` is the complete list of
+       all primes `p ≤ 97` with `p % 4 = 1`, each `gens11 i` satisfies `Generator (primes11 i) (gens11 i)`
+       (primary of norm `primes11 i`), and `edges32_eleven_primes = generatedEdges11` (`32` edges,
+       derived directly by filtering nonsquare pairs `i < j` and computing
+       `unitSignZMod (value (gens11 i) (root (primes11 j) (gens11 j))) = 1`);
     2. Both `assignFromList optList11`
        (`[(5,+1), (13,-1), (17,-1), (29,+1), (37,-1), (41,-1), (53,-1), (61,-1), (73,+1), (89,+1), (97,-1)]`)
        and its global conjugate `fun i => !(assignFromList optList11 i)` achieve **exactly `7`
@@ -1910,6 +1949,12 @@ private def optList11 : List Bool :=
        to global conjugation** (`mismatchCount11 σ = 7 ↔ (∀ i, σ i = opt i) ∨ (∀ i, σ i = !(opt i))`,
        i.e. `2` minimizers out of `2,048`). -/
 theorem eleven_prime_nonsquare_frustration_exact_seven :
+    ((List.range 98).filter fun p => decide (Nat.Prime p ∧ p % 4 = 1)) = List.ofFn primes11 ∧
+    (∀ i : Fin 11, Generator (primes11 i) (gens11 i)) ∧
+    (∀ i j : Fin 11, i ≠ j →
+      unitSignZMod (value (gens11 i) (root (primes11 j) (gens11 j))) =
+        legendreInt (primes11 j) (dotInt (gens11 i) (gens11 j))) ∧
+    edges32_eleven_primes = generatedEdges11 ∧
     edges32_eleven_primes.length = 32 ∧
     mismatchCount11 (assignFromList optList11) = 7 ∧
     mismatchCount11 (fun i => !(assignFromList optList11 i)) = 7 ∧
@@ -1918,6 +1963,21 @@ theorem eleven_prime_nonsquare_frustration_exact_seven :
       (mismatchCount11 σ = 7 ↔
         (∀ i : Fin 11, σ i = assignFromList optList11 i) ∨
         (∀ i : Fin 11, σ i = !(assignFromList optList11 i)))) := by
+  have hgens : ∀ i : Fin 11, Generator (primes11 i) (gens11 i) := by
+    intro i; fin_cases i <;> (refine ⟨by decide, ?_, by decide⟩; rw [primary_iff]; decide)
+  have hdot : ∀ i j : Fin 11, i ≠ j →
+      unitSignZMod (value (gens11 i) (root (primes11 j) (gens11 j))) =
+        legendreInt (primes11 j) (dotInt (gens11 i) (gens11 j)) := by
+    intro i j hij
+    have hmod4 (k : Fin 11) : primes11 k % 4 = 1 := by fin_cases k <;> decide
+    have hnorm (k : Fin 11) : (gens11 k).re ^ 2 + (gens11 k).im ^ 2 = primes11 k := by
+      fin_cases k <;> decide
+    have heven (k : Fin 11) : (gens11 k).im % 2 = 0 := by fin_cases k <;> decide
+    have hne : primes11 i ≠ primes11 j := by
+      intro heq; apply hij
+      revert heq; fin_cases i <;> fin_cases j <;> decide
+    exact (even_im_gaussian_quadratic_reciprocity (hmod4 i) (hmod4 j) hne
+      (hnorm i) (heven i) (hnorm j) (heven j)).1
   have htree : allVecsGe7 10 (fun xs =>
       decide (7 ≤ mismatchCount11 (assignFromList xs)) &&
       decide (mismatchCount11 (assignFromList xs) = 7 → xs = optList11)) = true := by
@@ -1944,7 +2004,7 @@ theorem eleven_prime_nonsquare_frustration_exact_seven :
       cases x <;> cases y <;> rfl
     simp only [mismatchCount11, hnot]
   have hopt7 : mismatchCount11 (assignFromList optList11) = 7 := by decide
-  refine ⟨by decide, hopt7, by rw [hflip, hopt7], fun σ => ?_⟩
+  refine ⟨by decide, hgens, hdot, by decide, by decide, hopt7, by rw [hflip, hopt7], fun σ => ?_⟩
   cases h0 : σ 0
   · have h0' : (fun i => !(σ i)) 0 = true := by simp [h0]
     obtain ⟨hge, huniq⟩ := hnorm (fun i => !(σ i)) h0'

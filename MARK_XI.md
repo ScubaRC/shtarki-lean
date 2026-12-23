@@ -43,7 +43,9 @@ The original 19-module kernel sweep covers 4,149 constants with the v2 geometry,
 |---|---:|---:|---|
 | `CheckRelease` | 687 | 27,240 | 0 / 0 / 0 / 0 |
 | [`CheckCoverage`](CheckCoverage.lean) including [`BridgeClient`](BridgeClient.lean) | 688 | 27,241 | 0 / 0 / 0 / 0 |
-| [`CheckExtensions`](CheckExtensions.lean) including [`ShtarkiTwoLegExtensions`](ShtarkiTwoLegExtensions.lean) | 819 | 27,769 | 0 / 0 / 0 / 0 |
+| [`CheckExtensions`](CheckExtensions.lean) including [`ShtarkiTwoLegExtensions`](ShtarkiTwoLegExtensions.lean) | 828 | 27,778 | 0 / 0 / 0 / 0 |
+
+*(Note: `TwoLegAudit.lean` itself defines `22` metaprogramming `Lean.Elab.Command` helper constants (`0` theorems), which are library audit inventory outside the `828`-root mathematical sweep.)*
 
 The release check separately follows both requested endpoints and requires a theorem in **each** of Modules 20–23 and each of the four bridge files. The additional check requires 62 public theorems and traces named results for all three examples. This includes `D_power`, `cross_power`, `ring_realization`, `normalized`, `split_maps` and `Frame.exact_mirror_gap`. Imported declarations that no root uses are outside this scope.
 
@@ -95,7 +97,7 @@ The two reductions share the integral formula. No coefficient map from $\mathbb 
 
 ### [24 · Selection, lift and measurement](ShtarkiTwoLegMaster.lean#L1033)
 
-[`carry_bridge`](ShtarkiTwoLegMaster.lean#L1087), [`quadratic_bridge`](ShtarkiTwoLegMaster.lean#L1142) and [`depth_bridge`](ShtarkiTwoLegMaster.lean#L1130) use the same `Readout`. A carry separates a tied source when its representative $g$ satisfies $q\mid N(g)$ and $q\nmid g$ in $\mathbb Z[i]$. [`assemble`](ShtarkiTwoLegMaster.lean#L1058) chooses a destination by its score and constructs a common CRT lift. The proof holds the representative and lift fixed in the comparison. [`measure`](ShtarkiTwoLegMaster.lean#L938) gives the selected defect profile $(u,v)$ at $(p,q)$, the reflected profile $(u,0)$ and zero at all other primes. [`Frame.exact_mirror_gap`](ShtarkiTwoLegMaster.lean#L423) and [`Frame.unique_balance`](ShtarkiTwoLegMaster.lean#L431) give the exact gap and uniqueness under positive source rank and maximum rank one.
+[`carry_bridge`](ShtarkiTwoLegMaster.lean#L1087), [`quadratic_bridge`](ShtarkiTwoLegMaster.lean#L1142) and [`depth_bridge`](ShtarkiTwoLegMaster.lean#L1130) use the same `Readout`. A carry separates a tied source when its representative $g$ satisfies $q\mid N(g)$ and $q\nmid g$ in $\mathbb Z[i]$. In [`ShtarkiTwoLegExtensions.lean`](ShtarkiTwoLegExtensions.lean), `power_tied_carry_bridge` relaxes `carry_bridge`'s $q\mid\operatorname{Im}(\pi_p)$ hypothesis to equality at the tested power exponent $k$ (wired end-to-end on $53\to13$ in `carry_53_13_wired`, lifting empirical coverage across $q\le200,\;p\le3000$ from $18$ to $88$ of the $1{,}543$ all-$2$-power-tied pairs while $1{,}455 / 1{,}543 \approx 94.3\%$ remain unresolved at Witt depth $2$), and `triangle_5_13_37_holonomy_and_non_coboundary` proves non-coboundary $\mathbb Z/2\mathbb Z$ holonomy $c(5,13,37)=-1$ for the primary-normalized quadratic matching rule (a typical triangle, as roughly half of nonsquare triangles up to $4{,}000$ have $c=-1$). [`assemble`](ShtarkiTwoLegMaster.lean#L1058) chooses a destination by its score and constructs a common CRT lift. The proof holds the representative and lift fixed in the comparison. [`measure`](ShtarkiTwoLegMaster.lean#L938) gives the selected defect profile $(u,v)$ at $(p,q)$, the reflected profile $(u,0)$ and zero at all other primes. [`Frame.exact_mirror_gap`](ShtarkiTwoLegMaster.lean#L423) and [`Frame.unique_balance`](ShtarkiTwoLegMaster.lean#L431) certify the aligned choice on completed steps under positive source rank and maximum rank one.
 
 ## Source provenance
 

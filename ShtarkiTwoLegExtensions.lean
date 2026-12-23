@@ -506,10 +506,10 @@ private theorem inv_max_le_abs_log_sub_of_lt {A B : ℕ} (hB : 0 < B) (hBA : B <
   exact hdiff.trans (le_abs_self _)
 
 /-- **`DELTA` Quantitative Effective `Wall 16` Lower Bound:**
-    For distinct primes `p ≠ q` and exponents `1 ≤ a`, `1 ≤ b`,
+    For distinct primes `p ≠ q` and exponents `1 ≤ a` and any `b : ℕ` (including `b = 0`),
     `1 / max(p^a, q^b) ≤ |a * log p - b * log q|`. -/
 theorem wall16_quantitative_effective_lower_bound {p q : ℕ}
-    [Fact p.Prime] [Fact q.Prime] (hne : p ≠ q) {a b : ℕ} (ha : 1 ≤ a) (_hb : 1 ≤ b) :
+    [Fact p.Prime] [Fact q.Prime] (hne : p ≠ q) {a b : ℕ} (ha : 1 ≤ a) :
     (1 : ℝ) / ((max (p ^ a) (q ^ b) : ℕ) : ℝ) ≤
       |(a : ℝ) * Real.log (p : ℝ) - (b : ℝ) * Real.log (q : ℝ)| := by
   have hp : p.Prime := Fact.out
@@ -528,10 +528,10 @@ theorem wall16_quantitative_effective_lower_bound {p q : ℕ}
     rwa [max_comm, abs_sub_comm] at h
   · exact inv_max_le_abs_log_sub_of_lt (pow_pos hq.pos b) hgt
 
-/-- **`Wall 15` `B = 16` `GL₃(𝔽₂)` Simultaneous Bi-Prime Unimodular Escape:**
+/-- **`Wall 15` `B = 16` `GL₃(𝔽₂)` Unimodular Escape:**
     Unlike the scalar `TV6b` rational-slope family (`slope_wall`), every distinct pair `y ≠ z ∈ Fin 7`
-    in the `B = 16` `Cl_{0,4}` `GL₃(𝔽₂)` Fano 7-spread has unit determinant `(±1)` simultaneously
-    modulo ANY two primes `p` and `q`! -/
+    in the `B = 16` `Cl_{0,4}` `GL₃(𝔽₂)` Fano 7-spread is unimodular over `ℤ` (`W.det = ±1`),
+    and hence invertible modulo every prime (instantiated here at `p` and `q`). -/
 theorem wall15_b16_gl3_f2_simultaneous_biprime_unimodular
     (p q : ℕ) [Fact p.Prime] [Fact q.Prime] {y z : Fin 7} (hyz : y ≠ z) :
     let W := ShtarkiMultiCoinTowerVerdict.concatCols
@@ -836,9 +836,12 @@ private theorem zmod_neg_one_pow_iff (ℓ : ℕ) [Fact ℓ.Prime] (hℓ2 : ℓ �
     rw [hpow]
     exact ⟨⟨fun _ => hodd, fun _ => rfl⟩, ⟨fun h => (hone_ne h.symm).elim, fun h => by omega⟩⟩
 
-/-- **`DELTA` Split-Prime Quadratic Reciprocity Symmetry:**
-    For distinct odd primes `p ≠ q` with `p % 4 = 1 ∨ q % 4 = 1`,
-    `(p / q) = -1 ↔ (q / p) = -1` and `(p / q) = 1 ↔ (q / p) = 1` (proved with zero Zorn constants). -/
+/-- **`DELTA` Rational Legendre Split-Prime Quadratic Reciprocity Symmetry:**
+    For distinct odd primes `p ≠ q` with `p % 4 = 1 ∨ q % 4 = 1`, ordinary rational quadratic
+    reciprocity via Eisenstein's lemma gives `(p / q) = -1 ↔ (q / p) = -1` and
+    `(p / q) = 1 ↔ (q / p) = 1` (proved with zero Zorn constants; note this proves Legendre
+    symbol symmetry, whereas primary-normalized Gaussian place-matching symmetry `m(p, q) = m(q, p)`
+    is checked on concrete instances below and across all 18,295 nonsquare edges up to 4,000 in Probe 16). -/
 theorem split_prime_quadratic_reciprocity_symmetry {p q : ℕ}
     [Fact p.Prime] [Fact q.Prime] (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hpq : p ≠ q)
     (hmod4 : p % 4 = 1 ∨ q % 4 = 1) :
@@ -921,16 +924,18 @@ theorem primary_unit_twist_breaks_symmetry_5_17 :
     ⟨by decide, by decide, by decide, by decide⟩⟩
 
 /-- **`CHARLIE` & `DELTA` Gearbox Theorem 2 (`triangle_5_13_37_holonomy_and_non_coboundary`):**
-    On the nonsquare split-prime triangle `{5, 13, 37}` (`g5 = -1 + 2i` root `3`, `g13 = 3 + 2i`
-    root `5`, `g37 = -1 + 6i` root `31`):
+    Refutes 3-leg transitivity **for the primary-normalized quadratic Euler-character matching rule**
+    on the typical nonsquare split-prime triangle `{5, 13, 37}` (`g5 = -1 + 2i` root `3`,
+    `g13 = 3 + 2i` root `5`, `g37 = -1 + 6i` root `31`; typical because ~50% of nonsquare triangles
+    up to `4,000` have `c = -1`):
     1. All 3 edges are quadratic nonsquares (`(5/13) = -1`, `(13/37) = -1`, `(37/5) = -1`);
     2. All 3 pairwise 2-cycles are **100% symmetric**:
        `m(5, 13) = m(13, 5) = +1` (`3 ↔ 5`), `m(13, 37) = m(37, 13) = +1` (`5 ↔ 31`), and
        `m(5, 37) = m(37, 5) = -1` (`3 ↔ -31 = 6`);
     3. Walking `5 → 13 → 37 → 5` transports `+3 ↦ +5 ↦ +31 ↦ -3 ≠ +3` (`c(5, 13, 37) = -1`);
     4. **Non-Coboundary (`H¹ ≠ 0`):** No global choice of place roots `s5 ∈ {3, -3}`,
-       `s13 ∈ {5, -5}`, `s37 ∈ {31, -31}` satisfies all three symmetric edge matchings — whereas
-       the continuous degree ratios compose trivially (`ShtarkiTwoLegContinuousBundle.cocycle`)! -/
+       `s13 ∈ {5, -5}`, `s37 ∈ {31, -31}` satisfies all three symmetric quadratic edge matchings —
+       whereas the continuous degree ratios compose trivially (`ShtarkiTwoLegContinuousBundle.cocycle`)! -/
 theorem triangle_5_13_37_holonomy_and_non_coboundary :
     MarkXI.Orientation.IsPrimary g5 ∧
     MarkXI.Orientation.IsPrimary g13 ∧
@@ -999,6 +1004,97 @@ theorem boundary_witnesses_61_101_53_2549 :
       by decide, by decide, by decide, by decide⟩
     unfold IsCarry
     apply Zsqrtd.ext <;> decide
+
+local instance : Fact (Nat.Prime 53) := ⟨by decide⟩
+
+/-- **`DELTA` Generalized Power-Tied Carry Bridge (`power_tied_carry_bridge`):**
+    Replaces `carry_bridge`'s restrictive `(a.im : ZMod q) = 0` hypothesis (`q ∣ Im(π_p)`, which
+    reaches only `18` of the `1,543` all-2-power-tied pairs across `q ≤ 200, p ≤ 3,000`) with
+    equality of `ev a · ^ k` at the tested power `k`, unlocking all `88` carry-separable pairs
+    (such as `53 → 13`, where `(g53.im : ZMod 13) = 2 ≠ 0`). -/
+theorem power_tied_carry_bridge {p q k : ℕ} [Fact p.Prime] [Fact q.Prime]
+    {a b d g : ShtarkiTwoLegMaster.O} {P : ShtarkiTwoLegMaster.Bridge.Whole}
+    (hne : p ≠ q) (ha : MarkXI.Orientation.Generator p a)
+    (hb : MarkXI.Orientation.Generator q b)
+    (hP : ShtarkiTwoLegMaster.Bridge.Readout p q a d P)
+    (hg : ShtarkiTwoLegMaster.Represents q d g)
+    (tie : ∀ t u : ZMod q, t ^ 2 = -1 → u ^ 2 = -1 →
+      ShtarkiTwoLegMaster.ev a t ^ k = ShtarkiTwoLegMaster.ev a u ^ k)
+    (hd : (ShtarkiTwoLegMaster.normSq g : ZMod q) = 0)
+    (hn : ¬ (q : ShtarkiTwoLegMaster.O) ∣ g) :
+    (∀ t u : ZMod q, t ^ 2 = -1 → u ^ 2 = -1 →
+      ShtarkiTwoLegMaster.Bridge.powerScore p k P t =
+        ShtarkiTwoLegMaster.Bridge.powerScore p k P u) ∧
+    ∃ c : ShtarkiTwoLegMaster.O, (c = b ∨ c = ShtarkiTwoLegMaster.mirror b) ∧
+      ∃ r : ℤ, ShtarkiTwoLegMaster.Bridge.Wired p q a d c g r P
+        (ShtarkiTwoLegMaster.Bridge.carryScore P) := by
+  have he (t : ZMod q) (ht : t ^ 2 = -1) :
+      ShtarkiTwoLegMaster.Bridge.carryScore P t = ShtarkiTwoLegMaster.ev g t := by
+    rw [(hP.scores t ht).2]
+    simp only [ShtarkiTwoLegMaster.ev, hg.1, hg.2]
+  refine ⟨?_, ShtarkiTwoLegMaster.Bridge.assemble hne ha hb hP _ he ?_⟩
+  · intro t u ht hu
+    rw [ShtarkiTwoLegMaster.Bridge.powerScore, ShtarkiTwoLegMaster.Bridge.powerScore,
+        (hP.scores t ht).1, (hP.scores u hu).1, tie t u ht hu]
+  · have eq : ShtarkiTwoLegMaster.Chosen q (ShtarkiTwoLegMaster.Bridge.carryScore P) =
+        ShtarkiTwoLegMaster.Chosen q (ShtarkiTwoLegMaster.ev g) := by
+      funext t
+      exact propext (and_congr_right fun ht => by rw [he t ht])
+    rw [eq]
+    exact ShtarkiTwoLegMaster.Bridge.carry_separates hb hd hn
+
+def d53_13 : G := ⟨11030699960, 5690966680⟩
+def gRep53_13 : G := ⟨-6, -4⟩
+
+/-- **`DELTA` End-to-End Wired `53 → 13` Carry Regression (`carry_53_13_wired`):**
+    Even though `(g53.im : ZMod 13) = 2 ≠ 0` (so `carry_bridge` does not apply) and both 2-Sylow
+    depths `k = 6` and `k = 3` tie on `P53 = integral 53 13 g53 d53_13`, `power_tied_carry_bridge`
+    wires `53 → 13` end-to-end into `Wired 53 13 g53 d53_13 g13 gRep53_13 (-189) P53 (carryScore P53)`. -/
+theorem carry_53_13_wired :
+    (g53.im : ZMod 13) ≠ 0 ∧
+    (∀ t u : ZMod 13, t ^ 2 = -1 → u ^ 2 = -1 →
+      ShtarkiTwoLegMaster.Bridge.powerScore 53 3
+        (ShtarkiTwoLegMaster.Bridge.integral 53 13 g53 d53_13) t =
+      ShtarkiTwoLegMaster.Bridge.powerScore 53 3
+        (ShtarkiTwoLegMaster.Bridge.integral 53 13 g53 d53_13) u) ∧
+    ShtarkiTwoLegMaster.Bridge.Wired 53 13 g53 d53_13 g13 gRep53_13 (-189)
+      (ShtarkiTwoLegMaster.Bridge.integral 53 13 g53 d53_13)
+      (ShtarkiTwoLegMaster.Bridge.carryScore
+        (ShtarkiTwoLegMaster.Bridge.integral 53 13 g53 d53_13)) := by
+  have halign : ShtarkiTwoLegMaster.Aligned 53 13 g53 g13 (-189) := by
+    constructor <;>
+      norm_num [ShtarkiTwoLegMaster.Primary, ShtarkiTwoLegMaster.normSq,
+        ShtarkiTwoLegMaster.ev, g53, g13] <;> decide
+  have hcarry : IsCarry 13 g53 d53_13 := by
+    unfold IsCarry
+    apply Zsqrtd.ext <;> decide
+  have ha : MarkXI.Orientation.Generator 53 g53 :=
+    ⟨by decide, (primary_iff _).mpr halign.source, halign.normA⟩
+  have hb : MarkXI.Orientation.Generator 13 (ShtarkiTwoLegMaster.mirror g13) :=
+    ⟨by decide, (primary_iff _).mpr (ShtarkiTwoLegMaster.primary_mirror halign.target),
+      (ShtarkiTwoLegMaster.norm_mirror g13).trans halign.normB⟩
+  have hP := ShtarkiTwoLegMaster.Bridge.build_readout halign.distinct ha hb hcarry
+  have hg : ShtarkiTwoLegMaster.Represents 13 d53_13 gRep53_13 := by
+    unfold ShtarkiTwoLegMaster.Represents d53_13 gRep53_13
+    decide
+  have htie : ∀ t u : ZMod 13, t ^ 2 = -1 → u ^ 2 = -1 →
+      ShtarkiTwoLegMaster.ev g53 t ^ 3 = ShtarkiTwoLegMaster.ev g53 u ^ 3 := by
+    intro t u ht hu
+    have hroot : ∀ x : ZMod 13, x ^ 2 = -1 → x = 5 ∨ x = 8 := by decide
+    rcases hroot t ht with rfl | rfl <;> rcases hroot u hu with rfl | rfl <;> decide
+  have hn : ¬ (13 : ShtarkiTwoLegMaster.O) ∣ gRep53_13 := by
+    rintro ⟨w, hw⟩
+    have hr := congrArg Zsqrtd.re hw
+    norm_num [gRep53_13, Zsqrtd.re_mul] at hr
+    omega
+  obtain ⟨hptie, c, hc, s, hw⟩ :=
+    power_tied_carry_bridge (k := 3) halign.distinct ha hb hP hg htie (by decide) hn
+  have hc' : c = g13 ∨ c = ShtarkiTwoLegMaster.mirror g13 := by simpa using hc.symm
+  have hz : ShtarkiTwoLegMaster.Bridge.carryScore
+      (ShtarkiTwoLegMaster.Bridge.integral 53 13 g53 d53_13) (((-189 : ℤ) : ZMod 13) - 1) = 0 := by
+    rw [(hP.scores _ halign.rootQ).2]
+    decide
+  exact ⟨by decide, hptie, (ShtarkiTwoLegMaster.Bridge.identify hw hc' halign hz).2⟩
 
 end GearboxReciprocityAndTriangleObstruction
 

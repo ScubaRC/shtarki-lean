@@ -42,8 +42,8 @@ jobs:
           ext_report="$RUNNER_TEMP/CheckExtensions.log"
           lake env lean -DwarningAsError=true CheckExtensions.lean | tee "$ext_report"
           test -s "$ext_report" || { echo "FATAL: CheckExtensions.log missing or empty"; exit 1; }
-          grep -Fq 'PASS 16 referee extension theorems present' "$ext_report"
-          grep -Fq 'PASS: 819 roots, 27769 reachable declarations' "$ext_report"
+          grep -Fq 'PASS 18 referee extension theorems present' "$ext_report"
+          grep -Fq 'PASS: 828 roots, 27778 reachable declarations' "$ext_report"
           grep -Fxq 'sorryAx=0  Ultrafilter=0  AlgebraicClosure=0  zorn=0' "$ext_report"
           cat "$ext_report" >> "$GITHUB_STEP_SUMMARY"
       - name: "Mark XI - Check public proofs, all three examples, client, compatibility & signatures"

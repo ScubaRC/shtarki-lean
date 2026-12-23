@@ -27,7 +27,9 @@ run_cmd do
     `ShtarkiTwoLegExtensions.unit_sensitivity_mod8_dichotomy,
     `ShtarkiTwoLegExtensions.primary_unit_twist_breaks_symmetry_5_17,
     `ShtarkiTwoLegExtensions.triangle_5_13_37_holonomy_and_non_coboundary,
-    `ShtarkiTwoLegExtensions.boundary_witnesses_61_101_53_2549
+    `ShtarkiTwoLegExtensions.boundary_witnesses_61_101_53_2549,
+    `ShtarkiTwoLegExtensions.power_tied_carry_bridge,
+    `ShtarkiTwoLegExtensions.carry_53_13_wired
   ]
   let ker := (← getEnv).checked.get
   for n in extTheorems do

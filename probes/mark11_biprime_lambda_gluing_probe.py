@@ -348,11 +348,63 @@ def test_module24_master_witt_poly_and_420_split_prime_pairs():
     )
     assert c_5_13_37 == -1
 
+    # DELTA carry-coverage sweep across q <= 200, p <= 3000 (both == 1 mod 4, p != q):
+    # Among 1,543 pairs tied at every 2-power depth:
+    # - 88 separate via second-Witt carry vanishing at exactly one place
+    #   (18 with q | Im(pi_p) covered by carry_bridge + 70 with q not dividing Im(pi_p)
+    #    unlocked by power_tied_carry_bridge, e.g. 53 -> 13);
+    # - 3 vanish at both places (e.g. 2549 -> 5) and 1,452 vanish at neither (94.3% unresolved).
+    ps_3000 = [p for p in range(5, 3001) if is_prime(p) and p % 4 == 1]
+    prim_3000 = {p: (primaries[p] if p in primaries else find_primary_generator(p)) for p in ps_3000}
+    tied_all = sep_total = sep_im_div = sep_im_not_div = both_zero = neither_zero = 0
+    for p in ps_3000:
+        ap = prim_3000[p]
+        for q in split_primes:
+            if p == q:
+                continue
+            bq = primaries[q]
+            v1 = eval_place_mod_q(bq, ap, q)
+            v2 = eval_place_mod_q(g_conj(bq), ap, q)
+            m_q = q - 1
+            j = 1
+            resolved_2pow = False
+            while m_q % (1 << j) == 0:
+                exp = m_q // (1 << j)
+                if (pow(v1, exp, q) == 1) != (pow(v2, exp, q) == 1):
+                    resolved_2pow = True
+                    break
+                j += 1
+            if not resolved_2pow:
+                tied_all += 1
+                ap_q = g_pow(ap, q)
+                dq = ((ap[0] - ap_q[0]) // q, (ap[1] - ap_q[1]) // q)
+                c1 = eval_place_mod_q(bq, dq, q) == 0
+                c2 = eval_place_mod_q(g_conj(bq), dq, q) == 0
+                if c1 != c2:
+                    sep_total += 1
+                    if ap[1] % q == 0:
+                        sep_im_div += 1
+                    else:
+                        sep_im_not_div += 1
+                elif c1 and c2:
+                    both_zero += 1
+                else:
+                    neither_zero += 1
+    assert (tied_all, sep_total, sep_im_div, sep_im_not_div, both_zero, neither_zero) == (
+        1543,
+        88,
+        18,
+        70,
+        3,
+        1452,
+    )
+
     print(
         f"PROBE 16 PASSED: 420/420 split-prime pairs < 200 ({nonsquare_edges} nonsquare edges), "
         "primary symmetry m(p,q)=m(q,p) vs i*pi symmetry-breaking, c(5,13,37)=-1, "
+        "DELTA 1543-pair carry sweep (88=18+70 separated, 3+1452=94.3% unresolved), "
         "Wieferich (2,1093) [-3*Q_1093(3)=157] vs (2,11) reversal, "
-        "269->5 second-Witt (2,0) tie-break, and master P_alpha + two-column defect verified!"
+        "269->5 & 53->13 second-Witt tie-breaks, and master P_alpha + two-column defect verified!"
     )
 
 

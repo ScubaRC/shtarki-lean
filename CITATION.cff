@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use or reference Shtarki, please cite it using the metadata below."
-title: "Shtarki: Ultralimit-Free Arithmetic Gaussian Geometry, Twelve Formal Impossibility Walls, and a Kernel-Verified Q^179 Effective Mordell Tightening in Lean 4"
+title: "Shtarki v2.0.0 (Mark XI): Two-Prime Truncated Big-Witt Shtarki, Destination-Sensitive Completed Prime Defect, Sixteen Formal Impossibility Walls, and a Fixed-DAG Q^179 Mordell Tightening in Lean 4"
 type: software
-abstract: "Clean-room Lean 4.34.1 formalization (19 modules, 29,711 lines, 4,141 owned kernel constants / 1,023 explicit theorems and lemmas, 100% collectAxioms-audited with 0 sorryAx and 0 custom axioms) of ultralimit-free planar {0,1} arithmetic Gaussian geometry (Shtarki), twelve source-indexed formal obstruction and boundary results, concrete B=2 and B=16 GL_3(F_2) Fano matrix models, AlgebraicClosure-free Witt-coordinate Wronskian elimination over ZMod p, and a Q^200 -> Q^179 effective Mordell scale-exponent tightening (11.80% superelliptic exponent cut plus 22.50% unrounded 10f+200 transfer = 31.65% combined reduction vs printed 4e16[K:Q] under unchanged hypotheses)."
+abstract: "Clean-room Lean 4.34.1 formalization (31 library modules + 8 standalone audit/signature scripts, 0 sorryAx, 0 custom axioms; Mark XI 11-module two-leg + referee-extension closure of 819 owned roots / 27,769 reachable constants additionally verified at 0 Ultrafilter, 0 AlgebraicClosure, and 0 Mathlib Zorn constants via CheckRelease.lean, CheckCoverage.lean, and CheckExtensions.lean) of Two-Prime Truncated Big-Witt Shtarki (Mark XI: W_{1,p,q,pq}(R) global-over-Z vs. local splitting ring equivalences, canonical normalized ghost differentials and cross-leg Witt Wronskian, symmetric L = min(log p, log q) continuous [0,1] rank balance with quantitative Wall 16 lower bound, oriented-source primary Gaussian Artin & second-Witt place matching with non-coboundary Z/2 triangle obstruction on (5, 13, 37), and destination-sensitive completedPrimeDefect mirror gap min(log p, log q) > 0), extending v1.0.1's 12-Wall Obstruction Atlas, ultralimit-free [0,1] rank completion, and Q^200 -> Q^179 project-11 Mordell ladder-floor audit."
 authors:
   - given-names: "Timothy E."
     family-names: "Herbin"
@@ -12,20 +12,25 @@ authors:
 keywords:
   - "Lean 4"
   - "formal verification"
+  - "big Witt vectors"
+  - "Lambda-rings"
+  - "p-derivations"
+  - "continuous dimension"
   - "arithmetic geometry"
   - "effective Mordell"
-  - "abc inequality"
   - "ultralimit-free"
-  - "Witt vectors"
 repository-code: "https://github.com/ScubaRC/shtarki-lean"
 doi: "10.5281/zenodo.25541566"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25541566"
-    description: "Zenodo Concept DOI (resolves to latest version)"
+    description: "Zenodo Concept DOI (resolves to latest software version)"
   - type: doi
-    value: "10.5281/zenodo.25541567"
-    description: "Zenodo v1.0.0 Release DOI"
+    value: "10.5281/zenodo.25544616"
+    description: "Zenodo v1.0.1 Software Release DOI"
+  - type: doi
+    value: "10.5281/zenodo.25545648"
+    description: "Zenodo Companion Preprint DOI"
 license: Apache-2.0
-version: "1.0.1"
-date-released: "2026-12-22"
+version: "2.0.0"
+date-released: "2026-12-23"

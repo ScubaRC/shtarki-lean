@@ -26,13 +26,14 @@ lake exe cache get
 LEAN_NUM_THREADS=2 lake build ShtarkiMaster --no-ansi --wfail
 lake env lean -DwarningAsError=true CheckRelease.lean
 lake env lean -DwarningAsError=true CheckCoverage.lean
+lake env lean -DwarningAsError=true CheckExtensions.lean
 lake env lean -DwarningAsError=true CheckRankCompatibility.lean
 lake env lean -DwarningAsError=true CheckSlopeCompatibility.lean
 ```
 
 The [base check](scripts/check_mark_xi_base.sh) pins commit `952b4a94c0161f6b14a9c81d5d09706bf1523268`, checks all [19 source hashes](ci/v1.0.1.sha256), applies the versioned patch in a temporary directory and compares the results to the RC tree. It also checks the toolchain and dependency lockfile. The branch already contains the patch.
 
-The original 19-module kernel sweep covers 4,149 constants with the v2 geometry, including 2,801 theorems. The workflow retains all 378 printed axiom checks and the 15 Python probes. It compares the printed bridge and release signatures with the reports under [ci](ci). The separate Mark XI audit has its own root set and dependency graph.
+The original 19-module kernel sweep covers 4,149 constants with the v2 geometry, including 2,801 theorems. The workflow retains all 378 printed axiom checks and runs all 16 Python probes (including `probes/mark11_biprime_lambda_gluing_probe.py`). It compares the printed bridge and release signatures with the reports under [ci](ci). The separate Mark XI audit has its own root set and dependency graph.
 
 ## What the audit establishes
 
@@ -42,6 +43,7 @@ The original 19-module kernel sweep covers 4,149 constants with the v2 geometry,
 |---|---:|---:|---|
 | `CheckRelease` | 687 | 27,240 | 0 / 0 / 0 / 0 |
 | [`CheckCoverage`](CheckCoverage.lean) including [`BridgeClient`](BridgeClient.lean) | 688 | 27,241 | 0 / 0 / 0 / 0 |
+| [`CheckExtensions`](CheckExtensions.lean) including [`ShtarkiTwoLegExtensions`](ShtarkiTwoLegExtensions.lean) | 819 | 27,769 | 0 / 0 / 0 / 0 |
 
 The release check separately follows both requested endpoints and requires a theorem in **each** of Modules 20–23 and each of the four bridge files. The additional check requires 62 public theorems and traces named results for all three examples. This includes `D_power`, `cross_power`, `ring_realization`, `normalized`, `split_maps` and `Frame.exact_mirror_gap`. Imported declarations that no root uses are outside this scope.
 

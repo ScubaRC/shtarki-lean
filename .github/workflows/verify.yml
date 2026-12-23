@@ -12,36 +12,46 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify frozen v1.0.1 and reproduce the v2 geometry
+      - name: "Verify frozen v1.0.1 and reproduce the v2 geometry"
+        shell: bash
         run: bash scripts/check_mark_xi_base.sh
       - uses: leanprover/lean-action@v1
         with:
           auto-config: false
           use-mathlib-cache: true
           build: false
-      - name: "Build Modules 1–24, bridges and audit helpers (Lean 4.34.1)"
+      - name: "Build all 31 Shtarki Mark X + Mark XI library modules (Lean 4.34.1)"
         shell: bash
         run: |
           set -euo pipefail
           lake build ShtarkiMaster --no-ansi --wfail 2>&1 | tee build_axioms.log
-      # Keep this output separate. A passing release report contains 'sorryAx=0'.
-      - name: "Mark XI - CheckRelease.lean transitive audit and wiring"
+      # Keep these outputs separate from build_axioms.log because passing TwoLegAudit reports contain 'sorryAx=0'.
+      - name: "Mark XI - CheckRelease.lean & CheckExtensions.lean transitive audits and wiring"
         shell: bash
         run: |
           set -euo pipefail
           report="$RUNNER_TEMP/CheckRelease.log"
           lake env lean -DwarningAsError=true CheckRelease.lean | tee "$report"
+          test -s "$report" || { echo "FATAL: CheckRelease.log missing or empty"; exit 1; }
           grep -Fxq 'sorryAx=0  Ultrafilter=0  AlgebraicClosure=0  zorn=0' "$report"
           grep -Fq 'PASS: 687 roots, 27240 reachable declarations' "$report"
           for endpoint in CarryExample QuadraticExample; do
             grep -Fq "WIRING PASS ShtarkiTwoLegMaster.Bridge.$endpoint.wired reaches theorems" "$report"
           done
           cat "$report" >> "$GITHUB_STEP_SUMMARY"
-      - name: "Mark XI - Check public proofs, all three examples and rank compatibility"
+          ext_report="$RUNNER_TEMP/CheckExtensions.log"
+          lake env lean -DwarningAsError=true CheckExtensions.lean | tee "$ext_report"
+          test -s "$ext_report" || { echo "FATAL: CheckExtensions.log missing or empty"; exit 1; }
+          grep -Fq 'PASS 16 referee extension theorems present' "$ext_report"
+          grep -Fq 'PASS: 819 roots, 27769 reachable declarations' "$ext_report"
+          grep -Fxq 'sorryAx=0  Ultrafilter=0  AlgebraicClosure=0  zorn=0' "$ext_report"
+          cat "$ext_report" >> "$GITHUB_STEP_SUMMARY"
+      - name: "Mark XI - Check public proofs, all three examples, client, compatibility & signatures"
         shell: bash
         run: |
           set -euo pipefail
           lake env lean -DwarningAsError=true CheckCoverage.lean
+          lake env lean -DwarningAsError=true CheckClient.lean
           lake env lean -DwarningAsError=true CheckRankCompatibility.lean
           lake env lean -DwarningAsError=true CheckSlopeCompatibility.lean
           lake env lean -DwarningAsError=true PrintBridgeSignatures.lean | diff -u ci/BridgeSignatures.txt -
@@ -76,17 +86,23 @@ jobs:
         run: |
           set -euo pipefail
           # The finite-rank patch adds eight constants to the original 19-module
-          # sweep. CheckRelease audits Modules 20–24 and their bridges separately.
+          # sweep. CheckRelease and CheckExtensions audit Mark XI modules separately.
           test -s build_axioms.log || { echo "FATAL: build_axioms.log missing or empty"; exit 1; }
           AUDIT_OK_LINE="AllModulesAxiomAudit PASSED: 4149 owned kernel constants (2801 thmInfo; 4098 in 18 imported Shtarki* modules + 51 in ShtarkiMaster) verified; SORRY_HITS=0, NONSTANDARD_AXIOM_HITS=0."
           if ! grep -Fq "$AUDIT_OK_LINE" build_axioms.log; then
             echo "FATAL: AllModulesAxiomAudit 4,149-constant gate missing or mismatched"
             exit 1
           fi
-      - name: "Gate 4 - Run all 15 zero-dependency Python falsification probes"
+      - name: "Gate 4 - Run all 16 zero-dependency Python falsification probes"
         shell: bash
         run: |
           set -euo pipefail
+          PROBE_COUNT=0
           for f in probes/*.py; do
             python3 "$f" || exit 1
+            PROBE_COUNT=$((PROBE_COUNT + 1))
           done
+          if [ "$PROBE_COUNT" -ne 16 ]; then
+            echo "FATAL: expected 16 Python probes, ran $PROBE_COUNT"
+            exit 1
+          fi

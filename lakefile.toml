@@ -40,5 +40,6 @@ roots = [
   "ShtarkiArtinReciprocityOrientation",
   "ShtarkiTwoLegMaster",
   "TwoLegAudit",
-  "BridgeClient"
+  "BridgeClient",
+  "ShtarkiTwoLegExtensions"
 ]

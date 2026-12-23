@@ -1,0 +1,392 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Spec}{\operatorname{Spec}}
+
+\title{\Large\textbf{Shtarki: An Ultralimit-Free Interface Study,\\
+Twelve Source-Indexed Formal Impossibility Walls, and a\\
+Fixed-DAG $Q^{200} \to Q^{179}$ Ladder-Floor Audit in Lean~4}}
+
+\author{
+  \textbf{Timothy E. Herbin}\\
+  Scuba Research Collective (\texttt{ScubaRC})\\
+  \texttt{tim@scubaresearchcollective.\allowbreak{}com} \quad\textbullet\quad
+  ORCID: \href{https://orcid.org/0009-0003-3707-1216}{\texttt{0009-0003-3707-1216}}
+}
+
+\date{December 22, 2026 \quad (\texttt{Shtarki v1.\allowbreak{}0.\allowbreak{}1}, Lean~4.34.1)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We document \textsc{Shtarki} (\texttt{v1.\allowbreak{}0.\allowbreak{}1}), a clean-room \texttt{Lean~4.\allowbreak{}34.\allowbreak{}1} architectural interface study and obstruction formalization ($19$ modules, $29{,}711$ lines, $1{,}023$ explicit \texttt{theorem}/\texttt{lemma} declarations, and $4{,}141$ module-owned kernel constants) together with $15$ zero-dependency computational falsification probes and a fixed-DAG $Q^{200} \to Q^{179}$ ladder-floor case study in Levent Alp\"oge's \texttt{Arithmetic/\allowbreak{}project-11}. Whereas Luke Sernau's $2{,}525$-file unified \texttt{Lean~4} rewrite (\texttt{lsernau/\allowbreak{}abc-lean}) simplifies and strengthens the full upstream theorem tree---including a strictly stronger $d$-independent effective Mordell plane-curve exponent $10^{15}$---while retaining \texttt{Mathlib4}'s \texttt{AsymptoticCone}, \textsc{Shtarki} focuses on four complementary verification and negative-result targets:
+(1)~an ultralimit-free ($0$ \texttt{Ultrafilter} / $0$ \texttt{AsymptoticCone}) completed $[0,1]$-rank narrow-waist model (\texttt{ShtarkiCompletedGeometry}) and constructive Chebyshev prime sieve (\texttt{ShtarkiChebyshevPrimeSieve}) eliminating project-level Zorn calls across \texttt{Boxes~1--8}, paired with an \texttt{AlgebraicClosure}-free Witt-coordinate Wronskian component over finite residue rings \texttt{ZMod p} (with explicit \texttt{Box~9} socket disclosures);
+(2)~a source-indexed atlas of twelve formal impossibility and boundary results (\texttt{Walls~\#1--\#12}) that strictly separates compiled \texttt{Lean~4.\allowbreak{}34.\allowbreak{}1} theorem signatures from external model-reduction prose, together with concrete unimodular $B=2$ and $B=16$ ($M_8(\Z)$ $\mathrm{GL}_3(\F_2)$ Fano $7$-spread) matrix models;
+(3)~a compile-time metaprogramming gate (\texttt{AllModulesAxiomAudit}) auditing $100\%$ of the $4{,}141$ owned kernel constants ($2{,}795$ \texttt{thmInfo}) via \texttt{Lean.\allowbreak{}collectAxioms} to certify zero \texttt{sorryAx} and strictly standard axioms \texttt{[propext, Classical.\allowbreak{}choice, Quot.\allowbreak{}sound]}, contrasted against transitive \texttt{getUsedConstants} dependency audits; and
+(4)~whereas upstream \texttt{project-03} ($4\times 10^{15}[K:\Q]$) and Sernau's refactored \texttt{abc-lean} theorem $(15N(1+\log d))^{10^{15}}$ achieve strictly stronger global bounds via structural plane-model reduction, an in-place $15$-file fixed-DAG audit (\texttt{patches/\allowbreak{}mordell\_\allowbreak{}q179.patch}) inside \texttt{Arithmetic/\allowbreak{}project-11} locates the exact integer saturation floor $E_{\min} = 179$ of its unrefactored $28$-module scale ladder ($Q^{200} \to Q^{179}$, refuting an isolated-module $Q^9$ preflight check and cutting \texttt{project-11}'s inner superelliptic exponent by $11.8002\%$, or $31.6452\%$ against printed $4\times 10^{16}[K:\Q]$ when combined with $22.5000\%$ unrounded $10f+200$ transfer to $27{,}341{,}926{,}230{,}528{,}000[K:\Q] + 15{,}525{,}237{,}200 \approx 2.734\times 10^{16}[K:\Q]$).
+
+\medskip
+\noindent
+\textbf{Artifact \& Permanent Identifiers.}
+Repository: \url{https://github.com/ScubaRC/shtarki-lean} (tag \texttt{v1.\allowbreak{}0.\allowbreak{}1}, commit \texttt{952b4a94\allowbreak{}c0161f6b\allowbreak{}14a9c81d\allowbreak{}5d09706b\allowbreak{}f1523268}).
+CERN Zenodo Preprint DOI: \href{https://doi.org/10.5281/zenodo.25545648}{\texttt{10.5281/\allowbreak{}zenodo.25545648}};
+Software Concept DOI: \href{https://doi.org/10.5281/zenodo.25541566}{\texttt{10.5281/\allowbreak{}zenodo.25541566}} (\texttt{v1.\allowbreak{}0.\allowbreak{}1} Code DOI: \href{https://doi.org/10.5281/zenodo.25544616}{\texttt{10.5281/\allowbreak{}zenodo.25544616}}, \texttt{Apache-2.\allowbreak{}0}).
+
+\smallskip
+\noindent
+\textbf{Scope Boundary.}
+This release formalizes a single-leg / hub-and-spoke interface model (with explicit \texttt{Box~9} sockets), a twelve-wall formal obstruction atlas, and an in-place \texttt{project-11} ladder-floor audit. It does \emph{not} improve on Sernau's refactored effective Mordell bound in \texttt{lsernau/\allowbreak{}abc-lean}, nor does it construct an identity-preserving cross-prime two-leg absolute shtuka over $\Spec\Z \times_{\F_1} \Spec\Z$.
+\end{abstract}
+
+\section{Introduction, Provenance, and Dual-Denominator Kernel Audit}
+
+In December 2026, Levent Alp\"oge et al.\ released a machine-checked \texttt{Lean~4.\allowbreak{}34.\allowbreak{}1} archive establishing effective Diophantine and analytic number-theoretic theorems---including effective rational $abc$, effective Mordell, Vojta, and Riemann Hypothesis consequences---via a planar $\{0,1\}$ four-cycle arithmetic Gaussian geometry~\cite{alpoge2026,sutherland2026}. In the original archive edition prepared by Andrew V.~Sutherland~\cite{sutherland2026}, declarations carry machine-generated identifiers (\texttt{P/\allowbreak{}M*}, \texttt{w*}), rely at several structural junctures on ultrafilter asymptotic cones and Zorn-lemma basis selections, and split proofs across fifteen separate Lean project trees (\texttt{project-01}--\texttt{project-15}, distributed in fourteen original \texttt{.tar.gz} archive slices) with rounded intermediate constants (such as $Q^{200}$ and $4\times 10^{16}[K:\Q]$ in \texttt{project-11}, versus $4\times 10^{15}[K:\Q]$ in \texttt{project-03}). Subsequently, Luke Sernau (\texttt{lsernau/\allowbreak{}abc-lean}~\cite{sernau2026}) produced a unified, shorter $2{,}525$-file human-readable \texttt{Lean~4} simplification of the full theorem suite on \texttt{Mathlib4} (achieving substantially stronger bounds, including a $d$-independent exponent $10^{15}$ for effective Mordell plane curves, while utilizing \texttt{Mathlib4}'s \texttt{AsymptoticCone}).
+
+Rather than re-proving the full global theorem suite of~\cite{sutherland2026,sernau2026}, \textsc{Shtarki} (\texttt{v1.\allowbreak{}0.\allowbreak{}1}) serves as a focused architectural audit and negative-result companion: isolating the narrowest shared rank-and-defect interface (\texttt{ShtarkiWaist}), formalizing twelve concrete impossibility walls showing why classical Hilbert, tropical, semisimple Clifford, and naive mod-$p$ matrix models fail (\texttt{Walls~\#1--\#12}), verifying an ultralimit-free ($0$ \texttt{Ultrafilter} / $0$ \texttt{AsymptoticCone}) dyadic $[0,1]$-rank completion and \texttt{ZMod p} Wronskian engine, and measuring the exact fixed-DAG saturation floor ($Q^{179}$) of \texttt{project-11}'s $28$-module scale ladder.
+
+\subsection{Attribution and Licensing Compliance}
+
+Table~\ref{tab:provenance} records the exact provenance and verified dependency boundary of each component in \textsc{Shtarki} \texttt{v1.\allowbreak{}0.\allowbreak{}1}. All $19$ \texttt{Shtarki*.\allowbreak{}lean} modules and $15$ Python probes are authored from scratch without importing \texttt{P.\allowbreak{}*} or \texttt{Q.\allowbreak{}*} modules. Because the companion unified diff \texttt{patches/\allowbreak{}mordell\_\allowbreak{}q179.patch} ($27{,}651$~bytes, $534$~lines, $15$ target files) carries standard three-line diff context from \texttt{Arithmetic/\allowbreak{}project-11}~\cite{sutherland2026}, \textsc{Shtarki} \texttt{v1.\allowbreak{}0.\allowbreak{}1} distributes both the complete canonical $202$-line \texttt{Apache-2.\allowbreak{}0} \texttt{LICENSE} ($\S 4(\mathrm{a})$) and a root \texttt{NOTICE} file ($\S 4(\mathrm{b}), \S 4(\mathrm{d})$) reproducing the upstream copyright notices of Levent Alp\"oge and Andrew V.~Sutherland alongside an explicit $15$-file modification summary.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}p{0.27\textwidth}p{0.24\textwidth}p{0.43\textwidth}@{}}
+\toprule
+\textbf{Component} & \textbf{Provenance / Credit} & \textbf{Verified Formal Status in \texttt{v1.\allowbreak{}0.\allowbreak{}1}} \\
+\midrule
+Planar $\{0,1\}$ $4$-cycle arithmetic geometry \& downstream $abc$ / Mordell / RH proofs &
+Levent Alp\"oge et al.\ (Dec.\ 2026); archive edition A.~V.~Sutherland~\cite{sutherland2026}; unified $2{,}525$-file rewrite L.~Sernau~\cite{sernau2026} &
+Interface \& component architecture studied cleanly across $19$ standalone \texttt{Lean~4.\allowbreak{}34.\allowbreak{}1} modules ($0$ imports from \texttt{P.\allowbreak{}*}/\texttt{Q.\allowbreak{}*}). \\
+\addlinespace[2pt]
+Ultralimit-free $[0,1]$ completed geometry, project Zorn elimination (\texttt{\#1--\#3}), \& Chebyshev sieve &
+Timothy E. Herbin (\textsc{Shtarki} / \texttt{ScubaRC}) &
+$0$ \texttt{Ultrafilter} and $0$ unpruned \texttt{zorn} hits in \texttt{getUsedConstants} closures across \texttt{Boxes~1--8}; narrowed \texttt{Box~9} \texttt{Mathlib.\allowbreak{}WittVector} inheritance disclosed below. \\
+\addlinespace[2pt]
+Source-indexed $12$-Wall formal obstruction atlas \& $B=2,16$ ($M_8(\Z)$ $\mathrm{GL}_3(\F_2)$) Fano models &
+Timothy E. Herbin (\textsc{Shtarki} / \texttt{ScubaRC}) &
+Kernel-proved across $7$ modules; Section~\ref{sec:walls} separates every compiled Lean signature from external/prose reductions. \\
+\addlinespace[2pt]
+\texttt{AlgebraicClosure}-free Witt Wronskian engine over \texttt{ZMod p} \& Catalan $(1,8,9)$ sharpness &
+Timothy E. Herbin (\textsc{Shtarki} / \texttt{ScubaRC}) &
+$25{,}966$ transitive constants with $0$ \texttt{Ultrafilter} and $0$ \texttt{AlgebraicClosure}; two explicit \texttt{Box~9} sockets disclosed in Section~\ref{sec:audit}. \\
+\addlinespace[2pt]
+Fixed-DAG $Q^{200} \to Q^{179}$ \texttt{project-11} ladder-floor audit (\texttt{mordell\_\allowbreak{}q179.patch}) &
+Timothy E. Herbin (\textsc{Shtarki} / \texttt{ScubaRC}) &
+Exact \texttt{project-11} floor ($11.80\%$ inner cut $+$ $22.50\%$ unrounded transfer $= 31.65\%$ vs.\ \texttt{project-11}'s $4\times 10^{16}d$); strictly superseded globally by \texttt{project-03} ($4\times 10^{15}d$) and Sernau~\cite{sernau2026} ($10^{15}$, $d$-independent; Table~\ref{tab:mordell_compare}). \\
+\bottomrule
+\end{tabular}
+\caption{Attribution, provenance, and verified formal scope of \textsc{Shtarki} \texttt{v1.\allowbreak{}0.\allowbreak{}1}.}
+\label{tab:provenance}
+\end{table}
+
+\subsection{Dual-Denominator Kernel Audit: \texorpdfstring{$4{,}141$}{4,141} Owned Constants vs.\ Transitive Closures}
+\label{sec:audit}
+
+A central methodological finding of our referee process is that ``zero \texttt{sorryAx}'' and ``zero inherited Zorn/Ultrafilter calls'' require \emph{two distinct audit denominators} in Lean~4:
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Module-Owned Axiom Audit ($4{,}141$ kernel constants).}
+  Checking \texttt{\#print axioms} on $378$ top-level declarations covers $37\%$ of the $1{,}023$ explicit \texttt{theorem}/\texttt{lemma} declarations and omits $1{,}772$ compiler-generated equation, \texttt{simp}, and structure proof terms. To close this gap completely, Section~5 of \texttt{ShtarkiMaster.\allowbreak{}lean} embeds a compile-time \texttt{run\_\allowbreak{}cmd} metaprogram (\texttt{AllModulesAxiomAudit}) that walks \texttt{env.constants.map\textsubscript{1}} (filtered by \texttt{env.\allowbreak{}getModuleIdxFor?} across the $18$ imported \texttt{Shtarki*} siblings: $4{,}090$ constants) and \texttt{env.constants.map\textsubscript{2}} (local declarations in \texttt{ShtarkiMaster}: $51$ constants, since \texttt{run\_\allowbreak{}cmd} itself declares zero constants). Running \texttt{Lean.\allowbreak{}collectAxioms} over all
+  \begin{gather*}
+    4{,}090 + 51 \;=\; 4{,}141 \text{ module-owned constants}\\
+    \bigl(2{,}795 \text{ \texttt{ConstantInfo.\allowbreak{}thmInfo} + } 1{,}346 \text{ definitions, structures, and instances}\bigr)
+  \end{gather*}
+  enforces \texttt{SORRY\_\allowbreak{}HITS = 0} and \texttt{NONSTANDARD\_\allowbreak{}AXIOM\_\allowbreak{}HITS = 0} (exclusively \texttt{[propext, Classical.\allowbreak{}choice, Quot.\allowbreak{}sound]}) at every build, enforced in CI alongside $378$ \texttt{\#print axioms} assertions and non-empty log guards.
+
+  \item \textbf{Transitive Expression-DAG Dependency Audit (\texttt{Mathlib4} closures).}
+  Because \texttt{zorn\_\allowbreak{}subset} in \texttt{Mathlib4} is a \emph{theorem} proved from \texttt{Classical.\allowbreak{}choice} rather than a kernel axiom, \texttt{Lean.\allowbreak{}collectAxioms} reports \texttt{[propext, Classical.\allowbreak{}choice, Quot.\allowbreak{}sound]} even when a declaration transitively invokes Zorn's lemma. Detecting \texttt{Ultrafilter}, \texttt{AlgebraicClosure}, or \texttt{zorn} dependencies therefore requires walking the transitive \texttt{getUsedConstants} DAG through \texttt{Mathlib4}. Across the core constructive modules, transitive closure audits verify \textbf{$0$ \texttt{Ultrafilter} and $0$ unpruned \texttt{zorn} constants}:
+  \begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+    \item \texttt{ShtarkiChebyshevPrimeSieve}: $17{,}253$ transitive constants ($0$ \texttt{Ultrafilter}, $0$ \texttt{zorn});
+    \item \texttt{ShtarkiCycle4Rigidity}: $18{,}495$ transitive constants vs.\ $228$ owned ($0$ \texttt{Ultrafilter}, $0$ \texttt{zorn});
+    \item \texttt{ShtarkiLiouvilleZornFree}: $20{,}105$ transitive constants vs.\ $222$ owned ($0$ \texttt{Ultrafilter}, $0$ \texttt{zorn});
+    \item \texttt{ShtarkiAbcUpperWaistAndWitt} ($34$ Wronskian/schedule engines): $23{,}435$ transitive constants ($0$ \texttt{Ultrafilter}, $0$ \texttt{AlgebraicClosure}, $0$ \texttt{zorn}).
+  \end{itemize}
+\end{enumerate}
+
+\paragraph{Narrowed \texttt{Box~9} and External Socket Disclosures.}
+Three exact scope boundaries are recorded explicitly in the formalization:
+(i)~the $9$ \texttt{WittVector}-importing root declarations in \texttt{ShtarkiAbcUpperWaistAndWitt.\allowbreak{}lean} (enumerated at \texttt{:\allowbreak{}4145--4153} inside the \texttt{TransitiveDAGAudit} block \texttt{:\allowbreak{}4144--4172}) contain $0$ \texttt{Ultrafilter} and $0$ \texttt{AlgebraicClosure} hits, while inheriting \texttt{Mathlib4}'s upstream ring-structure proof chain $\texttt{WittVector.\allowbreak{}wittStructureInt} \to \texttt{ZMod.pow\_\allowbreak{}card} \to \texttt{Nat.\allowbreak{}card} \to \texttt{Cardinal.\allowbreak{}toNat} \to \texttt{zorn\_\allowbreak{}subset}$;
+(ii)~the top-level \texttt{Box~9} assembly theorems \texttt{shtarki\_\allowbreak{}effective\_\allowbreak{}rational\_\allowbreak{}abc\_\allowbreak{}tower3} and \texttt{shtarki\_\allowbreak{}quantitative\_\allowbreak{}triple\_\allowbreak{}log\_\allowbreak{}abc} (\texttt{:\allowbreak{}4024--4028}) take the two disclosed finite-ring interfaces \texttt{Stage1SiegelEliminationCert} and \texttt{UniformVanishingBudget} over \texttt{ZMod p} as explicit hypotheses; and
+(iii)~in \texttt{ShtarkiCycle4Rigidity.\allowbreak{}lean}, the exponential $4$-cycle lower bounds hold in the real ($Z=0$) cut regimes, whereas unbounded-$Z$ modulo-$\Z$ expander closure (\texttt{P/\allowbreak{}M91195}) remains external scope.
+
+\paragraph{Methodology \& AI-Assistance Disclosure.}
+\textsc{Shtarki} was authored and directed by Timothy E.~Herbin (\texttt{ScubaRC}) using a multi-agent mathematical falsification and formalization workflow in Google Antigravity (Gemini Carbon), subjected prior to release to independent cross-model adversarial refereeing and source/compliance audits across OpenAI GPT and Anthropic Claude review lanes. Every compiled mathematical claim is deterministically checked by the \texttt{Lean~4.\allowbreak{}34.\allowbreak{}1} kernel.
+
+\section{Clean-Room Module Architecture (\texorpdfstring{$19$}{19} Modules, \texorpdfstring{$29{,}711$}{29,711} Lines)}
+
+Table~\ref{tab:modules} lists all $19$ clean-room \texttt{Lean~4.\allowbreak{}34.\allowbreak{}1} modules compiled by \texttt{lake build ShtarkiMaster} against \texttt{Mathlib4} commit \texttt{d13f23b7\allowbreak{}23b8a846\allowbreak{}827a245b\allowbreak{}89c10fc7\allowbreak{}d3f11612} ($8{,}943$ Lake build jobs, $0$ compiler warnings).
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{@{}lrlp{0.35\textwidth}@{}}
+\toprule
+\textbf{Module} & \textbf{Lines} & \textbf{SHA-256 Prefix} & \textbf{Primary Formal Role} \\
+\midrule
+\texttt{ShtarkiCoreSpec.\allowbreak{}lean} & $599$ & \texttt{9f83b47d\allowbreak{}f2ddc95b} & Core axioms; \texttt{Walls~\#1, \#6, \#7A--C, \#8, \#9} \\
+\texttt{ShtarkiWaist.\allowbreak{}lean} & $662$ & \texttt{70ca60fd\allowbreak{}40c07a77} & Narrow-waist \texttt{ShtarkiGeometry} \& \texttt{stepSet} contract \\
+\texttt{ShtarkiTrackAlpha.\allowbreak{}lean} & $328$ & \texttt{4c07009e\allowbreak{}9b8ad6d9} & Covolume \& $\{0,1\}$ cosine walls (\texttt{Walls~\#2, \#3, \#4}) \\
+\texttt{ShtarkiZornFreeDegree.\allowbreak{}lean} & $882$ & \texttt{9da40fb9\allowbreak{}ab5c5684} & Zorn-free Arakelov degree \& good-prime transfer \\
+\texttt{ShtarkiCastelnuovoSeveri.\allowbreak{}lean} & $949$ & \texttt{5303c789\allowbreak{}9fdba962} & Castelnuovo--Severi quadratic-form RH bridge \\
+\texttt{ShtarkiAbcElementaryBridge.\allowbreak{}lean} & $1{,}539$ & \texttt{33c86024\allowbreak{}9c012191} & Elementary \texttt{ZMod p} radical \& $abc$ waist consumer \\
+\texttt{ShtarkiNoPositiveCycle.\allowbreak{}lean} & $638$ & \texttt{815c9e70\allowbreak{}a0779a23} & Tropical/flow no-positive-cycle constraints \\
+\texttt{ShtarkiMatroidCNOTWall.\allowbreak{}lean} & $540$ & \texttt{5feb2695\allowbreak{}3c4c4cdd} & $2$-coin CNOT Gram $\det = -1$ no-go (\texttt{Wall~\#10}) \\
+\texttt{ShtarkiFanoBlockEngine.\allowbreak{}lean} & $1{,}931$ & \texttt{fd02f1d2\allowbreak{}3d5883bd} & Multi-coin block walls (\texttt{Wall~\#11}) \& Fano engine \\
+\texttt{ShtarkiLimitAndSylvesterBridge.\allowbreak{}lean} & $1{,}461$ & \texttt{a1e1cd16\allowbreak{}e9b4504e} & Cauchy completion \& Sylvester defect axioms \\
+\texttt{ShtarkiMultiCoinTowerVerdict.\allowbreak{}lean} & $1{,}522$ & \texttt{763667f3\allowbreak{}aef3969b} & \texttt{Wall~\#12A/\allowbreak{}B} \& $B=16$ $M_8(\Z)$ unimodular Fano spread \\
+\texttt{ShtarkiSylvesterFunctor.\allowbreak{}lean} & $2{,}280$ & \texttt{f29090e1\allowbreak{}26e0d679} & Sylvester localization functor \& \texttt{Wall~\#12} decoupling \\
+\texttt{ShtarkiIncidenceToRosetta.\allowbreak{}lean} & $1{,}346$ & \texttt{0b155e61\allowbreak{}5ab8a015} & $\{0,1\}$ incidence geometry to Rosetta dictionary \\
+\texttt{ShtarkiLiouvilleZornFree.\allowbreak{}lean} & $2{,}063$ & \texttt{40012893\allowbreak{}006701a0} & Zorn-\texttt{\#1}-free Liouville flat-flow construction \\
+\texttt{ShtarkiCycle4Rigidity.\allowbreak{}lean} & $2{,}590$ & \texttt{5a12ef33\allowbreak{}c5510485} & Real $Z=0$ $4$-cycle lower/upper bounds (\texttt{Wall~\#5}) \\
+\texttt{ShtarkiCompletedGeometry.\allowbreak{}lean} & $4{,}810$ & \texttt{04bca61c\allowbreak{}2345ef4b} & Ultralimit-free $[0,1]$ metric completion over \texttt{ZMod p} \\
+\texttt{ShtarkiChebyshevPrimeSieve.\allowbreak{}lean} & $753$ & \texttt{1bbb44b1\allowbreak{}bc9342ce} & Constructive Chebyshev prime supply \& $(1,8,9)$ witness \\
+\texttt{ShtarkiAbcUpperWaistAndWitt.\allowbreak{}lean} & $4{,}174$ & \texttt{37c68d0a\allowbreak{}ef0321e3} & \texttt{ZMod p} Witt Wronskian engine \& triple-log $abc$ \\
+\texttt{ShtarkiMaster.\allowbreak{}lean} & $644$ & \texttt{d7be0a3b\allowbreak{}0cb876f6} & End-to-end master synthesis \& $4{,}141$-constant audit \\
+\midrule
+\textbf{Total ($19$ Modules)} & $\mathbf{29{,}711}$ & --- & \textbf{$4{,}141$ owned constants ($0$ \texttt{sorryAx}, $0$ custom axioms)} \\
+\bottomrule
+\end{tabular}
+\caption{Clean-room \texttt{Lean~4.\allowbreak{}34.\allowbreak{}1} module inventory in \textsc{Shtarki} \texttt{v1.\allowbreak{}0.\allowbreak{}1}.}
+\label{tab:modules}
+\end{table}
+
+\subsection{Ultralimit-Free \texorpdfstring{$[0,1]$}{[0,1]} Rank Completion and \texttt{ZMod p} Reduction}
+
+In finite-dimensional vector-space models, normalized rank on \texttt{M.\allowbreak{}Sub Unit} takes values only in $\{0,1\}$. Rather than passing to an $\omega$-ultrafilter quotient to obtain continuous ranks, \texttt{ShtarkiCompletedGeometry.\allowbreak{}lean} ($4{,}810$~lines) constructs the dyadic-inductive metric completion directly over $\Q$ with residue reductions over finite prime rings \texttt{PrimeResidueZMod p} ($= \texttt{ZMod p}$). In \texttt{ShtarkiMaster.\allowbreak{}lean} (\texttt{canonicalCompletedWaistGeometry\_\allowbreak{}full\_\allowbreak{}unit\_\allowbreak{}spectrum} and \texttt{canonicalCompletedAbcGeometry\_\allowbreak{}full\_\allowbreak{}unit\_\allowbreak{}spectrum}), the kernel certifies:
+\[
+  \operatorname{range}\bigl(\mathcal{G}.\texttt{M.\allowbreak{}rk}_{(\iota = \texttt{Unit})}\bigr) \;=\; [0,1],
+  \qquad
+  \forall \alpha \in [0,1],\;\exists\, U \in \mathcal{G}.\texttt{stepSet},\;\; \mathcal{G}.\texttt{M.\allowbreak{}rk}(U) = \alpha,
+\]
+with zero \texttt{Ultrafilter}, zero \texttt{Basis.\allowbreak{}ofVectorSpace}, and zero \texttt{AlgebraicClosure} maximal-ideal selections along the \texttt{ZMod p} $abc$ path.
+
+\section{Canonical Twelve-Wall Formal Obstruction Atlas (\texttt{Walls~\#1--\#12})}
+\label{sec:walls}
+
+To ensure strict scope discipline, each entry below separates the \textbf{compiled \texttt{Lean~4.\allowbreak{}34.\allowbreak{}1} declaration and signature} from its \textbf{external / prose boundary} (model-theoretic reductions or numerical probe scripts in \texttt{probes/\allowbreak{}*.py} that sit outside the Lean theorem).
+
+\subsection{Early Structural Obstructions (\texttt{Walls~\#1--\#5})}
+
+\begin{enumerate}[label=\textbf{Wall \#\arabic*.},leftmargin=2.2em,itemsep=4pt]
+  \item \textbf{Walsh--Hadamard Dimension Ratio Inequality} (\texttt{ShtarkiCoreSpec.\allowbreak{}lean:\allowbreak{}250}, \texttt{walsh\_\allowbreak{}hadamard\_\allowbreak{}bessel\_\allowbreak{}blowup}).\\
+  \emph{Lean Signature:} $\forall k \in \N,\; 2 \le k \to 1 < (2^k - 1)/k$ over $\R$.\\
+  \emph{External Boundary:} Proves the elementary scalar ratio $1 < (2^k-1)/k$; linking $2^k-1$ nonzero Walsh parities to classical $L^2(\Omega,\mu)$ Boolean event rank resides in \texttt{probes/\allowbreak{}probe\_\allowbreak{}shtarki\_\allowbreak{}4cycle.py}.
+
+  \item \textbf{Bounded-Weight $\{0,1\}$ Inner-Product \& Cosine Quantization} (\texttt{ShtarkiTrackAlpha.\allowbreak{}lean:\allowbreak{}258}, \texttt{zero\_\allowbreak{}one\_\allowbreak{}distinct\_\allowbreak{}cosine\_\allowbreak{}quantization\_\allowbreak{}wall}).\\
+  \emph{Lean Signature:} For $u,v : \operatorname{Fin} N \to \Z$ with $u_i, v_i \in \{0,1\}$, $u \neq v$, $1 \le w_1, w_2 \le D$ ($w_1 = \sum u_i^2$, $w_2 = \sum v_i^2$, $\mathrm{ip} = \sum u_i v_i$), proves
+  \[
+    \mathrm{ip}^2 + 1 \;\le\; w_1 w_2
+    \qquad\text{and}\qquad
+    \frac{\mathrm{ip}^2}{w_1 w_2} \;\le\; 1 - \frac{1}{D^2}.
+  \]
+  \emph{External Boundary:} Universal integer theorem on distinct $\{0,1\}$ vectors; inferring $D \to \infty$ as Gaussian correlation approaches $1$ is analytic commentary.
+
+  \item \textbf{Pythagorean Odd-Prime $5^{2e}$ \texttt{arakelovDegBlock} Crossing} (\texttt{ShtarkiTrackAlpha.\allowbreak{}lean:\allowbreak{}159, 183}, \texttt{pythagorean\_\allowbreak{}odd\_\allowbreak{}prime\_\allowbreak{}violates\_\allowbreak{}step}).\\
+  \emph{Lean Signature:} $\forall k,e \in \N,\; 1 \le k \to 2^{k-1} \le e \to \operatorname{arakelovDegBlock}(2^k, 5^{2e}) < -\operatorname{binEntropyNat}(1/2)$ (paired with $(B_{\mathrm{sat}}^{\mathsf{T}} B_{\mathrm{sat}})\det \cdot (\det H)^2 = D^{2r}$ from $A = B_{\mathrm{sat}} H$ and $A^{\mathsf{T}} A = D^2 I$).\\
+  \emph{External Boundary:} Deriving $e \ge 2^{k-1}$ for generic half-spaces of $(\frac{1}{5}\bigl[\begin{smallmatrix}3&-4\\4&3\end{smallmatrix}\bigr])^{\otimes k}$ is computational (\texttt{probes/\allowbreak{}track\_\allowbreak{}alpha\_\allowbreak{}covolume\_\allowbreak{}probe.py}).
+
+  \item \textbf{Dyadic Hadamard $k=13$ Central-Binomial Crossing} (\texttt{ShtarkiTrackAlpha.\allowbreak{}lean:\allowbreak{}227}, \texttt{dyadic\_\allowbreak{}hadamard\_\allowbreak{}k13\_\allowbreak{}violates\_\allowbreak{}step}).\\
+  \emph{Lean Signature:} $\operatorname{arakelovDegBlock}(4^{13},\, 2^{13\binom{26}{13}}) < -\operatorname{binEntropyNat}(1/2)$, powered by the sharp crossing $2\cdot 4^k < k\binom{2k}{k}$ which fails at $k=12$ (by $1{,}104{,}560$) and first holds at $k=13$ (by $990{,}072$, a $0.74\%$ margin).\\
+  \emph{External Boundary:} Reducing the saturated half-space Gram determinant of $(H_4/2)^{\otimes 13}$ to $2^{13\binom{26}{13}}$ is in \texttt{probes/\allowbreak{}track\_\allowbreak{}alpha\_\allowbreak{}covolume\_\allowbreak{}probe.py}.
+
+  \item \textbf{Real ($Z=0$) Cut-Regime \& Endpoint-Split Exponential Lower Bounds on \texttt{cycle4Target N}} (\texttt{ShtarkiCycle4Rigidity.\allowbreak{}lean:\allowbreak{}676--948, 1527}).\\
+  \emph{Lean Signatures:} Under $|{\theta\cdot \operatorname{cycle4Target}_N(x) - \sum_{j=1}^J t_j(x)}| \le \mathrm{acc}$ with $\mathrm{acc}\cdot 4^N < |\theta|$:
+  (a)~\texttt{real\_\allowbreak{}vertical\_\allowbreak{}regime\_\allowbreak{}exp\_\allowbreak{}lower\_\allowbreak{}bound} ($2 p_j \le N \implies 2^N \le J$);
+  (b)~\texttt{real\_\allowbreak{}horizontal\_\allowbreak{}regime\_\allowbreak{}exp\_\allowbreak{}lower\_\allowbreak{}bound} ($N \le 2 p_j \implies 2^N \le J$);
+  (c)~\texttt{real\_\allowbreak{}mixed\_\allowbreak{}dual\_\allowbreak{}cut\_\allowbreak{}exp\_\allowbreak{}lower\_\allowbreak{}bound} ($4^N \le R_1 4^{\lfloor N/2\rfloor} + R_2 4^{N-\lfloor N/2\rfloor}$ and $2^{N-1} \le R_1 + R_2$);
+  (d)~\texttt{real\_\allowbreak{}bipartite\_\allowbreak{}split\_\allowbreak{}cone\_\allowbreak{}exp\_\allowbreak{}lower\_\allowbreak{}bound} (endpoint splits $p_j \in \{0,N\} \implies 2^{N-1} \le J$), matched by the exact $2^N$-term upper witness \texttt{cycle4Target\_\allowbreak{}exact\_\allowbreak{}two\_\allowbreak{}pow\_\allowbreak{}terms} (\texttt{:\allowbreak{}1527}).\\
+  \emph{External Boundary:} Restricted to the stated real ($Z=0$) cut regimes; arbitrary mixed interior splits $0 < p_j < N$ without a common regime and unbounded-$Z$ modulo-$\Z$ decompositions (\texttt{P/\allowbreak{}M91195}) lie outside these theorems.
+\end{enumerate}
+
+\subsection{Explicitly Tagged Obstructions (\texttt{Walls~\#6--\#12}) and Matrix Escapes}
+
+\begin{enumerate}[label=\textbf{Wall \#\arabic*.},start=6,leftmargin=2.2em,itemsep=4pt]
+  \item \textbf{Additive Cut-Sum vs.\ Tropical \texttt{max} Equal-Branch Inequality} (\texttt{ShtarkiCoreSpec.\allowbreak{}lean:\allowbreak{}173}, \texttt{crofton\_\allowbreak{}cut\_\allowbreak{}sum\_\allowbreak{}fails\_\allowbreak{}tropical}).\\
+  \emph{Lean Signature:} $c_{\mathrm{GHZ}} < N\log 2 \to \max(N\log 2, N\log 2) + c_{\mathrm{GHZ}} < N\log 2 + N\log 2$.\\
+  \emph{External Boundary:} Because equal branch scores $(N\log 2, 0)$ and $(0, N\log 2)$ are substituted prior to $\max$, $\max(x,x)=x$ reduces the compiled inequality to the equal-branch instance $x + c_{\mathrm{GHZ}} < 2x$ of $c_{\mathrm{GHZ}} < \min(a,b) \leftrightarrow \max(a,b) + c_{\mathrm{GHZ}} < a + b$; multi-branch tropicalized Crofton/CVZ tests live in \texttt{probes/\allowbreak{}lane1\_\allowbreak{}strassen\_\allowbreak{}tropical\_\allowbreak{}probe.py}.
+
+  \item \textbf{1D Directional Projection Inequalities \& $(2+2\sqrt{2})\log 2$ Pointwise Fork} (\texttt{ShtarkiCoreSpec.\allowbreak{}lean:\allowbreak{}424, 444, 481}).\\
+  \emph{Lean Signatures:}
+  (\#7A)~$v_1^2 + v_2^2 \le 1 \to (|v_1|+|v_2|)\log 2 \le \sqrt{2}\log 2 < 2\log 2$;
+  (\#7B)~$\forall v_1,v_2 \in \R,\; \sqrt{2} \le ||v_1|-1| + ||v_2|-1| + ||v_1+v_2|-\sqrt{2}| + ||v_1-v_2|-\sqrt{2}|$ (attained with exact equality $=\sqrt{2}$ along the segment $v_2 = v_1 - \sqrt{2}$ for $v_1 \in [0,\sqrt{2}-1]$);
+  (\#7C)~\texttt{jensen\_\allowbreak{}strassen\_\allowbreak{}directional\_\allowbreak{}fork}, separating $(|v_\theta^1|+|v_\theta^2|+|v_\theta^1+v_\theta^2|+|v_\theta^1-v_\theta^2|)\log 2$ below $(2+\sqrt{2})\log 2$ or above $(2+3\sqrt{2})\log 2$---each at distance $\sqrt{2}\log 2$ from $(2+2\sqrt{2})\log 2$---under pointwise $4$-direction domination hypotheses on $v : \Theta \to \R^2$.\\
+  \emph{External Boundary:} Retains explicit pointwise hypotheses on $v(\theta)$ without quantifying over abstract planar flats.
+
+  \item \textbf{Conditional Steiner Lower-Bound Inequality} (\texttt{ShtarkiCoreSpec.\allowbreak{}lean:\allowbreak{}507}, \texttt{steiner\_\allowbreak{}cut\_\allowbreak{}dominates\_\allowbreak{}crofton\_\allowbreak{}violates\_\allowbreak{}add}).\\
+  \emph{Lean Signature:} For $2 \le N$ and $(1 - \frac{\sqrt{2}}{2})(N+1)\log 2 + \sqrt{2}\log(2^N + 1) \le V_N$, proves
+  \[
+    \Bigl(N + 1 + \frac{\sqrt{2}}{2}\Bigr)\log 2 \;<\; V_N.
+  \]
+  \emph{External Boundary:} Takes the Cauchy--Crofton lower bound as an explicit hypothesis (derived geometrically in \texttt{probes/\allowbreak{}lane2\_\allowbreak{}planar\_\allowbreak{}flow\_\allowbreak{}probe.py}). Algebraically, the exact margin is $\sqrt{2}\log\bigl((2^N+1)/2^{(N+2)/2}\bigr)$, which equals $0$ at $N=0$ and is strictly positive for all $N \ge 1$ ($0.083285$ at $N=1$, $\sqrt{2}\log(5/4) \approx 0.315573$ at $N=2$), so $2 \le N$ is sufficient rather than minimal while the $+1$ inside $\log(2^N+1)$ is load-bearing at every $N \le 2$.
+
+  \item \textbf{1D Subspace Diagonal Slope-Slice Collapse} (\texttt{ShtarkiCoreSpec.\allowbreak{}lean:\allowbreak{}570}, \texttt{fiberwise\_\allowbreak{}1d\_\allowbreak{}slope\_\allowbreak{}collapse}).\\
+  \emph{Lean Signature:} Over any field $K$ and subspaces $U_1, U_2 \le K^1$, $p \neq 0 \to \{x \in K \mid x \in U_1 \land -px \in U_2\} = U_1 \cap U_2$.\\
+  \emph{External Boundary:} Exact identity for $1$D subspaces $U_1, U_2 \le K^1$; product/fiberwise extensions are architectural commentary.
+
+  \item \textbf{$2$-Coin CNOT Gram Determinant \& Real Hilbert No-Go} (\texttt{ShtarkiMatroidCNOTWall.\allowbreak{}lean:\allowbreak{}273, 332}).\\
+  \emph{Lean Signatures:} \texttt{cnotGramMatrix.\allowbreak{}det = -1}, and \texttt{w887255\_\allowbreak{}classical\_\allowbreak{}hilbert\_\allowbreak{}cnot\_\allowbreak{}nogo}: over every real inner-product space $H$, no quadruple $(v,a,b,d) \in H^4$ satisfies the $10$ CNOT/SWAP norm and inner-product equations (\texttt{:\allowbreak{}335--344}).\\
+  \emph{External Boundary:} Deriving those $10$ moment equations from abstract pair/context/move axioms is in \texttt{probes/\allowbreak{}mountain4\_\allowbreak{}w887255\_\allowbreak{}probe.py}.
+
+  \item \textbf{Multi-Coin Fixed-Block-Size Obstructions} (\texttt{ShtarkiFanoBlockEngine.\allowbreak{}lean:\allowbreak{}921--1881}).\\
+  \emph{Lean Signatures:}
+  (\#11A-1)~Pairwise-disjoint $r$-dimensional subspaces of $\F_2^{2r}$ ($r \ge 1$) satisfy $m \le 2^r + 1$ ($n \le r$ when $2^n - 1 \le m$, $n \ge 3$);
+  (\#11A-2)~over any field $K$ with $\operatorname{char}(K) \neq 2$ and odd $r$, no $N_3, N_4 \in \mathrm{GL}_r(K)$ satisfy $\det(I - X) = \det(I - X^{-1}) = \det X$ for $X \in \{N_3, N_4, N_3^{-1} N_4\}$;
+  (\#11A-3)~\texttt{even\_\allowbreak{}rank4\_\allowbreak{}clifford\_\allowbreak{}cl04\_\allowbreak{}nogo\_\allowbreak{}real/\allowbreak{}\_\allowbreak{}rat} rules out $4\times 4$ real or rational solutions to the semisimple quadratic Clifford relations $N_i^2 = N_i - I$, $N_i N_j + N_j N_i = N_i + N_j - I$ ($i \neq j$) \emph{(making no formal exclusion of non-semisimple $4\times 4$ families dropping $N_i^2 = N_i - I$)}, matched in \texttt{ShtarkiMultiCoinTowerVerdict} by the concrete sharp $B=16$ ($M_8(\Z)$) unimodular $\mathrm{GL}_3(\F_2)$ Fano $7$-spread;
+  (\#11B-Star)~\texttt{block\_\allowbreak{}sinkhorn\_\allowbreak{}hadamard8\_\allowbreak{}star\_\allowbreak{}nogo} fixes both column weights at $1/2$ against $\frac{1}{8}\log|\det H_8|$, whereas \texttt{primitive\_\allowbreak{}block\_\allowbreak{}sinkhorn\_\allowbreak{}det400\_\allowbreak{}star\_\allowbreak{}nogo} quantifies over \emph{all} feasible nonnegative weights $w_{0,0}+w_{0,1}=1$ on \texttt{primMat400} ($\det = 400$);
+  (\#11C-1)~\texttt{s8\_\allowbreak{}balanced35\_\allowbreak{}hilbert\_\allowbreak{}gram\_\allowbreak{}nogo} over any real inner-product space $H$;
+  (\#11C-2)~\texttt{modular\_\allowbreak{}lattice\_\allowbreak{}3113\_\allowbreak{}intersection\_\allowbreak{}gt\_\allowbreak{}quarter} on any modular lattice $(L,\mathrm{val})$ alongside $\frac{1}{4} < \frac{1}{\pi}\arctan\sqrt{\log 2 / (2\log 2 - \frac{3}{4}\log 3)} \approx 0.26661$.
+
+  \item \textbf{Modular Matrix Rank Deficit vs.\ Sylvester Decoupling} (\texttt{ShtarkiMultiCoinTowerVerdict.\allowbreak{}lean:\allowbreak{}799--1440}; \texttt{ShtarkiSylvesterFunctor.\allowbreak{}lean:\allowbreak{}2190}).\\
+  \emph{Lean Signatures \& Distinct Definitions:}
+  \texttt{modPrimeRankDropGen p M} $:=$ $(|n| - \operatorname{rank}(M \bmod p))/|n|$ on $M \in M_n(\Z)$ (\texttt{:\allowbreak{}937}) is defined separately from \texttt{TV5} (\texttt{bruhat\_\allowbreak{}tits\_\allowbreak{}snf\_\allowbreak{}dilation\_\allowbreak{}unification}, \texttt{:\allowbreak{}908--914}, operating purely on nonzero natural tuples $d : \operatorname{Fin} B \to \N$) and from Sylvester's functional difference $J(s) - \Delta_p(s)$.
+  (\#12A-1/2)~Negative-definite Clifford--Fano Gram form, $(2^n-4)\bmod 8 = 4$ ($n \ge 3$), and $(\sqrt{2}+1)\sqrt{\log 2/(2\pi)} - \sqrt{\log 2/(2\pi)} = \sqrt{\log 2/\pi} > 0$;
+  (\#12B-1)~Mersenne-$31$ Hadamard-$64$ rank drop $(64-48)/64 = 1/4$ with $\log 2 < \frac{1}{4}\log 31 \approx 0.8585$ across all feasible weights;
+  (\#12B-2)~coprime slope replication $\det M_{2r} = (a+b)^r \neq 0$ with rank drop $1/2$ and $\log 2 < \frac{1}{2}\sum_{p \in P}\log p$ whenever $\prod_{p \in P} p > 4$.\\
+  \emph{Explicit Decoupling Boundary:} In \texttt{wall12\_\allowbreak{}prime\_\allowbreak{}slope\_\allowbreak{}naive\_\allowbreak{}vs\_\allowbreak{}sylvester\_\allowbreak{}decoupling} (\texttt{:\allowbreak{}2190}), \texttt{canonicalDyadicLocalizedSystem} achieves $\operatorname{defect}_P = 0$ specifically on the all-ones join $v_{\mathrm{join}} = [1,1]$ (whose entries satisfy $v_P(1) = 0$ while ignoring generator labels $g$). Generator independence alone does \emph{not} force $\operatorname{defect}_P = 0$ on $P$-divisible entries, and independent fiber localization does \emph{not} establish identity-preserving cross-prime mark/place transfer.
+\end{enumerate}
+
+\section{Fixed-DAG \texorpdfstring{$Q^{200} \to Q^{179}$}{Q\^200 -> Q\^179} Ladder-Floor Case Study in \texttt{project-11} and Comparison with Sernau's Bound}
+
+In stock \texttt{Arithmetic/\allowbreak{}project-11}~\cite{sutherland2026}, \texttt{Statements/\allowbreak{}MordellPlaneCurves.lean} bounds the height of $K$-rational points on a smooth plane curve of genus $g \ge 2$ using an outer exponent of $4 \times 10^{16}[K:\Q]$, driven internally by a scale parameter $t \ge Q^{200}$ ($Q = 100 m^3 \ge 100$, field \texttt{w257939} / \texttt{w062365.\allowbreak{}mk}).
+
+\subsection{Sharp \texorpdfstring{$E_{\min} = 179$}{E\_min = 179} Ladder Floor and Refutation of Isolated \texorpdfstring{$Q^9$}{Q\^9}}
+
+Whereas an isolated single-module inspection of \texttt{P/\allowbreak{}M35315.lean:34} accepts $Q^9$, tracing the full $28$-module / $60$-rung downstream consumer DAG exposes intermediate floor $Q^{122}$ at \texttt{P/\allowbreak{}M44105} and the binding bottleneck at \texttt{P/\allowbreak{}M29632.lean:114}, which (after dividing by $X$ and multiplying by $Q^{60}$) requires
+\begin{equation}
+  \frac{12}{5}\,\frac{Q^{89}}{\sqrt{t}} \;+\; \frac{Q^{60}}{t^{13}} \;\le\; 1
+  \qquad\text{for all } t \ge Q^E \text{ and } Q \ge 100.
+  \label{eq:m29632}
+\end{equation}
+At $E = 178$ and $t = Q^{178}$, $\sqrt{t} = Q^{89}$ makes the first term $\frac{12}{5} = 2.4 > 1$, so $E \le 178$ fails unconditionally. At $E = 179$ with $Q \ge 100$, $(10 Q^{89})^2 = 100 Q^{178} \le Q^{179} \le t$ gives $10 Q^{89} \le \sqrt{t}$, bounding the left-hand side of~\eqref{eq:m29632} sharply by $\frac{6}{25} + Q^{-2267} \approx 0.24 < 1$ (closed in two lines in Lean via the coarse cover $\frac{3}{10} + \frac{1}{100} = \frac{31}{100} \le 1$). Thus $E_{\min} = 179$ ($122 \le 179 \le 200$) is the exact integer floor of the ladder.
+
+\subsection{Exact Two-Factor Tightening Decomposition (\texorpdfstring{$11.80\%$}{11.80\%} Ladder Cut \& \texorpdfstring{$22.50\%$}{22.50\%} Unrounded Transfer)}
+
+Propagating $Q^{200} \to Q^{179}$ across the $15$ patched files of \texttt{patches/\allowbreak{}mordell\_\allowbreak{}q179.patch} produces two distinct, multiplicative reductions:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Fixed-DAG Scale-Exponent Cut ($11.8002\%$ Superelliptic Stage Reduction within \texttt{project-11}).}
+  Lowering $Q^{200} \to Q^{179}$ reduces the inner superelliptic height-exponent linear form $f(d)$ (\texttt{v406768} in \texttt{P/\allowbreak{}M10611}, where $d = [K:\Q] \ge 1$) from stock $f_{\mathrm{stock}}(d) = 31 \times 10^{14}\,d$ to
+  \[
+    f(d) \;=\; 2{,}734{,}192{,}623{,}052{,}800\,d \;+\; 1{,}552{,}523{,}700
+    \qquad
+    \Bigl(1 - \frac{2{,}734{,}192{,}623{,}052{,}800}{3{,}100{,}000{,}000{,}000{,}000} = 11.800238\%\Bigr).
+  \]
+  \item \textbf{Unrounded Plane-Curve Transfer ($22.5000\%$ Rounding-Slack Elimination).}
+  In \texttt{P/\allowbreak{}M00823.lean:249}, the plane-curve transfer applies the exact affine map $f'(d) = 10\,f(d) + 200$. Stock \texttt{project-11} rounds $10\,f_{\mathrm{stock}}(d) + 200 = 3.1 \times 10^{16}\,d + 200$ up to $4 \times 10^{16}\,d$ ($22.5000\%$ presentational slack). Retaining the exact unrounded transfer (and replacing \texttt{generalize} with \texttt{let} + \texttt{clear\_\allowbreak{}value} in \texttt{P/\allowbreak{}M00823.lean} to avoid unary \texttt{Nat.\allowbreak{}add} recursion depth on $+1{,}552{,}523{,}700$) yields
+  \[
+    f'(d) \;=\; 10\,f(d) + 200 \;=\; 27{,}341{,}926{,}230{,}528{,}000\,d \;+\; 15{,}525{,}237{,}200.
+  \]
+\end{enumerate}
+Composing both factors gives $1 - (0.775)(0.88199762) = 31.645184\%$ asymptotically and $31.645145\%$ ($1.462954\times$) at the worst-case degree $d = [K:\Q] = 1$ against printed $4 \times 10^{16}\,d$, while leaving \texttt{src/\allowbreak{}Statements/\allowbreak{}MordellPlaneCurves.lean} untouched (\texttt{SHA-256: 054db649\allowbreak{}6b3217dd\allowbreak{}2dca3cfe\allowbreak{}5888795d\allowbreak{}76998dc2\allowbreak{}6bc5b979\allowbreak{}09988743\allowbreak{}8673d3c8}).
+
+\subsection{Explicit Comparison with Upstream \texttt{project-03} and Sernau's Stronger \texttt{abc-lean} Bound}
+
+Crucially, \texttt{patches/\allowbreak{}mordell\_\allowbreak{}q179.patch} is an \emph{in-place, fixed-DAG ladder-floor audit} restricted to \texttt{Arithmetic/\allowbreak{}project-11}, not the strongest effective Mordell bound formalized in Lean~4. Table~\ref{tab:mordell_compare} compares \texttt{project-11}'s stock and $Q^{179}$-saturated bounds against upstream \texttt{project-03} (\texttt{EffectiveMordellSharp.\allowbreak{}Special.\allowbreak{}SmoothPlane}~\cite{sutherland2026}) and Luke Sernau's refactored theorem \texttt{Theorems.\allowbreak{}mordell\_\allowbreak{}plane\_\allowbreak{}curve\_\allowbreak{}effective} (\texttt{src/\allowbreak{}Theorems/\allowbreak{}Mordell.\allowbreak{}lean:\allowbreak{}118--125} in~\cite{sernau2026}) for a smooth homogeneous plane curve $G(X_0,X_1,X_2) = 0$ of degree $N \ge 4$ over a number field $K$ of degree $d = [K:\Q]$ and discriminant $D$.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}p{0.27\textwidth}p{0.44\textwidth}p{0.23\textwidth}@{}}
+\toprule
+\textbf{Formalization} & \textbf{Verified Smooth Plane-Curve Height Bound $h(P_j / P_i) \le$} & \textbf{Additive Exponent \& $d$-Scaling} \\
+\midrule
+Stock \texttt{project-11} (\texttt{MordellPlaneCurves.\allowbreak{}lean}~\cite{sutherland2026}, $t \ge Q^{200}$) &
+$(15 N d)^{2\cdot 10^8 d}\bigl(1 + h_P(G) + \log |D|\bigr) + (15 N d)^{4\cdot 10^{16} d}$ &
+$4 \times 10^{16}\,d$ (linear in $d$; base $15Nd$) \\
+\addlinespace[2pt]
+Patched \texttt{project-11} (\textsc{Shtarki} \texttt{mordell\_\allowbreak{}q179.patch}, sharp floor $t \ge Q^{179}$) &
+$(15 N d)^{2\cdot 10^8 d}\bigl(1 + h_P(G) + \log |D|\bigr) + (15 N d)^{27{,}341{,}926{,}230{,}528{,}000\,d + 15{,}525{,}237{,}200}$ &
+$27{,}341{,}926{,}230{,}528{,}000\,d + 15{,}525{,}237{,}200$ ($\approx 2.734\times 10^{16}d$; $-31.65\%$ vs.\ stock \texttt{project-11}) \\
+\addlinespace[2pt]
+Upstream \texttt{project-03} (\texttt{EffectiveMordellSharp.\allowbreak{}lean}~\cite{sutherland2026}) &
+$(15 N d)^{2\cdot 10^8 d}\bigl(1 + h_P(G) + \log |D|\bigr) + (15 N d)^{4\cdot 10^{15} d}$ &
+$4 \times 10^{15}\,d$ ($6.84\times$ smaller exponent than \texttt{project-11} $Q^{179}$) \\
+\addlinespace[2pt]
+Sernau \texttt{lsernau/\allowbreak{}abc-lean} (\texttt{mordell\_\allowbreak{}plane\_\allowbreak{}curve\_\allowbreak{}effective}~\cite{sernau2026}) &
+$(15 N)^{2\cdot 10^8}\bigl(H + \tfrac{\log |D|}{d}\bigr) + \bigl(15 N (1 + \log d)\bigr)^{10^{15}}$ &
+$\mathbf{10^{15}}$ (\textbf{independent of $d$}; $27.34\times$ smaller at $d=1$, polynomial in $\log d$) \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of \texttt{project-11}'s fixed-DAG $Q^{179}$ floor against upstream \texttt{project-03} and Sernau's stronger $d$-independent bound in \texttt{lsernau/abc-lean}.}
+\label{tab:mordell_compare}
+\end{table}
+
+Two structural lessons emerge from Table~\ref{tab:mordell_compare}:
+(i)~Sernau's refactored plane-model reduction in \texttt{lsernau/\allowbreak{}abc-lean} eliminates the linear factor of $d = [K:\Q]$ from \emph{both} exponents ($2\times 10^8$ and $10^{15}$) and replaces $d$ in the base by $1 + \log d$ (with $\log|D|/d = \log\operatorname{rootDiscr}(K)$), improving on \texttt{project-11}'s $Q^{179}$ floor by $27.34\times$ in the exponent even over $\Q$ ($d=1$) and asymptotically by an exponential factor in $d$ for $d > 1$; and
+(ii)~conversely, our fixed-DAG analysis proves that \emph{without} restructuring \texttt{project-11}'s $28$-module proof graph, pure parameter propagation hits an exact kernel barrier at $E_{\min} = 179$ (exponent $27{,}341{,}926{,}230{,}528{,}000\,d + 15{,}525{,}237{,}200 \approx 2.734\times 10^{16}\,d$), providing a concrete formal case study of how isolated-module parameter checks ($Q^9$ at \texttt{P/\allowbreak{}M35315}) under-report downstream consumer cones.
+
+\subsection{Provenance and Five-Stage \texorpdfstring{$0 \to 2{,}698$}{0 -> 2,698} Verification Chain}
+
+The $15$-file patch \texttt{patches/\allowbreak{}mordell\_\allowbreak{}q179.patch} (\texttt{SHA-256: 7ccb11a1\allowbreak{}9c803c69\allowbreak{}492f8e10\allowbreak{}c8febed0\allowbreak{}652245b7\allowbreak{}31e939f4\allowbreak{}0ec1d3d6\allowbreak{}476c93fc}) was verified against the seven \texttt{Arithmetic/\allowbreak{}project-11}-bearing slices of the fourteen original upstream archive tarballs (\texttt{parts~1, 9, 10, 11, 12, 13, 14} in \texttt{original/\allowbreak{}tarballs.sha256}, unpacking \texttt{project-11} among the fifteen Lean projects at commit \texttt{91ea0fd9\allowbreak{}1b5fa65a\allowbreak{}e27c3b5a\allowbreak{}743ea0b3\allowbreak{}a856fb14} of~\cite{sutherland2026}) across a five-stage $0 \to 2{,}698$-module \texttt{Lean~4.\allowbreak{}34.\allowbreak{}1} build chain ($2{,}251$ upstream modules cold-compiled from the stock tree followed by $447$ downstream modules invalidated and rebuilt onto the $Q^{179}$ tree in $267.7$~minutes active compile time; \texttt{w363960.w765667\_\allowbreak{}q179 : MordellPlaneCurves.StatementQ179} reports \texttt{[propext, Classical.\allowbreak{}choice, Quot.\allowbreak{}sound]}). Note that whereas \textsc{Shtarki}'s own $19$ modules are cold-built from scratch on every GitHub Actions CI run, a full zero-cache cold replay of all $2{,}698$ \texttt{project-11} modules from an empty \texttt{.\allowbreak{}olean} directory remains an optional standalone reproduction via \texttt{scripts/\allowbreak{}build\_\allowbreak{}mordell\_\allowbreak{}q9\_\allowbreak{}fast.py}.
+
+\begin{thebibliography}{9}
+
+\bibitem{alpoge2026}
+L.~Alp\"oge et al.,
+\emph{Formalized proofs in arithmetic Gaussian geometry: effective rational $abc$, effective Mordell, Vojta, and Riemann Hypothesis consequences in Lean~4},
+Lean~4.34.1 archive release, December 2026.
+Archive mirror: \url{https://math.mit.edu/~drew/alpoge-anon-claude/}
+
+\bibitem{sutherland2026}
+A.~V.~Sutherland,
+\emph{Alp\"oge--Anonymous--Claude Lean proofs: readable edition (\texttt{alpoge-anon-claude})},
+GitHub repository, commit \texttt{91ea0fd9\allowbreak{}1b5fa65a\allowbreak{}e27c3b5a\allowbreak{}743ea0b3\allowbreak{}a856fb14}, \texttt{Apache-2.\allowbreak{}0}, December 2026.
+\url{https://github.com/AndrewVSutherland/alpoge-anon-claude}
+
+\bibitem{sernau2026}
+L.~Sernau,
+\emph{\texttt{abc, Riemann, Vojta and related theorems, in Lean~4} (\texttt{lsernau/\allowbreak{}abc-lean}): unified readable simplification of the Alp\"oge et al.\ Lean~4 proofs},
+GitHub repository ($2{,}525$ files, \texttt{src/\allowbreak{}Theorems/\allowbreak{}Mordell.\allowbreak{}lean}), December 2026.
+\url{https://github.com/lsernau/abc-lean}
+
+\bibitem{herbin2026zenodo}
+T.~E.~Herbin,
+\emph{Shtarki (\texttt{v1.\allowbreak{}0.\allowbreak{}1}): Ultralimit-Free Arithmetic Gaussian Geometry, Twelve Formal Impossibility Walls, and a Kernel-Verified $Q^{179}$ Effective Mordell Tightening in Lean~4},
+Scuba Research Collective (\texttt{ScubaRC}), CERN Zenodo software archive, December 22, 2026.
+Concept DOI: \href{https://doi.org/10.5281/zenodo.25541566}{\texttt{10.5281/\allowbreak{}zenodo.25541566}};
+Version \texttt{v1.\allowbreak{}0.\allowbreak{}1} DOI: \href{https://doi.org/10.5281/zenodo.25544616}{\texttt{10.5281/\allowbreak{}zenodo.25544616}}.
+\url{https://github.com/ScubaRC/shtarki-lean}
+
+\bibitem{mathlib4}
+The mathlib Community,
+\emph{The Lean mathematical library (\texttt{Mathlib4})},
+commit \texttt{d13f23b7\allowbreak{}23b8a846\allowbreak{}827a245b\allowbreak{}89c10fc7\allowbreak{}d3f11612}, \texttt{Apache-2.\allowbreak{}0}, 2026.
+\url{https://github.com/leanprover-community/mathlib4}
+
+\end{thebibliography}
+
+\end{document}

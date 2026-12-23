@@ -67,7 +67,11 @@ run_cmd do
     `ShtarkiMultiLegLambdaAndMonodromy.wittGaloisConj_commutes_with_frobenius,
     `ShtarkiMultiLegLambdaAndMonodromy.twistedWittTransport_functorial_and_frob_equivariant,
     `ShtarkiMultiLegLambdaAndMonodromy.four_leg_continuous_balance_independent_of_holonomy,
-    `ShtarkiMultiLegLambdaAndMonodromy.chordless_four_leg_hypercube_monodromy_5_13_41_17
+    `ShtarkiMultiLegLambdaAndMonodromy.chordless_four_leg_hypercube_monodromy_5_13_41_17,
+    `ShtarkiMultiLegLambdaAndMonodromy.multiGhost_injective_gaussian,
+    `ShtarkiMultiLegLambdaAndMonodromy.intToMultiPrimeWitt_injective,
+    `ShtarkiMultiLegLambdaAndMonodromy.moebius_galois_descent_multiPrimeWitt,
+    `ShtarkiMultiLegLambdaAndMonodromy.fourLeg_moebius_descent_and_non_flattening_5_13_41_17
   ]
   let ker := (← getEnv).checked.get
   for n in (reqFrob ++ reqEisen ++ reqMark13) do

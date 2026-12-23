@@ -14,8 +14,10 @@ monodromy bridge on top of `ShtarkiThreePrimeBigWittCube`, `ShtarkiQuarticTriang
    (`MultiPrimeWitt`, `multiPrimeWitt_map`, `multiPrimeWitt_ghostTuple`,
    `multi_leg_frobenius_commute`, `fourLegHypercube_equiv_and_ghosts`):**
    - Defines `MultiPrimeWitt ps R` inductively over any prime list `ps : List ℕ` via iterated
-     length-2 truncations `Short p`, equipping `MultiPrimeWitt ps R` with a `CommRing` structure
-     over every `CommRing R` without divisions in `R`;
+     length-2 truncations `Short p` (realizing Hesselholt's divisor-set truncated big-Witt ring
+     $W_{D(\prod_{p \in ps} p)}(R)$ whenever the primes in `ps` are pairwise distinct, `ps.Nodup`,
+     as enforced in `fourLegHypercube_equiv_and_ghosts`), equipping `MultiPrimeWitt ps R` with a
+     `CommRing` structure over every `CommRing R` without divisions in `R`;
    - Builds functorial ring homomorphisms `multiPrimeWittMap ps φ`, recursive $2^{|ps|}$-slot
      ghost ring homomorphisms `multiGhostHom ps`, and arbitrary-depth Frobenius leg maps
      `frobAfter pre p rest` (`frobHead`, `frobSecond`), proving universal Frobenius commutativity
@@ -30,9 +32,20 @@ monodromy bridge on top of `ShtarkiThreePrimeBigWittCube`, `ShtarkiQuarticTriang
    - Lifts `galoisConjG = starRingEnd G` on `G = ℤ[i]` functorially to a strict ring involution
      `wittGaloisConj ps` on `MultiPrimeWitt ps G` that commutes identically with all restriction
      maps, all Frobenius leg operators, and `star` on all $2^{|ps|}$ ghost components;
-   - Defines the flat `ℤ/2ℤ` Galois-twisted transport `twistedWittTransport` along signed graph
-     walks via `relayWalk`, proving walk-concatenation functoriality, ring-structure preservation,
-     and Frobenius equivariance at every hop;
+   - Defines the one-way sheet-driven `ℤ/2ℤ` Galois-twisted transport `twistedWittTransport`
+     along signed graph walks via `relayWalk` (explicit scope boundary: `relayWalk` drives
+     `wittGaloisConj` on negative-holonomy loops — the commuting Witt coordinates do **not**
+     predict or flatten `m(p,q)` holonomy), proving walk-concatenation functoriality,
+     ring-structure preservation, and Frobenius equivariance at every hop;
+   - Proves **Möbius Galois Descent & Multi-Leg Non-Flattening**
+     (`multiGhost_injective_gaussian`, `intToMultiPrimeWitt_injective`,
+     `moebius_galois_descent_multiPrimeWitt`,
+     `fourLeg_moebius_descent_and_non_flattening_5_13_41_17`): around any negative-holonomy closed
+     walk (such as `5 → 13 → 41 → 17 → 5`), no total-space single-sheet fixed point exists, a
+     Witt fiber `w : MultiPrimeWitt ps ℤ[i]` is 1-loop monodromy-invariant **if and only if** it
+     descends uniquely to the rational big-Witt subring `MultiPrimeWitt ps ℤ` (equivalently, all
+     16 division-free Witt coordinates and all 16 divisor ghosts have `.im = 0`), and no vertex
+     coboundary on any $2^{|ps|}$-slot Witt hypercube can flatten negative-loop monodromy;
    - Instantiates on `CHARLIE`'s chordless 4-cycle `5 → 13 → 41 → 17 → 5` (`ps = [17, 41, 13, 5]`,
      16 ghost slots, zero induced nonsquare triangles, holonomy `-1`), certifying nontrivial 1-loop
      `wittGaloisConj` sheet-flip monodromy (`1 + i ↦ 1 - i ≠ 1 + i` on the base ghost while
@@ -1692,6 +1705,389 @@ theorem chordless_four_leg_hypercube_monodromy_5_13_41_17 :
     ⟨h1loop, hw0_ghost, hw0_trans_ghost, hconj_ne, hw0_ne, hfrob_comm⟩,
     h2loop,
     ⟨hbal, hJ⟩⟩
+
+/-! ## Section 3: Möbius Galois Descent ($W_S(\mathbb{Z}[i])^{\text{mon}} = W_S(\mathbb{Z})$) & Multi-Leg Non-Flattening Boundary -/
+
+/-- Canonical ring inclusion `ℤ →+* ℤ[i]` (`n ↦ ⟨n, 0⟩`). -/
+def intToG : ℤ →+* G := Int.castRingHom G
+
+/-- Canonical functorial inclusion `MultiPrimeWitt ps ℤ →+* MultiPrimeWitt ps ℤ[i]` of the
+    rational multi-prime big-Witt ring into the Gaussian multi-prime big-Witt ring. -/
+def intToMultiPrimeWitt (ps : List ℕ) [PrimeList ps] :
+    MultiPrimeWitt ps ℤ →+* MultiPrimeWitt ps G :=
+  multiPrimeWittMap ps intToG
+
+private theorem mul_nat_prime_injective_G {p : ℕ} (hp : p.Prime) :
+    Function.Injective (fun z : G => (p : G) * z) := by
+  intro z₁ z₂ heq
+  have hpz : (p : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hre : (p : ℤ) * z₁.re = (p : ℤ) * z₂.re := by
+    have h := congrArg Zsqrtd.re heq
+    simpa [intToG] using h
+  have him : (p : ℤ) * z₁.im = (p : ℤ) * z₂.im := by
+    have h := congrArg Zsqrtd.im heq
+    simpa [intToG] using h
+  ext
+  · exact mul_left_cancel₀ hpz hre
+  · exact mul_left_cancel₀ hpz him
+
+/-- **Torsion-Free Ghost Injectivity on `MultiPrimeWitt ps ℤ[i]` (`multiGhost_injective_gaussian`):**
+    Because `ℤ[i]` is `p`-torsion-free for every prime `p`, the $2^{|ps|}$-component ghost map
+    `multiGhost ps : MultiPrimeWitt ps ℤ[i] → ((Fin ps.length → Bool) → ℤ[i])` is strictly
+    injective for **every** finite prime list `ps`. -/
+theorem multiGhost_injective_gaussian :
+    (ps : List ℕ) → [PrimeList ps] →
+      Function.Injective (multiGhost ps (R := G))
+  | [], _, x, y, h => congrFun h Fin.elim0
+  | p :: rest, hpl, x, y, h => by
+    have hpFact : Fact p.Prime := hpl.headFact
+    have hrest : PrimeList rest := hpl.tail
+    let x' : Short p (MultiPrimeWitt rest G) := x
+    let y' : Short p (MultiPrimeWitt rest G) := y
+    have ha_ghost : multiGhost rest x'.a = multiGhost rest y'.a := by
+      funext sel
+      have h0 := congrFun h (Fin.cons false sel)
+      simpa [multiGhost] using h0
+    have ha : x'.a = y'.a := multiGhost_injective_gaussian rest ha_ghost
+    have hgh_ghost : multiGhost rest (Short.gh x') = multiGhost rest (Short.gh y') := by
+      funext sel
+      have h1 := congrFun h (Fin.cons true sel)
+      simpa [multiGhost] using h1
+    have hb_ghost : multiGhost rest x'.b = multiGhost rest y'.b := by
+      funext sel
+      have h1 := congrFun hgh_ghost sel
+      change multiGhostHom rest (x'.a ^ p + (p : MultiPrimeWitt rest G) * x'.b) sel =
+        multiGhostHom rest (y'.a ^ p + (p : MultiPrimeWitt rest G) * y'.b) sel at h1
+      rw [ha, map_add, map_add, map_pow, map_mul, map_mul, map_natCast] at h1
+      dsimp only [Pi.add_apply, Pi.pow_apply, Pi.mul_apply] at h1
+      have hmul : (p : G) * multiGhost rest x'.b sel = (p : G) * multiGhost rest y'.b sel := by
+        have hnat : ((p : (Fin rest.length → Bool) → G) sel) = (p : G) := rfl
+        rw [hnat] at h1
+        exact add_left_cancel h1
+      exact mul_nat_prime_injective_G hpFact.out hmul
+    have hb : x'.b = y'.b := multiGhost_injective_gaussian rest hb_ghost
+    exact Short.ext ha hb
+
+/-- **Strict Injectivity of Rational Multi-Prime Witt Inclusion (`intToMultiPrimeWitt_injective`):**
+    `intToMultiPrimeWitt ps : MultiPrimeWitt ps ℤ →+* MultiPrimeWitt ps ℤ[i]` is injective for
+    every finite prime list `ps`. -/
+theorem intToMultiPrimeWitt_injective :
+    (ps : List ℕ) → [PrimeList ps] →
+      Function.Injective (intToMultiPrimeWitt ps)
+  | [], _, a, b, h => congrArg Zsqrtd.re (h : (⟨a, 0⟩ : G) = ⟨b, 0⟩)
+  | p :: rest, hpl, x, y, h => by
+    have : Fact p.Prime := hpl.headFact
+    have : PrimeList rest := hpl.tail
+    let x' : Short p (MultiPrimeWitt rest ℤ) := x
+    let y' : Short p (MultiPrimeWitt rest ℤ) := y
+    have ha : x'.a = y'.a :=
+      intToMultiPrimeWitt_injective rest (congrArg Short.a h)
+    have hb : x'.b = y'.b :=
+      intToMultiPrimeWitt_injective rest (congrArg Short.b h)
+    exact Short.ext ha hb
+
+private theorem galoisConjG_eq_self_iff (z : G) :
+    galoisConjG z = z ↔ ∃ n : ℤ, intToG n = z := by
+  constructor
+  · intro h
+    have him : -z.im = z.im := congrArg Zsqrtd.im h
+    have him0 : z.im = 0 := by omega
+    refine ⟨z.re, ?_⟩
+    ext
+    · rfl
+    · exact him0.symm
+  · rintro ⟨n, rfl⟩
+    ext <;> simp [galoisConjG, intToG]
+
+private theorem wittGaloisConj_eq_self_iff_mem_int :
+    (ps : List ℕ) → [PrimeList ps] → (w : MultiPrimeWitt ps G) →
+      (wittGaloisConj ps w = w ↔ ∃ wℤ : MultiPrimeWitt ps ℤ, intToMultiPrimeWitt ps wℤ = w)
+  | [], _, z => galoisConjG_eq_self_iff z
+  | p :: rest, hpl, w => by
+    have : Fact p.Prime := hpl.headFact
+    have : PrimeList rest := hpl.tail
+    let w' : Short p (MultiPrimeWitt rest G) := w
+    constructor
+    · intro hw
+      have ha : wittGaloisConj rest w'.a = w'.a := congrArg Short.a hw
+      have hb : wittGaloisConj rest w'.b = w'.b := congrArg Short.b hw
+      obtain ⟨aℤ, haℤ⟩ := (wittGaloisConj_eq_self_iff_mem_int rest w'.a).mp ha
+      obtain ⟨bℤ, hbℤ⟩ := (wittGaloisConj_eq_self_iff_mem_int rest w'.b).mp hb
+      refine ⟨(⟨aℤ, bℤ⟩ : Short p (MultiPrimeWitt rest ℤ)), ?_⟩
+      exact Short.ext haℤ hbℤ
+    · rintro ⟨wℤ, rfl⟩
+      let wℤ' : Short p (MultiPrimeWitt rest ℤ) := wℤ
+      have ha := (wittGaloisConj_eq_self_iff_mem_int rest (intToMultiPrimeWitt rest wℤ'.a)).mpr
+        ⟨wℤ'.a, rfl⟩
+      have hb := (wittGaloisConj_eq_self_iff_mem_int rest (intToMultiPrimeWitt rest wℤ'.b)).mpr
+        ⟨wℤ'.b, rfl⟩
+      exact Short.ext ha hb
+
+/-- **Möbius Galois Descent Theorem on `MultiPrimeWitt ps ℤ[i]`
+    (`moebius_galois_descent_multiPrimeWitt`):**
+    Separates flat (`+1`) vs. negative-holonomy (`-1`) walks on any $2^{|ps|}$-slot multi-prime
+    big-Witt hypercube:
+    1. **Total-Space Möbius No-Fixed-Point on Negative Walks (`relayWalk m u₀ L sheet = !sheet`):**
+       No pair `(sheet, w) ∈ Bool × MultiPrimeWitt ps ℤ[i]` returns to the same total state after
+       one traversal;
+    2. **4-Way Exact Fiber Monodromy Galois Descent (`↔`):** On any negative-holonomy walk, the
+       following four conditions on `w : MultiPrimeWitt ps ℤ[i]` are **equivalent**:
+       - `(a)` 1-loop fiber monodromy invariance `(twistedWittTransport ps m u₀ L sheet w).2 = w`;
+       - `(b)` Galois involution invariance `wittGaloisConj ps w = w`;
+       - `(c)` unique descent `∃! wℤ : MultiPrimeWitt ps ℤ, intToMultiPrimeWitt ps wℤ = w` to the
+         rational big-Witt subring $W_{ps}(\mathbb{Z})$;
+       - `(d)` purely rational ghost readings `(multiGhost ps w sel).im = 0` across all $2^{|ps|}$
+         divisor slots;
+    3. **Positive-Holonomy Contrast (`relayWalk m u₀ Lpos sheet = sheet`):**
+       On any flat (`+1`) walk, `twistedWittTransport ps m u₀ Lpos sheet w = (sheet, w)` fixes
+       the **entire** Gaussian Witt ring `MultiPrimeWitt ps ℤ[i]`. -/
+theorem moebius_galois_descent_multiPrimeWitt (ps : List ℕ) [PrimeList ps] {V : Type*}
+    (m : V → V → ℤ) (u₀ : V) :
+    (∀ (L : List V) (sheet : Bool),
+      relayWalk m u₀ L sheet = !sheet →
+      ∀ w : MultiPrimeWitt ps G,
+        twistedWittTransport ps m u₀ L sheet w ≠ (sheet, w) ∧
+        (((twistedWittTransport ps m u₀ L sheet w).2 = w ↔ wittGaloisConj ps w = w) ∧
+          (wittGaloisConj ps w = w ↔
+            ∃! wℤ : MultiPrimeWitt ps ℤ, intToMultiPrimeWitt ps wℤ = w) ∧
+          (wittGaloisConj ps w = w ↔
+            ∀ sel : Fin ps.length → Bool, (multiGhost ps w sel).im = 0))) ∧
+    (∀ (Lpos : List V) (sheet : Bool),
+      relayWalk m u₀ Lpos sheet = sheet →
+      ∀ w : MultiPrimeWitt ps G,
+        twistedWittTransport ps m u₀ Lpos sheet w = (sheet, w)) := by
+  have hflip_ne (sheet : Bool) : (!sheet) ≠ sheet := by cases sheet <;> decide
+  have hflip_bne (sheet : Bool) : ((!sheet) != sheet) = true := by cases sheet <;> rfl
+  have hsame_bne (sheet : Bool) : (sheet != sheet) = false := by cases sheet <;> rfl
+  refine ⟨fun L sheet hneg w => ?_, fun Lpos sheet hpos w => ?_⟩
+  · have htrans : (twistedWittTransport ps m u₀ L sheet w).2 = wittGaloisConj ps w := by
+      dsimp [twistedWittTransport]
+      rw [hneg, hflip_bne]
+      rfl
+    have hneq : twistedWittTransport ps m u₀ L sheet w ≠ (sheet, w) := by
+      intro heq
+      have h1 := congrArg Prod.fst heq
+      dsimp [twistedWittTransport] at h1
+      rw [hneg] at h1
+      exact hflip_ne sheet h1
+    refine ⟨hneq, ⟨by rw [htrans], ?_, ?_⟩⟩
+    · constructor
+      · intro hfix
+        obtain ⟨wℤ, hwℤ⟩ := (wittGaloisConj_eq_self_iff_mem_int ps w).mp hfix
+        exact ⟨wℤ, hwℤ, fun y hy => intToMultiPrimeWitt_injective ps (hy.trans hwℤ.symm)⟩
+      · rintro ⟨wℤ, hwℤ, _⟩
+        exact (wittGaloisConj_eq_self_iff_mem_int ps w).mpr ⟨wℤ, hwℤ⟩
+    · constructor
+      · intro hfix sel
+        have hg := congrArg (fun u => multiGhost ps u sel) hfix
+        unfold wittGaloisConj at hg
+        rw [multiGhost_map ps galoisConjG] at hg
+        have him : -(multiGhost ps w sel).im = (multiGhost ps w sel).im :=
+          congrArg Zsqrtd.im hg
+        omega
+      · intro him0
+        apply multiGhost_injective_gaussian ps
+        funext sel
+        unfold wittGaloisConj
+        rw [multiGhost_map ps galoisConjG]
+        ext
+        · rfl
+        · change -(multiGhost ps w sel).im = (multiGhost ps w sel).im
+          rw [him0 sel]; rfl
+  · dsimp [twistedWittTransport]
+    rw [hpos, hsame_bne]
+    rfl
+
+private theorem fourSlotSel_surjective (sel : Fin 4 → Bool) :
+    ∃ i : Fin 16, fourSlotSel i = sel := by
+  cases h0 : sel 0 <;> cases h1 : sel 1 <;> cases h2 : sel 2 <;> cases h3 : sel 3
+  · refine ⟨0, ?_⟩;  funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨1, ?_⟩;  funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨2, ?_⟩;  funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨5, ?_⟩;  funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨3, ?_⟩;  funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨6, ?_⟩;  funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨8, ?_⟩;  funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨11, ?_⟩; funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨4, ?_⟩;  funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨7, ?_⟩;  funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨9, ?_⟩;  funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨12, ?_⟩; funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨10, ?_⟩; funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨13, ?_⟩; funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨14, ?_⟩; funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+  · refine ⟨15, ?_⟩; funext j; fin_cases j <;> simp [fourSlotSel, h0, h1, h2, h3]
+
+private theorem map_standardFourPrimeGhosts {R₁ R₂ : Type} [CommRing R₁] [CommRing R₂]
+    (φ : R₁ →+* R₂) (p q r s : ℕ) (c : Fin 16 → R₁) (j : Fin 16) :
+    φ (standardFourPrimeGhosts p q r s c j) =
+      standardFourPrimeGhosts p q r s (fun k => φ (c k)) j := by
+  fin_cases j <;>
+    simp [standardFourPrimeGhosts, vec16_0, vec16_1, vec16_2, vec16_3, vec16_4, vec16_5,
+      vec16_6, vec16_7, vec16_8, vec16_9, vec16_10, vec16_11, vec16_12, vec16_13, vec16_14,
+      vec16_15]
+
+/-- **16-Coordinate Möbius Galois Descent & Multi-Leg Non-Flattening Theorem on `5 → 13 → 41 → 17 → 5`
+    (`fourLeg_moebius_descent_and_non_flattening_5_13_41_17`):**
+    1. **Exact 16-Coordinate & 16-Ghost Rational Descent (`↔`):** On `ps4 = [17, 41, 13, 5]`, a
+       16-slot Witt vector `w : MultiPrimeWitt ps4 ℤ[i]` has 1-loop invariant fiber around the
+       chordless 4-cycle `5 → 13 → 41 → 17 → 5` **if and only if** `w` descends uniquely to
+       `MultiPrimeWitt ps4 ℤ`, **if and only if** all 16 division-free Witt coordinates have
+       `.im = 0`, **if and only if** all 16 divisor ghosts `{1, 5, ..., 5·13·41·17}` have `.im = 0`;
+    2. **Non-Rational Annihilation vs. Galois-Trace Descent Witness:** `w0_base_1_plus_i` has no
+       preimage in `MultiPrimeWitt ps4 ℤ`, whereas its Galois trace
+       `w0_base_1_plus_i + wittGaloisConj ps4 w0_base_1_plus_i` is 1-loop monodromy-invariant and
+       descends uniquely to `MultiPrimeWitt ps4 ℤ`;
+    3. **Multi-Leg Vertex-Coboundary Non-Flattening Boundary:** For **any** prime list `ps`, any
+       4-step closed vertex coboundary `(Φ 0)⁻¹ ∘ (Φ 3) ∘ (Φ 3)⁻¹ ∘ (Φ 2) ∘ (Φ 2)⁻¹ ∘ (Φ 1) ∘ (Φ 1)⁻¹ ∘ (Φ 0)`
+       telescopes to the identity on `MultiPrimeWitt ps ℤ[i]`, so adding Witt carry slots alone
+       can **never** realize or flatten the nontrivial 1-loop monodromy of `5 → 13 → 41 → 17 → 5`. -/
+theorem fourLeg_moebius_descent_and_non_flattening_5_13_41_17 :
+    let coordsG := fourPrimeCoordinates 5 13 41 17
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) G
+    (∀ w : MultiPrimeWitt ps4 G,
+      ((twistedWittTransport ps4 matching4 0 loop4 true w).2 = w ↔
+        ∃! wℤ : MultiPrimeWitt ps4 ℤ, intToMultiPrimeWitt ps4 wℤ = w) ∧
+      ((∃! wℤ : MultiPrimeWitt ps4 ℤ, intToMultiPrimeWitt ps4 wℤ = w) ↔
+        ∀ j : Fin 16, (coordsG w j).im = 0) ∧
+      ((∀ j : Fin 16, (coordsG w j).im = 0) ↔
+        ∀ j : Fin 16, (ghostFourPrime 5 13 41 17 w j).im = 0)) ∧
+    ((¬ ∃ wℤ : MultiPrimeWitt ps4 ℤ, intToMultiPrimeWitt ps4 wℤ = w0_base_1_plus_i) ∧
+      (let wTrace := w0_base_1_plus_i + wittGaloisConj ps4 w0_base_1_plus_i;
+        (twistedWittTransport ps4 matching4 0 loop4 true wTrace).2 = wTrace ∧
+        ∃! wℤ : MultiPrimeWitt ps4 ℤ, intToMultiPrimeWitt ps4 wℤ = wTrace)) ∧
+    (∀ (ps : List ℕ) [PrimeList ps]
+        (Φ : Fin 4 → (MultiPrimeWitt ps G ≃+* MultiPrimeWitt ps G))
+        (w : MultiPrimeWitt ps G),
+      (Φ 0).symm ((Φ 3) ((Φ 3).symm ((Φ 2) ((Φ 2).symm ((Φ 1) ((Φ 1).symm ((Φ 0) w))))))) = w) ∧
+    (¬ ∃ Φ : Fin 4 → (MultiPrimeWitt ps4 G ≃+* MultiPrimeWitt ps4 G),
+      ∀ w : MultiPrimeWitt ps4 G,
+        (Φ 0).symm ((Φ 3) ((Φ 3).symm ((Φ 2) ((Φ 2).symm ((Φ 1) ((Φ 1).symm ((Φ 0) w))))))) =
+          (twistedWittTransport ps4 matching4 0 loop4 true w).2) := by
+  intro coordsG
+  let coordsZ := fourPrimeCoordinates 5 13 41 17
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) ℤ
+  have hmaster := chordless_four_leg_hypercube_monodromy_5_13_41_17
+  have hrelay1 : relayWalk matching4 0 loop4 true = false := by
+    have h1 := hmaster.2.1.1 (0 : MultiPrimeWitt ps4 G)
+    exact congrArg Prod.fst h1
+  have hmoeb := (moebius_galois_descent_multiPrimeWitt ps4 matching4 0).1 loop4 true hrelay1
+  have hmgeqG (u : MultiPrimeWitt ps4 G) (j : Fin 16) :
+      multiGhost ps4 u (fourSlotSel j) = ghostFourPrime 5 13 41 17 u j :=
+    multiGhost_eq_ghostFourPrime (R := G) (p := 5) (q := 13) (r := 41) (s := 17) u j
+  have hmgeqZ (u : MultiPrimeWitt ps4 ℤ) (j : Fin 16) :
+      multiGhost ps4 u (fourSlotSel j) = ghostFourPrime 5 13 41 17 u j :=
+    multiGhost_eq_ghostFourPrime (R := ℤ) (p := 5) (q := 13) (r := 41) (s := 17) u j
+  have hghost4_inj : ∀ x y : MultiPrimeWitt ps4 G,
+      ghostFourPrime 5 13 41 17 x = ghostFourPrime 5 13 41 17 y → x = y := by
+    intro x y hgh
+    apply multiGhost_injective_gaussian ps4
+    funext sel
+    obtain ⟨j, rfl⟩ := fourSlotSel_surjective sel
+    rw [hmgeqG x j, hmgeqG y j, hgh]
+  have hstd_inj : ∀ c₁ c₂ : Fin 16 → G,
+      standardFourPrimeGhosts 5 13 41 17 c₁ = standardFourPrimeGhosts 5 13 41 17 c₂ → c₁ = c₂ := by
+    intro c₁ c₂ hstd
+    have hx := ghostFourPrime_spec (R := G) (p := 5) (q := 13) (r := 41) (s := 17)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (coordsG.symm c₁)
+    have hy := ghostFourPrime_spec (R := G) (p := 5) (q := 13) (r := 41) (s := 17)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (coordsG.symm c₂)
+    rw [Equiv.apply_symm_apply] at hx hy
+    have heq := hghost4_inj (coordsG.symm c₁) (coordsG.symm c₂) (hx.trans (hstd.trans hy.symm))
+    have hc := congrArg coordsG heq
+    simpa using hc
+  have hcoords_int (wℤ : MultiPrimeWitt ps4 ℤ) :
+      coordsG (intToMultiPrimeWitt ps4 wℤ) = fun j => intToG (coordsZ wℤ j) := by
+    apply hstd_inj
+    funext j
+    have hspG := congrFun (ghostFourPrime_spec (R := G) (p := 5) (q := 13) (r := 41) (s := 17)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (intToMultiPrimeWitt ps4 wℤ)) j
+    have hspZ := congrFun (ghostFourPrime_spec (R := ℤ) (p := 5) (q := 13) (r := 41) (s := 17)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) wℤ) j
+    have h1 : standardFourPrimeGhosts 5 13 41 17 (coordsG (intToMultiPrimeWitt ps4 wℤ)) j =
+        multiGhost ps4 (intToMultiPrimeWitt ps4 wℤ) (fourSlotSel j) :=
+      hspG.symm.trans (hmgeqG (intToMultiPrimeWitt ps4 wℤ) j).symm
+    have h2 : multiGhost ps4 (intToMultiPrimeWitt ps4 wℤ) (fourSlotSel j) =
+        intToG (multiGhost ps4 wℤ (fourSlotSel j)) :=
+      multiGhost_map ps4 intToG wℤ (fourSlotSel j)
+    have h3 : intToG (multiGhost ps4 wℤ (fourSlotSel j)) =
+        standardFourPrimeGhosts 5 13 41 17 (fun k => intToG (coordsZ wℤ k)) j :=
+      (congrArg intToG ((hmgeqZ wℤ j).trans hspZ)).trans
+        (map_standardFourPrimeGhosts intToG 5 13 41 17 (coordsZ wℤ) j)
+    exact h1.trans (h2.trans h3)
+  have hmain : ∀ w : MultiPrimeWitt ps4 G,
+      ((twistedWittTransport ps4 matching4 0 loop4 true w).2 = w ↔
+        ∃! wℤ : MultiPrimeWitt ps4 ℤ, intToMultiPrimeWitt ps4 wℤ = w) ∧
+      ((∃! wℤ : MultiPrimeWitt ps4 ℤ, intToMultiPrimeWitt ps4 wℤ = w) ↔
+        ∀ j : Fin 16, (coordsG w j).im = 0) ∧
+      ((∀ j : Fin 16, (coordsG w j).im = 0) ↔
+        ∀ j : Fin 16, (ghostFourPrime 5 13 41 17 w j).im = 0) := by
+    intro w
+    have hm := hmoeb w
+    have h12 : (twistedWittTransport ps4 matching4 0 loop4 true w).2 = w ↔
+        ∃! wℤ : MultiPrimeWitt ps4 ℤ, intToMultiPrimeWitt ps4 wℤ = w :=
+      hm.2.1.trans hm.2.2.1
+    have h14 : (twistedWittTransport ps4 matching4 0 loop4 true w).2 = w ↔
+        ∀ j : Fin 16, (ghostFourPrime 5 13 41 17 w j).im = 0 := by
+      refine (hm.2.1.trans hm.2.2.2).trans ⟨fun hsel j => ?_, fun hj sel => ?_⟩
+      · rw [← hmgeqG w j]; exact hsel (fourSlotSel j)
+      · obtain ⟨j, rfl⟩ := fourSlotSel_surjective sel
+        rw [hmgeqG w j]; exact hj j
+    have h23 : (∃! wℤ : MultiPrimeWitt ps4 ℤ, intToMultiPrimeWitt ps4 wℤ = w) ↔
+        ∀ j : Fin 16, (coordsG w j).im = 0 := by
+      constructor
+      · rintro ⟨wℤ, rfl, _⟩ j
+        rw [hcoords_int wℤ]
+        rfl
+      · intro hcim
+        let cℤ : Fin 16 → ℤ := fun j => (coordsG w j).re
+        let wℤ : MultiPrimeWitt ps4 ℤ := coordsZ.symm cℤ
+        have hw_eq : intToMultiPrimeWitt ps4 wℤ = w := by
+          apply coordsG.injective
+          rw [hcoords_int wℤ]
+          funext j
+          dsimp [wℤ]
+          rw [Equiv.apply_symm_apply]
+          ext
+          · rfl
+          · exact (hcim j).symm
+        exact ⟨wℤ, hw_eq, fun y hy => intToMultiPrimeWitt_injective ps4 (hy.trans hw_eq.symm)⟩
+    exact ⟨h12, h23, h23.symm.trans (h12.symm.trans h14)⟩
+  have hw0_not_int : ¬ ∃ wℤ : MultiPrimeWitt ps4 ℤ,
+      intToMultiPrimeWitt ps4 wℤ = w0_base_1_plus_i := by
+    rintro ⟨wℤ, hwℤ⟩
+    have huniq : ∃! y : MultiPrimeWitt ps4 ℤ, intToMultiPrimeWitt ps4 y = w0_base_1_plus_i :=
+      ⟨wℤ, hwℤ, fun y hy => intToMultiPrimeWitt_injective ps4 (hy.trans hwℤ.symm)⟩
+    have hfix := (hmain w0_base_1_plus_i).1.mpr huniq
+    exact hmaster.2.1.2.2.2.2.1 hfix
+  have htrace :
+      let wTrace := w0_base_1_plus_i + wittGaloisConj ps4 w0_base_1_plus_i
+      (twistedWittTransport ps4 matching4 0 loop4 true wTrace).2 = wTrace ∧
+      ∃! wℤ : MultiPrimeWitt ps4 ℤ, intToMultiPrimeWitt ps4 wℤ = wTrace := by
+    dsimp only
+    let wTrace := w0_base_1_plus_i + wittGaloisConj ps4 w0_base_1_plus_i
+    have hconj_fix : wittGaloisConj ps4 wTrace = wTrace := by
+      dsimp [wTrace]
+      rw [map_add, wittGaloisConj_involutive, add_comm]
+    have htrans_fix : (twistedWittTransport ps4 matching4 0 loop4 true wTrace).2 = wTrace :=
+      ((hmoeb wTrace).2.1).mpr hconj_fix
+    exact ⟨htrans_fix, ((hmain wTrace).1).mp htrans_fix⟩
+  have hcobound : ∀ (ps : List ℕ) [PrimeList ps]
+      (Φ : Fin 4 → (MultiPrimeWitt ps G ≃+* MultiPrimeWitt ps G))
+      (w : MultiPrimeWitt ps G),
+      (Φ 0).symm ((Φ 3) ((Φ 3).symm ((Φ 2) ((Φ 2).symm ((Φ 1) ((Φ 1).symm ((Φ 0) w))))))) = w := by
+    intro ps _ Φ w
+    simp
+  have hno_cobound : ¬ ∃ Φ : Fin 4 → (MultiPrimeWitt ps4 G ≃+* MultiPrimeWitt ps4 G),
+      ∀ w : MultiPrimeWitt ps4 G,
+        (Φ 0).symm ((Φ 3) ((Φ 3).symm ((Φ 2) ((Φ 2).symm ((Φ 1) ((Φ 1).symm ((Φ 0) w))))))) =
+          (twistedWittTransport ps4 matching4 0 loop4 true w).2 := by
+    rintro ⟨Φ, hΦ⟩
+    have h0 := hΦ w0_base_1_plus_i
+    rw [hcobound ps4 Φ w0_base_1_plus_i] at h0
+    exact hmaster.2.1.2.2.2.2.1 h0.symm
+  exact ⟨hmain, ⟨hw0_not_int, htrace⟩, hcobound, hno_cobound⟩
 
 end ShtarkiMultiLegLambdaAndMonodromy
 end

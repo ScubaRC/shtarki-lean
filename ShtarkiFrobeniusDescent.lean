@@ -29,9 +29,11 @@ Clean-room `0`-`zorn`, `0`-`AlgebraicClosure`, `0`-`Ultrafilter` `Lean 4.34.1` f
    At split primes `p ≡ 1 (mod 4)`, both `𝔽_p`-rational oriented lines `L_±` are fixed by
    `p`-Frobenius. Across **all** primes (split, inert, and ramified `p = 2`), the `{0, ±1}` integral
    operators `J(x, y) = (-y, x)` (`J^2 = -I_2`) and `J_ω(x, y) = (-y, x - y)` (`J_ω^2 + J_ω + I_2 = 0`)
-   commute identically with `p`-Frobenius, keeping the 2D `𝔽_p`-rational descent block
-   Frobenius-invariant while recovering both disjoint mirror sheets `L_+` (`J v = -i • v`) and
-   `L_-` (`J v = +i • v`) uniquely at every odd prime `p ≠ 2`.
+   commute identically with `p`-Frobenius, keeping the 2D `𝔽_p`-rational `{0, ±1}` descent block
+   Frobenius-invariant across every prime while recovering both disjoint mirror eigensheets `L_+`
+   (`J v = -i • v`) and `L_-` (`J v = +i • v`) uniquely inside `(GaussianMod p)^2` at every odd
+   prime `p ≠ 2` (descending individually to `𝔽_p^2` at split primes `p ≡ 1 (mod 4)` and living
+   over `𝔽_{p^2}^2` with Frobenius swap `L_+ ↔ L_-` at inert primes `p ≡ 3 (mod 4)`).
 -/
 
 set_option autoImplicit false

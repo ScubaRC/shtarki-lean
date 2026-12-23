@@ -46,5 +46,8 @@ roots = [
   "ShtarkiWittDepthAndSelection",
   "ShtarkiThreePrimeBigWittCube",
   "ShtarkiQuarticTriangleHolonomy",
-  "ShtarkiCarrierAndLocalPrimeAlgebra"
+  "ShtarkiCarrierAndLocalPrimeAlgebra",
+  "ShtarkiFrobeniusDescent",
+  "ShtarkiEisensteinCubicHolonomy",
+  "ShtarkiMultiLegLambdaAndMonodromy"
 ]

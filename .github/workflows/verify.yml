@@ -20,7 +20,7 @@ jobs:
           auto-config: false
           use-mathlib-cache: true
           build: false
-      - name: "Build all 36 Shtarki Mark X + Mark XI + Mark XII library modules (Lean 4.34.1)"
+      - name: "Build all 39 Shtarki Mark X + Mark XI + Mark XII + Mark XIII library modules (Lean 4.34.1)"
         shell: bash
         run: |
           set -euo pipefail
@@ -67,6 +67,19 @@ jobs:
           grep -Fq 'PASS: 1423 roots, 29807 reachable declarations' "$m12_report"
           grep -Fxq 'sorryAx=0  Ultrafilter=0  AlgebraicClosure=0  zorn=0' "$m12_report"
           cat "$m12_report" >> "$GITHUB_STEP_SUMMARY"
+      - name: "Mark XIII - CheckMarkXIII.lean 19-module transitive audit, 43 theorems & standalone Mathlib4 PR module"
+        shell: bash
+        run: |
+          set -euo pipefail
+          m13_report="$RUNNER_TEMP/CheckMarkXIII.log"
+          lake env lean -DwarningAsError=true CheckMarkXIII.lean | tee "$m13_report"
+          test -s "$m13_report" || { echo "FATAL: CheckMarkXIII.log missing or empty"; exit 1; }
+          grep -Fq 'PASS 43 Mark XIII theorems present across 3 new modules' "$m13_report"
+          grep -Fq 'PASS: 1954 roots, 30384 reachable declarations' "$m13_report"
+          grep -Fxq 'sorryAx=0  Ultrafilter=0  AlgebraicClosure=0  zorn=0' "$m13_report"
+          cat "$m13_report" >> "$GITHUB_STEP_SUMMARY"
+          ! grep -n 'import Shtarki' mathlib4_pr/RationalQuarticReciprocityAndHolonomy.lean
+          lake env lean -DwarningAsError=true mathlib4_pr/RationalQuarticReciprocityAndHolonomy.lean
       - name: "Gate 1 - Zero sorryAx across full build log and axiom diagnostics"
         shell: bash
         run: |
@@ -104,7 +117,7 @@ jobs:
             echo "FATAL: AllModulesAxiomAudit 4,149-constant gate missing or mismatched"
             exit 1
           fi
-      - name: "Gate 4 - Run all 17 zero-dependency Python falsification probes"
+      - name: "Gate 4 - Run all 18 zero-dependency Python falsification probes"
         shell: bash
         run: |
           set -euo pipefail
@@ -113,7 +126,7 @@ jobs:
             python3 "$f" || exit 1
             PROBE_COUNT=$((PROBE_COUNT + 1))
           done
-          if [ "$PROBE_COUNT" -ne 17 ]; then
-            echo "FATAL: expected 17 Python probes, ran $PROBE_COUNT"
+          if [ "$PROBE_COUNT" -ne 18 ]; then
+            echo "FATAL: expected 18 Python probes, ran $PROBE_COUNT"
             exit 1
           fi

@@ -30,7 +30,7 @@ identifiers:
     description: "Zenodo v1.0.1 Software Release DOI"
   - type: doi
     value: "10.5281/zenodo.25545648"
-    description: "Zenodo Companion Preprint DOI"
+    description: "Referenced Zenodo v1.0.1 Preprint DOI (documents v1.0.1 Mark X baseline)"
 license: Apache-2.0
 version: "2.0.0"
 date-released: "2026-12-23"

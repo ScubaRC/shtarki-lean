@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use or reference Shtarki, please cite it using the metadata below."
-title: "Shtarki v2.0.0 (Mark XI): Two-Prime Truncated Big-Witt Shtarki, Oriented Gaussian Place Selection & 3-Leg Quadratic Holonomy Obstruction, Sixteen Formal Impossibility Walls, and a Fixed-DAG Q^179 Mordell Audit in Lean 4"
+title: "Shtarki v3.0.0 (Mark XII): Arbitrary-Cycle Rational Quartic Holonomy, Constant-Ghost Witt Depth, Three-Prime Big-Witt Cube, Global-Datum CRT Reconstruction, and a 16-Wall Obstruction & Q^179 Mordell Suite in Lean 4"
 type: software
-abstract: "Clean-room Lean 4.34.1 formalization (31 library modules + 8 standalone audit/signature scripts, 0 sorryAx, 0 custom axioms; Mark XI 11-module mathematical closure of 828 owned roots / 27,778 reachable constants additionally verified at 0 Ultrafilter, 0 AlgebraicClosure, and 0 Mathlib Zorn constants via CheckRelease.lean, CheckCoverage.lean, and CheckExtensions.lean, plus 22 metaprogramming inventory helpers in TwoLegAudit.lean) of Two-Prime Truncated Big-Witt Shtarki (Mark XI: W_{1,p,q,pq}(R) global-over-Z vs. local splitting ring equivalences and truncation-shifting Frobenius homomorphisms, canonical normalized ghost differentials and cross-leg Witt Wronskian, symmetric L = min(log p, log q) continuous [0,1] rank balance with quantitative Wall 16 lower bound, oriented-source primary Gaussian quadratic, 2-Sylow depth, and power-tied second-Witt carry place selection with typical Z/2 triangle holonomy obstruction c(5, 13, 37) = -1 for the primary quadratic matching rule, and completedPrimeDefect alignment certificates), extending v1.0.1's 12-Wall Obstruction Atlas, ultralimit-free [0,1] rank completion, and Q^200 -> Q^179 project-11 Mordell ladder-floor audit."
+abstract: "Clean-room Lean 4.34.1 formalization (36 library modules + 9 standalone audit/signature scripts, 0 sorryAx, 0 custom axioms; Mark XI + Mark XII 16-module mathematical closure of 1,401 owned roots / 1,003 theorems / 29,778 reachable constants additionally verified at 0 Ultrafilter, 0 AlgebraicClosure, and 0 Mathlib Zorn constants via CheckRelease.lean, CheckCoverage.lean, CheckExtensions.lean, and CheckMarkXII.lean, plus 22 metaprogramming inventory helpers in TwoLegAudit.lean). Mark XII formalizes a 0-zorn odd Jacobi symbol and classical Z[i] quadratic reciprocity m(p,q) = ((ac+bd)/q) = m(q,p) requiring only even imaginary parts; an unconditional root-of-unity-free finite-convolution Gauss-Jacobi proof of the arbitrary-cycle rational quartic holonomy theorem prod m(p_j, p_{j+1}) = prod (p_{j-1} p_{j+1} / p_j)_4 for closed nonsquare cycles of primes = 1 (mod 4) (plus Frohlich/Burde square-edge rational quartic reciprocity, the chordless 4-cycle 5->13->41->17->5, exact 7/32 frustration minimum unique up to global conjugation on split primes <= 97, 2-sheeted orientation relay, and the 4 = 2*2 fourth-root dichotomy); arbitrary-depth constant-ghost Witt tower separation at k_0 = v_q(Im x) strictly separated from admissible root selection and synchronization; the 8-slot three-prime truncated big-Witt cube; and height-bounded CRT reconstruction of a global orientation datum H in Z[i] (distinguishing labeled 4*R^2 < prod p_i uniqueness from unlabeled cross-branch singleton certification, without claiming to flatten signed quadratic transport) plus the all-prime Z[i]/(p) local quotient trichotomy."
 authors:
   - given-names: "Timothy E."
     family-names: "Herbin"
@@ -12,13 +12,14 @@ authors:
 keywords:
   - "Lean 4"
   - "formal verification"
+  - "quartic reciprocity"
+  - "quadratic reciprocity"
+  - "holonomy"
   - "big Witt vectors"
   - "Lambda-rings"
   - "p-derivations"
   - "continuous dimension"
-  - "arithmetic geometry"
   - "effective Mordell"
-  - "ultralimit-free"
 repository-code: "https://github.com/ScubaRC/shtarki-lean"
 doi: "10.5281/zenodo.25541566"
 identifiers:
@@ -26,11 +27,14 @@ identifiers:
     value: "10.5281/zenodo.25541566"
     description: "Zenodo Concept DOI (resolves to latest software version)"
   - type: doi
+    value: "10.5281/zenodo.25549881"
+    description: "Zenodo v2.0.0 (Mark XI) Software Release DOI"
+  - type: doi
     value: "10.5281/zenodo.25544616"
-    description: "Zenodo v1.0.1 Software Release DOI"
+    description: "Zenodo v1.0.1 (Mark X) Software Release DOI"
   - type: doi
     value: "10.5281/zenodo.25545648"
     description: "Referenced Zenodo v1.0.1 Preprint DOI (documents v1.0.1 Mark X baseline)"
 license: Apache-2.0
-version: "2.0.0"
+version: "3.0.0"
 date-released: "2026-12-23"

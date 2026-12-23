@@ -20,7 +20,7 @@ jobs:
           auto-config: false
           use-mathlib-cache: true
           build: false
-      - name: "Build all 31 Shtarki Mark X + Mark XI library modules (Lean 4.34.1)"
+      - name: "Build all 36 Shtarki Mark X + Mark XI + Mark XII library modules (Lean 4.34.1)"
         shell: bash
         run: |
           set -euo pipefail
@@ -56,6 +56,17 @@ jobs:
           lake env lean -DwarningAsError=true CheckSlopeCompatibility.lean
           lake env lean -DwarningAsError=true PrintBridgeSignatures.lean | diff -u ci/BridgeSignatures.txt -
           lake env lean -DwarningAsError=true PrintRelease.lean | diff -u ci/ReleaseSignatures.txt -
+      - name: "Mark XII - CheckMarkXII.lean 16-module transitive audit and 42 theorems"
+        shell: bash
+        run: |
+          set -euo pipefail
+          m12_report="$RUNNER_TEMP/CheckMarkXII.log"
+          lake env lean -DwarningAsError=true CheckMarkXII.lean | tee "$m12_report"
+          test -s "$m12_report" || { echo "FATAL: CheckMarkXII.log missing or empty"; exit 1; }
+          grep -Fq 'PASS 42 Mark XII theorems present' "$m12_report"
+          grep -Fq 'PASS: 1401 roots, 29778 reachable declarations' "$m12_report"
+          grep -Fxq 'sorryAx=0  Ultrafilter=0  AlgebraicClosure=0  zorn=0' "$m12_report"
+          cat "$m12_report" >> "$GITHUB_STEP_SUMMARY"
       - name: "Gate 1 - Zero sorryAx across full build log and axiom diagnostics"
         shell: bash
         run: |
@@ -93,7 +104,7 @@ jobs:
             echo "FATAL: AllModulesAxiomAudit 4,149-constant gate missing or mismatched"
             exit 1
           fi
-      - name: "Gate 4 - Run all 16 zero-dependency Python falsification probes"
+      - name: "Gate 4 - Run all 17 zero-dependency Python falsification probes"
         shell: bash
         run: |
           set -euo pipefail
@@ -102,7 +113,7 @@ jobs:
             python3 "$f" || exit 1
             PROBE_COUNT=$((PROBE_COUNT + 1))
           done
-          if [ "$PROBE_COUNT" -ne 16 ]; then
-            echo "FATAL: expected 16 Python probes, ran $PROBE_COUNT"
+          if [ "$PROBE_COUNT" -ne 17 ]; then
+            echo "FATAL: expected 17 Python probes, ran $PROBE_COUNT"
             exit 1
           fi

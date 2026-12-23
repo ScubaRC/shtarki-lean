@@ -1,9 +1,9 @@
 {
-  "title": "Shtarki v2.0.0 (Mark XI): Two-Prime Truncated Big-Witt Shtarki, Oriented Gaussian Place Selection & 3-Leg Quadratic Holonomy Obstruction, Sixteen Formal Impossibility Walls, and a Fixed-DAG Q^179 Mordell Audit in Lean 4",
+  "title": "Shtarki v3.0.0 (Mark XII): Arbitrary-Cycle Rational Quartic Holonomy, Constant-Ghost Witt Depth, Three-Prime Big-Witt Cube, Global-Datum CRT Reconstruction, and a 16-Wall Obstruction & Q^179 Mordell Suite in Lean 4",
   "upload_type": "software",
-  "description": "Clean-room Lean 4.34.1 formalization (31 library modules + 8 standalone audit/signature scripts, 0 sorryAx, 0 custom axioms; Mark XI 11-module mathematical closure of 828 owned roots / 27,778 reachable constants additionally verified at 0 Ultrafilter, 0 AlgebraicClosure, and 0 Mathlib Zorn constants via CheckRelease.lean, CheckCoverage.lean, and CheckExtensions.lean, plus 22 metaprogramming inventory helpers in TwoLegAudit.lean) of Two-Prime Truncated Big-Witt Shtarki (Mark XI: W_{1,p,q,pq}(R) global-over-Z vs. local splitting ring equivalences and truncation-shifting Frobenius homomorphisms, canonical normalized ghost differentials and cross-leg Witt Wronskian, symmetric L = min(log p, log q) continuous [0,1] rank balance with quantitative Wall 16 lower bound, oriented-source primary Gaussian quadratic, 2-Sylow depth, and power-tied second-Witt carry place selection with typical Z/2 triangle holonomy obstruction c(5, 13, 37) = -1 for the primary quadratic matching rule, and completedPrimeDefect alignment certificates), extending v1.0.1's 12-Wall Obstruction Atlas, ultralimit-free [0,1] rank completion, and Q^200 -> Q^179 project-11 Mordell ladder-floor audit.",
+  "description": "Clean-room Lean 4.34.1 formalization (36 library modules + 9 standalone audit/signature scripts, 0 sorryAx, 0 custom axioms; Mark XI + Mark XII 16-module mathematical closure of 1,401 owned roots / 1,003 theorems / 29,778 reachable constants additionally verified at 0 Ultrafilter, 0 AlgebraicClosure, and 0 Mathlib Zorn constants via CheckRelease.lean, CheckCoverage.lean, CheckExtensions.lean, and CheckMarkXII.lean, plus 22 metaprogramming inventory helpers in TwoLegAudit.lean). Mark XII formalizes: (1) a 0-zorn odd Jacobi symbol and classical Z[i] quadratic reciprocity m(p,q) = ((ac+bd)/q) = ((ac+bd)/p) = m(q,p) requiring only even imaginary parts; (2) an unconditional root-of-unity-free finite-convolution Gauss-Jacobi proof of the arbitrary-cycle rational quartic holonomy theorem prod m(p_j, p_{j+1}) = prod (p_{j-1} p_{j+1} / p_j)_4 for closed nonsquare cycles of primes = 1 (mod 4) (plus Frohlich/Burde square-edge rational quartic reciprocity, the chordless 4-cycle 5->13->41->17->5, exact 7/32 frustration minimum unique up to global conjugation on split primes <= 97, 2-sheeted orientation relay, and the 4 = 2*2 imaginary-quadratic fourth-root dichotomy); (3) arbitrary-depth constant-ghost Witt tower separation at k_0 = v_q(Im x) strictly separated from admissible root selection and synchronization, plus 2-Sylow carry-power selection (1,015/1,543 resolved vs 528 unresolved at depth 2); (4) the 8-slot three-prime truncated big-Witt cube W_{1,p,q,r,pq,pr,qr,pqr}(R); and (5) height-bounded CRT reconstruction of a global orientation datum H in Z[i] from labeled observations (4*R^2 < prod p_i) vs. singleton certification across unlabeled branches (exhibiting both the labeled (5,13) ghost 10i eliminated by 97 and the unlabeled (5,13,97) survivor -7-i eliminated at 29, while noting that recovering H defines a separate protocol and does not make the signed quadratic transport flat) and the all-prime Z[i]/(p) local quotient trichotomy (split, inert, ramified), together with a standalone LaTeX short note paper/quartic_cycle_holonomy_note.tex.",
   "license": "Apache-2.0",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "publication_date": "2026-12-23",
   "creators": [
     {
@@ -14,28 +14,34 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "10.5281/zenodo.25545648",
-      "relation": "references",
-      "resource_type": "publication-preprint",
+      "identifier": "10.5281/zenodo.25549881",
+      "relation": "isNewVersionOf",
+      "resource_type": "software",
       "scheme": "doi"
     },
     {
       "identifier": "10.5281/zenodo.25544616",
-      "relation": "isNewVersionOf",
+      "relation": "references",
       "resource_type": "software",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25545648",
+      "relation": "references",
+      "resource_type": "publication-preprint",
       "scheme": "doi"
     }
   ],
   "keywords": [
     "Lean 4",
     "formal verification",
+    "quartic reciprocity",
+    "quadratic reciprocity",
+    "holonomy",
     "big Witt vectors",
     "Lambda-rings",
     "p-derivations",
     "continuous dimension",
-    "quadratic reciprocity",
-    "Diophantine geometry",
-    "effective Mordell",
-    "ultralimit-free"
+    "effective Mordell"
   ]
 }

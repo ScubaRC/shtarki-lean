@@ -41,5 +41,10 @@ roots = [
   "ShtarkiTwoLegMaster",
   "TwoLegAudit",
   "BridgeClient",
-  "ShtarkiTwoLegExtensions"
+  "ShtarkiTwoLegExtensions",
+  "ShtarkiGaussianQuadraticReciprocity",
+  "ShtarkiWittDepthAndSelection",
+  "ShtarkiThreePrimeBigWittCube",
+  "ShtarkiQuarticTriangleHolonomy",
+  "ShtarkiCarrierAndLocalPrimeAlgebra"
 ]

@@ -195,11 +195,14 @@ I-8 & Mark XIII cubic cycles & How far does a failed quadratic test generalize?
 In Sutherland's readable edition of the Alp\"oge--Anonymous--Claude release~\cite{alpoge2026},
 general \code{EffectiveMordell} is project~03 whereas \code{MordellPlaneCurves} sits in
 project~11 (\code{11-abc-roth-subspace-class-groups}); the unrenamed release tarball
-\code{original/Arithmetic\_part11of14.tar.gz} stores the latter under coded module paths
-such as \code{src/P/M35315.lean} and \code{src/P/M29632.lean}. An isolated edit to
-\code{src/P/M35315.lean} suggested testing $Q^9$ in place of $Q^{200}$. A downstream step
-in \code{src/P/M29632.lean} used a bound involving $\sqrt{t}$. The supplied
-\code{patches/mordell\_q179.patch} (against that unrenamed tarball) obtains the required
+\code{original/Arithmetic\_part10of14.tar.gz} stores the latter's files under coded archive
+paths such as \code{Arithmetic/\allowbreak project-11/\allowbreak src/P/\allowbreak M35315.lean}
+and \code{Arithmetic/\allowbreak project-11/\allowbreak src/P/\allowbreak M29632.lean}. An
+isolated edit to \code{Arithmetic/\allowbreak project-11/\allowbreak src/P/\allowbreak M35315.lean}
+suggested testing $Q^9$ in place of $Q^{200}$. A downstream step in
+\code{Arithmetic/\allowbreak project-11/\allowbreak src/P/\allowbreak M29632.lean} used a
+bound involving $\sqrt{t}$. The supplied \code{patches/mordell\_q179.patch} (relative to
+\code{Arithmetic/project-11/}) obtains the required
 estimate from $Q\ge100$ and $t\ge Q^{179}$ by
 \[
   (10Q^{89})^2=100Q^{178}\le Q^{179}\le t.
@@ -403,7 +406,7 @@ declarations. The expanded finite checks run with Python~3 on
 \bibitem{alpoge2026} L.\ Alp\"oge, Anonymous, and Claude (readable edition edited by A.\ V.\ Sutherland),
 \emph{Alp\"oge--Anonymous--Claude Lean proofs: readable edition},
 \href{https://github.com/AndrewVSutherland/alpoge-anon-claude/tree/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14}{\code{AndrewVSutherland/\allowbreak alpoge-anon-claude}, revision \code{91ea0fd}}
-(\code{original/\allowbreak Arithmetic\_\allowbreak part11of14.tar.gz} and project~11 \code{MordellPlaneCurves}; cf.\ project~03 \code{EffectiveMordell}), December 2026.
+(\code{original/\allowbreak Arithmetic\_\allowbreak part10of14.tar.gz}, \code{Arithmetic/\allowbreak project-11/\allowbreak src/P/\allowbreak M35315.lean} and \code{M29632.lean} for project~11 \code{MordellPlaneCurves}; cf.\ project~03 \code{EffectiveMordell}), December 2026.
 \bibitem{burde1969} K.\ Burde, \emph{Ein rationales biquadratisches Reziprozit\"atsgesetz}, J.\ Reine Angew.\ Math.\ \textbf{235} (1969), 175--184.
 \bibitem{evans1989} R.\ J.\ Evans, \emph{Residuacity of primes}, Rocky Mountain J.\ Math.\ \textbf{19} (1989), no.\ 4, 1069--1081.
 \bibitem{frohlich1959} A.\ Fr\"ohlich, \emph{The restricted biquadratic residue symbol}, Proc.\ London Math.\ Soc.\ (3) \textbf{9} (1959), 189--207.

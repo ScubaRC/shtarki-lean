@@ -1892,7 +1892,7 @@ private theorem map_standardFourPrimeGhosts {R₁ R₂ : Type} [CommRing R₁] [
       vec16_6, vec16_7, vec16_8, vec16_9, vec16_10, vec16_11, vec16_12, vec16_13, vec16_14,
       vec16_15]
 
-/-- **16-Coordinate Möbius Galois Descent & Multi-Leg Non-Flattening Theorem on `5 → 13 → 41 → 17 → 5`
+/-- **16-Coordinate Galois Descent & Four-Vertex Coboundary Boundary on `5 → 13 → 41 → 17 → 5`
     (`fourLeg_moebius_descent_and_non_flattening_5_13_41_17`):**
     1. **Exact 16-Coordinate & 16-Ghost Rational Descent (`↔`):** On `ps4 = [17, 41, 13, 5]`, a
        16-slot Witt vector `w : MultiPrimeWitt ps4 ℤ[i]` has 1-loop invariant fiber around the
@@ -1903,10 +1903,11 @@ private theorem map_standardFourPrimeGhosts {R₁ R₂ : Type} [CommRing R₁] [
        preimage in `MultiPrimeWitt ps4 ℤ`, whereas its Galois trace
        `w0_base_1_plus_i + wittGaloisConj ps4 w0_base_1_plus_i` is 1-loop monodromy-invariant and
        descends uniquely to `MultiPrimeWitt ps4 ℤ`;
-    3. **Multi-Leg Vertex-Coboundary Non-Flattening Boundary:** For **any** prime list `ps`, any
-       4-step closed vertex coboundary `(Φ 0)⁻¹ ∘ (Φ 3) ∘ (Φ 3)⁻¹ ∘ (Φ 2) ∘ (Φ 2)⁻¹ ∘ (Φ 1) ∘ (Φ 1)⁻¹ ∘ (Φ 0)`
-       telescopes to the identity on `MultiPrimeWitt ps ℤ[i]`. At `ps4` such a coboundary
-       cannot equal the nontrivial one-loop monodromy of `5 → 13 → 41 → 17 → 5`. -/
+    3. **Definitional four-vertex coboundary boundary:** Any 4-step closed vertex coboundary
+       `(Φ 0)⁻¹ ∘ (Φ 3) ∘ (Φ 3)⁻¹ ∘ (Φ 2) ∘ (Φ 2)⁻¹ ∘ (Φ 1) ∘ (Φ 1)⁻¹ ∘ (Φ 0)` telescopes
+       definitionally to the identity equivalence (a general equivalence identity rather than a
+       statement about Witt carries). At `ps4` it therefore cannot equal the nontrivial one-loop
+       map of `5 → 13 → 41 → 17 → 5`. -/
 theorem fourLeg_moebius_descent_and_non_flattening_5_13_41_17 :
     let coordsG := fourPrimeCoordinates 5 13 41 17
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) G

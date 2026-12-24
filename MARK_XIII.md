@@ -1,4 +1,4 @@
-# Mark XIII RC3 · Cycle holonomy, Frobenius and Witt descent
+# Mark XIII RC4 · Cycle holonomy, Frobenius and Witt descent
 
 [Two-field note](paper/two_field_cycle_holonomy_note.pdf) ·
 [Verification case study](paper/adversarial_multi_agent_math_verification.pdf) ·
@@ -17,6 +17,14 @@ and the bytes of all 36 old modules, `lean-toolchain` and `lake-manifest.json`.
 | [31 · Gaussian and Eisenstein walks](ShtarkiEisensteinCubicHolonomy.lean) | 279 | 206 | 20 |
 | [32 · Witt coordinates and monodromy](ShtarkiMultiLegLambdaAndMonodromy.lean) | 265 | 161 | 21 |
 | **Total** | **571** | **384** | **47** |
+
+The `Declarations` and `Theorems` columns report the post-elaboration `.olean` counts printed by
+`TwoLegAudit.check` from `env.header.moduleData[idx]!.constants` (`data.constants.size` and
+the number of `.thmInfo` entries), which include compiler-generated equational, matcher,
+projection and structural-recursion auxiliaries alongside surface source declarations (for
+comparison, surface declaration/theorem headers in the `.lean` source are `20 / 9` in Module 30,
+`137 / 86` — or `146 / 95` counting local instances and auxiliary blocks — in Module 31, and
+`114 / 65` in Module 32).
 
 ## What the theorems say
 
@@ -73,22 +81,27 @@ ghost formulas over any commutative ring. Coordinate operations need not be
 pointwise. The top shift evaluates a classically chosen integral polynomial without
 division in the base ring. Ghost injectivity is proved for Gaussian integers.
 
-`relayWalk` determines whether `twistedWittTransport` applies identity or conjugation.
+`relayWalk` determines whether `twistedWittTransport` applies identity or conjugation;
+one-way coupling therefore holds by definition of `twistedWittTransport`.
 The transport theorem gives composition and Frobenius equivariance. Restriction
 compatibility follows separately from `resAfter_map`. No prediction of the edge sign
 from Witt carries is needed or ruled out in general.
 
 `moebius_galois_descent_multiPrimeWitt` assumes the relay outcome. The walk may be
 open and its vertices need have no relation to the prime list. A preserved sheet fixes
-the full Gaussian fiber. A flip has no fixed pair `(sheet,w)`. The fiber alone fixes
-exactly the vectors with a unique integral preimage, equivalently those whose ghosts
-all have zero imaginary part.
+the full Gaussian fiber. Because a flip negates the `Bool` component by construction,
+no pair `(sheet,w)` is fixed on the total product. The substantive algebraic content is
+the standard Galois-descent characterization on the Witt fiber: a vector is fixed by
+conjugation if and only if it has a unique integral preimage in `MultiPrimeWitt ps ℤ`,
+equivalently if every Boolean-indexed ghost has zero imaginary part.
 
 For `5 → 13 → 41 → 17 → 5` the computed edges give a flip, and the fixed fiber is
 also characterized by the 16 Witt coordinates having zero imaginary part. One lap
 moves a base ghost from `1+i` to `1−i`. The trace is fixed and two laps restore the
-vector. A four-step vertex coboundary telescopes on any prime list. The concrete
-one-lap map differs from every such coboundary on `ps4 = [17,41,13,5]`.
+vector. The four-step vertex-coboundary clause is a definitional telescoping identity
+valid for arbitrary equivalences on any type (recorded as a boundary rather than a
+property of Witt carries); on `ps4 = [17,41,13,5]` it rules out writing the nontrivial
+one-lap map in vertex-coboundary form.
 
 ## Reproducing the papers
 
@@ -122,8 +135,8 @@ fixed place. It also reproduces the quadratic control at both prime bounds, 600
 and 4,000.
 
 Build the PDFs with `bash scripts/build_mark_xiii_papers.sh`. Use `--check` for a
-byte comparison on the same TeX distribution and fonts (pdfTeX 1.40.26, TeX Live
-2025/dev on Debian, Latin Modern and microtype). Each paper builds in three passes.
+byte comparison on the same TeX distribution and fonts (pdfTeX 1.40.25, TeX Live
+2023/Debian on Ubuntu 24.04, Latin Modern and microtype). Each paper builds in three passes.
 
 ## Transitive kernel audits
 
@@ -148,7 +161,7 @@ convolution argument uses finite rings. Standard Mathlib reciprocity dependencie
 reach algebraic closures, cyclotomic constructions and Zorn's lemma. These
 standalone roots are outside the table.
 
-To reproduce the RC3 checks with full Git history, tags, Python 3.11+ and the pinned
+To reproduce the RC4 checks with full Git history, tags, Python 3.11+ and the pinned
 Lean dependencies, run the following from the repository root.
 
 ```bash

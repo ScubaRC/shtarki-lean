@@ -82,10 +82,12 @@ the order of their findings come from the author's account of the work.
 \paragraph{1. Compare each statement with the claim.}
 The author reports using a builder (\code{ZULU}, Gemini) and two referees
 (\code{CHARLIE}, GPT, and \code{DELTA}, Claude), with separate initial assessments.
-Useful questions included whether the proof supplied a unique choice or assumed one,
-whether negation reversed the effect of restricting a domain, and whether a finite
-table came from a definition that Lean could evaluate. The eight incidents are selected
-examples. There is no denominator for reviewer detection rates.
+Referee sessions carried persistent project context across successive release candidates
+rather than operating as memoryless blind clean-room sessions, so outside review remains
+essential. Useful questions included whether the proof supplied a unique choice or
+assumed one, whether negation reversed the effect of restricting a domain, and whether a
+finite table came from a definition that Lean could evaluate. The eight incidents are
+selected examples. There is no denominator for reviewer detection rates.
 
 \paragraph{2. Trace dependencies from explicit roots.}
 The project used Lean~4.34.1 and Mathlib revision
@@ -109,7 +111,7 @@ XI through XIII & \code{CheckMarkXIII} & 19 & 1,994 & 1,399 & 30,425 \\
 \end{tabular*}
 \end{center}
 
-The first row describes \code{v3.0.0} and the second the Mark~XIII RC2 review.
+The first row describes \code{v3.0.0} and the second the Mark~XIII release candidate.
 Both exclude the 22 metaprogramming declarations in \code{TwoLegAudit.lean} from the root
 set. Both permit \code{propext}, \code{Classical.choice} and \code{Quot.sound}. Each found
 zero reachable names containing \code{sorryAx}, \code{Ultrafilter}, \code{AlgebraicClosure}
@@ -144,8 +146,10 @@ imports, such as the comparison of \code{basisCount} with \code{Module.finrank} 
 \section{Eight incidents and their resolution}
 
 Table~\ref{tab:incidents} pairs each concern with evidence a reader can inspect.
-I-1 concerns an external patch. I-2 through I-7 concern the archived project.
-I-8 extends the case history to the Mark~XIII candidate.
+I-1 is an audit of an external archive outside the Shtarki \code{v1.0.1}--\code{v3.0.0}
+library, included to contrast single-file inspection with downstream dependency checks.
+I-2 through I-7 concern the archived Shtarki releases. I-8 extends the case history to
+the Mark~XIII candidate.
 
 \begin{table}[h!]
 \centering
@@ -187,11 +191,16 @@ I-8 & Mark XIII cubic cycles & How far does a failed quadratic test generalize?
 
 \subsection{Sufficiency and selection}
 
-\paragraph{I-1. The scale in an external Mordell estimate.}
-An isolated edit to \code{P/M35315.lean} in \code{project-11}~\cite{alpoge2026} suggested
-testing $Q^9$ in place of $Q^{200}$. A downstream step in \code{P/M29632.lean} used
-a bound involving $\sqrt{t}$. The supplied \code{patches/mordell\_q179.patch} obtains
-the required estimate from $Q\ge100$ and $t\ge Q^{179}$ by
+\paragraph{I-1. The scale in an external Mordell plane-curve archive.}
+In Sutherland's readable edition of the Alp\"oge--Anonymous--Claude release~\cite{alpoge2026},
+general \code{EffectiveMordell} is project~03 whereas \code{MordellPlaneCurves} sits in
+project~11 (\code{11-abc-roth-subspace-class-groups}); the unrenamed release tarball
+\code{original/Arithmetic\_part11of14.tar.gz} stores the latter under coded module paths
+such as \code{src/P/M35315.lean} and \code{src/P/M29632.lean}. An isolated edit to
+\code{src/P/M35315.lean} suggested testing $Q^9$ in place of $Q^{200}$. A downstream step
+in \code{src/P/M29632.lean} used a bound involving $\sqrt{t}$. The supplied
+\code{patches/mordell\_q179.patch} (against that unrenamed tarball) obtains the required
+estimate from $Q\ge100$ and $t\ge Q^{179}$ by
 \[
   (10Q^{89})^2=100Q^{178}\le Q^{179}\le t.
 \]
@@ -378,20 +387,23 @@ each issue. The repository alone cannot establish the effect of reviewer diversi
 
 \paragraph{Reproduction.}
 The \href{https://github.com/ScubaRC/shtarki-lean}{Shtarki repository} records
-Mark~XII at \code{d849ddf} and Mark~XIII RC2 at \code{4905b39}.
+Mark~XII at \code{d849ddf} and the Mark~XIII release candidate on branch
+\code{v4.0.0-rc}.
 Run \code{lake build ShtarkiMaster} and the corresponding \code{CheckMarkXII.lean}
 or \code{CheckMarkXIII.lean} with \code{lake env lean -DwarningAsError=true}.
 The latter checks 47 named Mark~XIII theorems. Its root set excludes the standalone
 Mathlib submission, whose reciprocity proofs can reach algebraic closure and Zorn
 declarations. The expanded finite checks run with Python~3 on
-\code{probes/mark13\_two\_field\_cycle\_holonomy\_probe.py} from RC3.
+\code{probes/mark13\_two\_field\_cycle\_holonomy\_probe.py}.
 
 \footnotesize
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}
 \setlength{\parsep}{0pt}
-\bibitem{alpoge2026} L.\ Alp\"oge, \emph{Planar 4-cycle arithmetic geometry and effective Mordell formalization},
-\href{https://github.com/AndrewVSutherland/alpoge-anon-claude/tree/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14}{\code{alpoge-anon-claude}, revision \code{91ea0fd}}, \code{Arithmetic/project-11}.
+\bibitem{alpoge2026} L.\ Alp\"oge, Anonymous, and Claude (readable edition edited by A.\ V.\ Sutherland),
+\emph{Alp\"oge--Anonymous--Claude Lean proofs: readable edition},
+\href{https://github.com/AndrewVSutherland/alpoge-anon-claude/tree/91ea0fd91b5fa65ae27c3b5a743ea0b3a856fb14}{\code{AndrewVSutherland/\allowbreak alpoge-anon-claude}, revision \code{91ea0fd}}
+(\code{original/\allowbreak Arithmetic\_\allowbreak part11of14.tar.gz} and project~11 \code{MordellPlaneCurves}; cf.\ project~03 \code{EffectiveMordell}), December 2026.
 \bibitem{burde1969} K.\ Burde, \emph{Ein rationales biquadratisches Reziprozit\"atsgesetz}, J.\ Reine Angew.\ Math.\ \textbf{235} (1969), 175--184.
 \bibitem{evans1989} R.\ J.\ Evans, \emph{Residuacity of primes}, Rocky Mountain J.\ Math.\ \textbf{19} (1989), no.\ 4, 1069--1081.
 \bibitem{frohlich1959} A.\ Fr\"ohlich, \emph{The restricted biquadratic residue symbol}, Proc.\ London Math.\ Soc.\ (3) \textbf{9} (1959), 189--207.

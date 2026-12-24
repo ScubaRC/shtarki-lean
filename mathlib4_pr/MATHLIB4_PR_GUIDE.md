@@ -68,6 +68,22 @@ toolchain, imports, module names and lint options against the actual upstream ta
 has advanced. The Shtarki staging test exercises the Lean frontend and module linters.
 The commands above also cover integration with Mathlib's generated imports and project linters.
 
+## Upstream API adjustments before opening a Mathlib PR
+
+Before opening an upstream PR against `leanprover-community/mathlib4`, review three Mathlib API
+conventions on top of the three-file split produced by `check_standalone.py`:
+
+1. **Namespace of `quarticSign`:** Move `quarticSign` (and its basic lemmas) out of the root
+   namespace into an appropriate Mathlib namespace such as `ZMod` or `GaussianInt`.
+2. **Dot-notation arguments on `Nat.Prime.*`:** Replace `[Fact p.Prime]` / `[Fact q.Prime]` on
+   the `Nat.Prime.*` theorems (`Nat.Prime.burde_rational_quartic_reciprocity`,
+   `Nat.Prime.nonsquare_cycle_quartic_holonomy`, `Nat.Prime.nonsquare_triangle_quartic_holonomy`)
+   with explicit `(hp : p.Prime)` hypotheses (deriving local `Fact` instances inside the proof)
+   so `hp.burde_rational_quartic_reciprocity` dot-notation works idiomatic to Mathlib.
+3. **Relation to Mathlib's `jacobiSum`:** Evaluate whether `GaussianInt.QuarticConvAlg`'s finite
+   convolution calculation should be bridged to or expressed via Mathlib's existing Jacobi-sum
+   definitions (`Mathlib.NumberTheory.JacobiSum`) while preserving the mod-2 primary-sign argument.
+
 ## Suggested submission summary
 
 **feat(NumberTheory/LegendreSymbol) — rational biquadratic reciprocity and nonsquare cycles**
